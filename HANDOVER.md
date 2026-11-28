@@ -28,18 +28,18 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 0** (fondations locales terminées ; test navigateur et déploiement GitHub Pages restants)
-- Dernière tâche terminée : structure initiale, copie du `Vehicle` du cours et page p5 minimale
-- Prochaine tâche suggérée : valider visuellement la page avec Live Server, puis déployer la page vide sur GitHub Pages avant la phase 1
+- Phase en cours : **Phase 1** (noyau jouable implémenté ; validation manuelle des critères visuels en attente)
+- Dernière tâche terminée : voleur piloté par `arrive`, évitement du mobilier, debug et panneau Admin
+- Prochaine tâche suggérée : tester les sept critères de phase 1 dans un navigateur, puis corriger uniquement les écarts observés avant la phase 2
 - Lien du jeu : —
 - Lien de la vidéo : —
 - IDE utilisé : —
-- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations de la phase 0
+- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 et 1
 
 ## 3. Roadmap
 
 - [ ] Phase 0 — Préparation (repo, Pages, docs)
-- [ ] Phase 1 — Noyau jouable (Thief, obstacles, debug, admin minimal)
+- [x] Phase 1 — Noyau jouable (Thief, obstacles, debug, admin minimal)
 - [ ] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
 - [ ] Phase 3 — Machine à états + BehaviorManager + bruit
 - [ ] Phase 4 — Boucle de jeu complète (butin, sortie, alerte, pièce, HUD, 3 niveaux)
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #2 — 2026-11-28 — Codex / GPT-5 — Phase 1
+- **Tâche** : créer le voleur inertiel, huit obstacles circulaires, le debug des forces et les réglages Admin de la phase 1.
+- **Fichiers créés** : `entities/obstacle.js`, `entities/thief.js`, `systems/adminPanel.js`, `style.css`.
+- **Fichiers modifiés** : `AGENTS.md` (remplacé par le texte imposé), `config.js` (paramètres de phase 1), `index.html` (ordre des scripts et feuille de style), `sketch.js` (boucle jouable, touches D/A, redimensionnement), `HANDOVER.md` (état, roadmap et présente entrée).
+- **Comportements touchés** : `arrive` poids 1, `avoid` poids 4, `boundaries` poids 3 ; les méthodes héritées ne sont pas modifiées.
+- **Paramètres ajoutés dans config.js** : apparence et debug du voleur, poids, marge des limites, huit obstacles relatifs, convention de rayon, plages des six curseurs Admin.
+- **Comment tester** : ouvrir avec Live Server ; déplacer la souris ; maintenir Shift ; activer `D` et vérifier les forces/ahead/rayons/FPS ; activer `A`, manipuler chaque curseur et replier le panneau ; redimensionner la fenêtre ; contrôler la console.
+- **Ça marche** : tous les JavaScript hors `reference/` passent `node --check` ; la page, le CSS et les sept scripts répondent en HTTP 200 ; `core/vehicle.js` reste identique à la référence.
+- **Ça ne marche pas / limites** : aucun navigateur automatisable n'est disponible dans l'environnement, donc le rendu, la console et l'absence de chevauchement doivent être confirmés manuellement.
+- **Décisions prises et pourquoi** : `Obstacle.r` vaut deux fois son rayon visuel pour compenser le facteur `0.5` de `avoid()` ; `Thief` surcharge l'orchestration fragile du parent et limite la somme pondérée une seule fois.
+- **Temps passé (estimé)** : 65 min — **Difficulté (1-5)** : 4
+- **Pour le README** : le mode debug montre séparément `arrive`, `avoid` et `boundaries`, tandis que les curseurs permettent d'observer immédiatement l'effet de leurs paramètres.
+- **Commit** : `phase1: thief arrive + avoid + debug + admin`
 
 ### #1 — 2026-11-28 — Codex / GPT-5 — Phase 0
 - **Tâche** : créer les fondations locales du projet, copier le code du cours sans le modifier et afficher un canvas p5 minimal.
