@@ -2,22 +2,33 @@ let thief;
 let obstacles = [];
 let mouseTarget;
 let adminPanel;
+let patrolPath;
+let guards = [];
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   mouseTarget = createVector(mouseX, mouseY);
   createObstacles();
+  createPatrolPath();
   thief = new Thief(
     width * CONFIG.thief.startX,
     height * CONFIG.thief.startY
   );
+  createGuards();
   adminPanel = new AdminPanel();
   Vehicle.debug = CONFIG.debug.enabled;
+  VisionSystem.runSelfTests();
 }
 
 function draw() {
   background(CONFIG.window.backgroundColor);
+  // Évite toute désynchronisation : les tracés internes de Vehicle suivent D.
+  Vehicle.debug = CONFIG.debug.enabled;
   mouseTarget.set(mouseX, mouseY);
+
+  if (CONFIG.debug.enabled) {
+    patrolPath.debugDraw();
+  }
 
   for (let i = 0; i < obstacles.length; i++) {
     obstacles[i].show();
@@ -32,6 +43,17 @@ function draw() {
   if (CONFIG.debug.enabled) {
     thief.debugDraw();
   }
+
+  for (let i = 0; i < guards.length; i++) {
+    const guard = guards[i];
+    guard.applyBehaviors(patrolPath, obstacles, guards);
+    guard.update();
+    guard.updateDetection(VisionSystem.evaluate(guard, thief, obstacles));
+    guard.show();
+    if (CONFIG.debug.enabled) {
+      guard.debugDraw();
+    }
+  }
 }
 
 function createObstacles() {
@@ -43,6 +65,27 @@ function createObstacles() {
       data.color
     )
   );
+}
+
+function createPatrolPath() {
+  patrolPath = new Path(CONFIG.guard.pathRadius);
+  const pathData = CONFIG.level.patrolPaths[0];
+  for (let i = 0; i < pathData.length; i++) {
+    patrolPath.addPoint(pathData[i].x * width, pathData[i].y * height);
+  }
+  patrolPath.validateObstacleClearance(obstacles);
+}
+
+function createGuards() {
+  guards = [];
+  const startIndices = [0, Math.floor(patrolPath.points.length * 0.5)];
+  for (let i = 0; i < startIndices.length; i++) {
+    const startIndex = startIndices[i];
+    const start = patrolPath.points[startIndex];
+    const next = patrolPath.points[(startIndex + 1) % patrolPath.points.length];
+    const direction = p5.Vector.sub(next, start);
+    guards.push(new Guard(start.x, start.y, direction));
+  }
 }
 
 function keyPressed() {
@@ -58,4 +101,5 @@ function keyPressed() {
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
   createObstacles();
+  createPatrolPath();
 }

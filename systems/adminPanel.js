@@ -22,26 +22,121 @@ class AdminPanel {
     this.content.parent(this.container);
 
     const ranges = CONFIG.admin.ranges;
-    this.addSlider("Vitesse max", ranges.maxSpeed, () => CONFIG.thief.maxSpeed, (value) => {
-      CONFIG.thief.maxSpeed = value;
-    });
-    this.addSlider("Force max", ranges.maxForce, () => CONFIG.thief.maxForce, (value) => {
-      CONFIG.thief.maxForce = value;
-    });
-    this.addSlider("Rayon ralentissement", ranges.slowingRadius, () => CONFIG.thief.slowingRadius, (value) => {
-      CONFIG.thief.slowingRadius = value;
-    });
-    this.addSlider("Multiplicateur discret", ranges.sneakMultiplier, () => CONFIG.thief.sneakMultiplier, (value) => {
-      CONFIG.thief.sneakMultiplier = value;
-    });
-    this.addSlider("Poids avoid", ranges.avoidWeight, () => CONFIG.avoid.weight, (value) => {
-      CONFIG.avoid.weight = value;
-    });
-    this.addSlider("Poids boundaries", ranges.boundariesWeight, () => CONFIG.thief.boundariesWeight, (value) => {
-      CONFIG.thief.boundariesWeight = value;
-    });
+    this.addGroup("Voleur");
+    this.addSlider(
+      "Vitesse max",
+      ranges.maxSpeed,
+      () => CONFIG.thief.maxSpeed,
+      (value) => { CONFIG.thief.maxSpeed = value; }
+    );
+    this.addSlider(
+      "Force max",
+      ranges.maxForce,
+      () => CONFIG.thief.maxForce,
+      (value) => { CONFIG.thief.maxForce = value; }
+    );
+    this.addSlider(
+      "Rayon ralentissement",
+      ranges.slowingRadius,
+      () => CONFIG.thief.slowingRadius,
+      (value) => { CONFIG.thief.slowingRadius = value; }
+    );
+    this.addSlider(
+      "Multiplicateur discret",
+      ranges.sneakMultiplier,
+      () => CONFIG.thief.sneakMultiplier,
+      (value) => { CONFIG.thief.sneakMultiplier = value; }
+    );
+    this.addSlider(
+      "Poids avoid",
+      ranges.avoidWeight,
+      () => CONFIG.avoid.weight,
+      (value) => { CONFIG.avoid.weight = value; }
+    );
+    this.addSlider(
+      "Poids boundaries",
+      ranges.boundariesWeight,
+      () => CONFIG.thief.boundariesWeight,
+      (value) => { CONFIG.thief.boundariesWeight = value; }
+    );
+
+    this.addGroup("Gardes");
+    this.addSlider(
+      "Vitesse max",
+      ranges.guardMaxSpeed,
+      () => CONFIG.guard.maxSpeed,
+      (value) => { CONFIG.guard.maxSpeed = value; }
+    );
+    this.addSlider(
+      "Force max",
+      ranges.guardMaxForce,
+      () => CONFIG.guard.maxForce,
+      (value) => { CONFIG.guard.maxForce = value; }
+    );
+    this.addSlider(
+      "Poids follow",
+      ranges.followWeight,
+      () => CONFIG.guard.followWeight,
+      (value) => { CONFIG.guard.followWeight = value; }
+    );
+    this.addSlider(
+      "Poids separate",
+      ranges.separateWeight,
+      () => CONFIG.guard.separateWeight,
+      (value) => { CONFIG.guard.separateWeight = value; }
+    );
+    this.addSlider(
+      "Poids avoid",
+      ranges.guardAvoidWeight,
+      () => CONFIG.guard.avoidWeight,
+      (value) => { CONFIG.guard.avoidWeight = value; }
+    );
+    this.addSlider(
+      "Rayon du chemin",
+      ranges.pathRadius,
+      () => CONFIG.guard.pathRadius,
+      (value) => { CONFIG.guard.pathRadius = value; }
+    );
+
+    this.addGroup("Détection");
+    this.addSlider(
+      "Rayon de vision",
+      ranges.visionRadius,
+      () => CONFIG.detection.visionRadius,
+      (value) => { CONFIG.detection.visionRadius = value; }
+    );
+    this.addSlider(
+      "Angle de vision",
+      ranges.visionAngle,
+      () => CONFIG.detection.visionAngle,
+      (value) => { CONFIG.detection.visionAngle = value; }
+    );
+    this.addSlider(
+      "Vitesse remplissage",
+      ranges.fillRate,
+      () => CONFIG.detection.fillRate,
+      (value) => { CONFIG.detection.fillRate = value; }
+    );
+    this.addSlider(
+      "Vitesse baisse",
+      ranges.decayRate,
+      () => CONFIG.detection.decayRate,
+      (value) => { CONFIG.detection.decayRate = value; }
+    );
+    this.addSlider(
+      "Vision en furtif",
+      ranges.sneakVisionMultiplier,
+      () => CONFIG.detection.sneakVisionMultiplier,
+      (value) => { CONFIG.detection.sneakVisionMultiplier = value; }
+    );
 
     this.container.hide();
+  }
+
+  addGroup(titleText) {
+    const title = createDiv(titleText);
+    title.addClass("admin-panel__group");
+    title.parent(this.content);
   }
 
   addSlider(labelText, range, getValue, setValue) {

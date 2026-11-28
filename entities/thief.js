@@ -5,6 +5,7 @@ class Thief extends Vehicle {
     this.r_pourDessin = CONFIG.thief.size;
     this.color = CONFIG.thief.color;
     this.pathMaxLength = CONFIG.thief.pathMaxLength;
+    this.isSneaking = false;
     this.debugTarget = createVector(x, y);
     this.steeringSum = createVector(0, 0);
     this.debugArrow = createVector(0, 0);
@@ -16,7 +17,8 @@ class Thief extends Vehicle {
   }
 
   applyBehaviors(target, obstacles) {
-    const speedMultiplier = keyIsDown(SHIFT)
+    this.isSneaking = keyIsDown(SHIFT);
+    const speedMultiplier = this.isSneaking
       ? CONFIG.thief.sneakMultiplier
       : 1;
 

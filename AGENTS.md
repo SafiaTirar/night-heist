@@ -7,7 +7,7 @@ Lire dans l'ordre : AGENTS.md, GAME_SPEC.md, HANDOVER.md, core/vehicle.js. Résu
 ## Règles non négociables
 1. Une classe par fichier, nom de fichier en camelCase.
 2. Tout élément animé ou susceptible de bouger est un `extends Vehicle`.
-3. Mouvement uniquement via applyForce() + update(). Jamais pos.x += ... à la main.
+3. Mouvement uniquement via applyForce() + update(). Jamais pos.x += ... à la main, sauf initialisation ou téléportation volontaire.
 4. Ne JAMAIS réécrire un comportement présent dans core/vehicle.js (seek, flee, arrive, pursue,
    pursuePerfect, evade, wander, follow, avoid, separate, boundaries, align, cohesion) : l'appeler.
 5. Chaque comportement retourne un p5.Vector limité à maxForce ; poids dans CONFIG.
@@ -17,6 +17,7 @@ Lire dans l'ordre : AGENTS.md, GAME_SPEC.md, HANDOVER.md, core/vehicle.js. Résu
 9. push()/pop() dans chaque show(), peu d'allocations dans draw(), magSq() dans les boucles critiques.
 10. Ne jamais modifier reference/ (lecture seule) ni core/vehicle.js sans accord écrit de ma part.
 11. Pas de bibliothèque supplémentaire sans demander.
+12. Obstacle : r vaut 2 × le rayon visuel (convention de core/vehicle.js). Pour TOUTE géométrie (collision, vision, placement), utiliser r_pourDessin ; r ne sert qu'à avoid.
 ## À la fin de chaque tâche
 Mettre à jour HANDOVER.md (journal, état, roadmap), commiter, puis produire le
 « RAPPORT POUR CLAUDE » (HANDOVER.md section 8) et l'« EXPLICATION POUR MOI » (5 lignes).

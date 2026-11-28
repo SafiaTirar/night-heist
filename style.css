@@ -2,14 +2,19 @@
   position: fixed;
   top: 16px;
   right: 16px;
+  left: auto;
   z-index: 10;
-  width: min(320px, calc(100vw - 32px));
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
   padding: 14px;
   color: #e2e8f0;
   background: rgba(15, 23, 42, 0.94);
   border: 1px solid #475569;
   border-radius: 10px;
   box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
   font-family: system-ui, sans-serif;
 }
 
@@ -21,11 +26,13 @@
 }
 
 .admin-panel__title {
+  min-width: 0;
   font-size: 16px;
   font-weight: 700;
 }
 
 .admin-panel button {
+  flex: 0 0 auto;
   padding: 6px 10px;
   color: #e2e8f0;
   background: #334155;
@@ -36,6 +43,15 @@
 
 .admin-panel__content {
   margin-top: 12px;
+}
+
+.admin-panel__group {
+  margin-top: 14px;
+  padding-top: 10px;
+  color: #93c5fd;
+  border-top: 1px solid #334155;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .admin-panel__row {

@@ -28,19 +28,19 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 1** (noyau jouable implémenté ; validation manuelle des critères visuels en attente)
-- Dernière tâche terminée : voleur piloté par `arrive`, évitement du mobilier, debug et panneau Admin
-- Prochaine tâche suggérée : tester les sept critères de phase 1 dans un navigateur, puis corriger uniquement les écarts observés avant la phase 2
+- Phase en cours : **Phase 2** (patrouille, vision et détection implémentées ; validation visuelle en attente)
+- Dernière tâche terminée : deux gardes suivent une boucle fermée avec séparation, évitement, cône de vision et jauge de détection
+- Prochaine tâche suggérée : tester les critères de phase 2 dans le navigateur et corriger uniquement les écarts observés avant la phase 3
 - Lien du jeu : —
 - Lien de la vidéo : —
 - IDE utilisé : —
-- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 et 1
+- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 à 2
 
 ## 3. Roadmap
 
 - [ ] Phase 0 — Préparation (repo, Pages, docs)
 - [x] Phase 1 — Noyau jouable (Thief, obstacles, debug, admin minimal)
-- [ ] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
+- [x] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
 - [ ] Phase 3 — Machine à états + BehaviorManager + bruit
 - [ ] Phase 4 — Boucle de jeu complète (butin, sortie, alerte, pièce, HUD, 3 niveaux)
 - [ ] Phase 5 — Chiens, caméras, coordination (`offsetPursue`)
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #3 — 2026-11-28 — Codex / GPT-5 — Phase 2
+- **Tâche** : ajouter deux gardes en patrouille, la vision avec occultation par le mobilier et une jauge de détection sans interaction de capture.
+- **Fichiers créés** : `core/path.js`, `entities/guard.js`, `systems/visionSystem.js`.
+- **Fichiers modifiés** : `AGENTS.md` (règles 3 et 12), `config.js` (chemin, gardes, détection et Admin), `index.html` (scripts), `sketch.js` (patrouille, vision, redimensionnement), `systems/adminPanel.js` et `style.css` (groupes et correctif de largeur), `HANDOVER.md`.
+- **Comportements touchés** : `follow` poids 1.5, `separate` poids 1.2, `avoid` poids 3 ; appels hérités explicites, sans modification du noyau.
+- **Paramètres ajoutés dans config.js** : chemin fermé, réglages Guard, vision, remplissage/décroissance, furtivité et plages des curseurs Admin.
+- **Comment tester** : recharger la page ; vérifier les deux patrouilles ; `D` pour le chemin, les cônes et forces ; placer le voleur dans/hors du cône et derrière un obstacle ; maintenir Shift ; `A` pour modifier Gardes/Détection ; redimensionner.
+- **Ça marche** : tous les JS passent `node --check` ; les trois tests de vision passent ; la boucle respecte la marge des obstacles à 800×600 et 1200×800 ; les ressources répondent en HTTP 200.
+- **Ça ne marche pas / limites** : l'animation, la console du navigateur et les collisions visibles n'ont pas pu être observées automatiquement.
+- **Décisions prises et pourquoi** : boucle complexe fermée compatible avec le modulo de `follow()` ; `ahead2` violet est strictement lié à `Vehicle.debug`, désormais resynchronisé avec `CONFIG.debug.enabled` à chaque frame.
+- **Temps passé (estimé)** : 80 min — **Difficulté (1-5)** : 4
+- **Pour le README** : les gardes patrouillent par steering blending et leur vision combine distance, angle et occultation réelle par les obstacles.
+- **Commit** : `phase2: guards patrol + vision cone + detection`
 
 ### #2 — 2026-11-28 — Codex / GPT-5 — Phase 1
 - **Tâche** : créer le voleur inertiel, huit obstacles circulaires, le debug des forces et les réglages Admin de la phase 1.
@@ -99,6 +113,8 @@ Format d'entrée :
 ## 5. Décisions d'architecture
 
 - Obstacles circulaires (compatibles avec `avoid` du cours).
+- Convention des obstacles : `r = 2 × R` et `r_pourDessin = R` ; toute géométrie autre que `avoid()` utilise `r_pourDessin`.
+- La somme des forces pondérées est limitée à `maxForce` une seule fois ; les poids expriment donc des priorités relatives.
 - Un `BehaviorManager` par véhicule ; les états des gardes changent le profil de comportements.
 - `CONFIG` unique dans `config.js`, presets Facile / Normal / Cauchemar.
 - Pas de TensorFlow : évolution par ADN (comme l'exemple 8).
