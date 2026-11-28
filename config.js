@@ -55,6 +55,7 @@ const CONFIG = {
     separateWeight: 1.2,
     avoidWeight: 3,
     pathRadius: 28,
+    pathPointSpacing: 20,
     separationDistance: 58,
     avoidanceWidth: 24,
     size: 14,

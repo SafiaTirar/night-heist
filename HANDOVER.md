@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 2** (patrouille, vision et détection implémentées ; validation visuelle en attente)
-- Dernière tâche terminée : deux gardes suivent une boucle fermée avec séparation, évitement, cône de vision et jauge de détection
-- Prochaine tâche suggérée : tester les critères de phase 2 dans le navigateur et corriger uniquement les écarts observés avant la phase 3
+- Phase en cours : **Phase 2** (patrouille corrigée ; validation visuelle en attente)
+- Dernière tâche terminée : correction de l'arrêt des gardes dans le corridor du chemin
+- Prochaine tâche suggérée : vérifier un tour complet et le redémarrage après redimensionnement avant la phase 3
 - Lien du jeu : —
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #4 — 2026-11-28 — Codex / GPT-5 — Phase 2
+- **Tâche** : corriger les gardes qui s'immobilisaient dans le corridor.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js` (espacement des points), `entities/guard.js` (vitesse initiale explicite), `sketch.js` (densification du chemin et recréation après resize), `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement réécrit ; `follow` reste celui du cours.
+- **Paramètres ajoutés dans config.js** : `guard.pathPointSpacing = 20`.
+- **Comment tester** : recharger, observer un tour complet des deux gardes, redimensionner et vérifier qu'ils repartent.
+- **Ça marche** : simulation 1 800 frames, distances 3 674/3 195 px, vitesse minimale 1.37 ; aucun arrêt.
+- **Ça ne marche pas / limites** : tour complet à confirmer visuellement dans le navigateur.
+- **Décisions prises et pourquoi** : conserver les 7 points de configuration mais densifier les segments pour que `follow()` trouve toujours un point local proche.
+- **Temps passé (estimé)** : 25 min — **Difficulté (1-5)** : 3
+- **Pour le README** : la densité des points d'un chemin influence directement la continuité d'un path following fondé sur projection.
+- **Commit** : `fix: guards initial velocity on path`
 
 ### #3 — 2026-11-28 — Codex / GPT-5 — Phase 2
 - **Tâche** : ajouter deux gardes en patrouille, la vision avec occultation par le mobilier et une jauge de détection sans interaction de capture.
@@ -133,7 +147,13 @@ Format :
 - **Leçon** : ...
 ```
 
-(aucune entrée pour l'instant)
+### 2026-11-28 — Gardes immobiles dans le corridor — Phase 2
+- **Ce qu'on voulait** : deux gardes parcourant en continu la boucle fermée.
+- **Ce qui s'est passé** : vitesse initiale 2.60 puis 0.04, avec les trois forces revenues à zéro.
+- **Cause réelle** : les 7 segments étaient trop longs pour la projection de `follow()` ; après correction, le garde rentrait dans le corridor sans force motrice restante.
+- **Correction** : échantillonner les 7 segments tous les 20 px et recréer les gardes après redimensionnement.
+- **Trace** : à ajouter dans `docs/traces/` si une capture de la version immobile est disponible.
+- **Leçon** : une boucle géométriquement fermée peut nécessiter des points intermédiaires pour rester compatible avec l'implémentation de suivi utilisée.
 
 ## 7. Bugs connus et questions ouvertes
 

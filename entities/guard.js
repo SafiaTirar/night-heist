@@ -6,7 +6,7 @@ class Guard extends Vehicle {
     this.color = CONFIG.guard.color;
     this.pathMaxLength = CONFIG.guard.pathMaxLength;
     this.lastDirection = initialDirection.copy().normalize();
-    this.vel.set(this.lastDirection).mult(CONFIG.guard.maxSpeed);
+    this.vel.set(initialDirection).setMag(CONFIG.guard.maxSpeed);
     this.steeringSum = createVector(0, 0);
     this.debugArrow = createVector(0, 0);
     this.debugForces = {

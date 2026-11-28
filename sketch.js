@@ -71,7 +71,24 @@ function createPatrolPath() {
   patrolPath = new Path(CONFIG.guard.pathRadius);
   const pathData = CONFIG.level.patrolPaths[0];
   for (let i = 0; i < pathData.length; i++) {
-    patrolPath.addPoint(pathData[i].x * width, pathData[i].y * height);
+    const start = pathData[i];
+    const end = pathData[(i + 1) % pathData.length];
+    const startX = start.x * width;
+    const startY = start.y * height;
+    const endX = end.x * width;
+    const endY = end.y * height;
+    const segmentLength = Math.hypot(endX - startX, endY - startY);
+    const sampleCount = Math.max(
+      1,
+      Math.ceil(segmentLength / CONFIG.guard.pathPointSpacing)
+    );
+    for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++) {
+      const ratio = sampleIndex / sampleCount;
+      patrolPath.addPoint(
+        lerp(startX, endX, ratio),
+        lerp(startY, endY, ratio)
+      );
+    }
   }
   patrolPath.validateObstacleClearance(obstacles);
 }
@@ -102,4 +119,5 @@ function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
   createObstacles();
   createPatrolPath();
+  createGuards();
 }
