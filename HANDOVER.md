@@ -29,8 +29,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 ## 2. État actuel
 
 - Phase en cours : **Phase 4** (boucle complète avec progression sur cinq niveaux)
-- Dernière tâche terminée : cinq niveaux validés, multiplicateurs dynamiques et progression complète
-- Prochaine tâche suggérée : équilibrer manuellement la campagne avant la phase 5
+- Dernière tâche terminée : détection proche accélérée et poursuite verrouillée avec cible fantôme
+- Prochaine tâche suggérée : valider manuellement les cachettes derrière chaque meuble avant la phase 5
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #9 — 2026-11-28 — Codex / GPT-5 — Phase 4
+- **Tâche** : accélérer la détection proche et empêcher la poursuite de perdre le voleur à cause de l'angle.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js`, `entities/guard.js`, `systems/visionSystem.js`, `systems/adminPanel.js`, `HANDOVER.md`.
+- **Comportements touchés** : `pursuePerfect` reste celui de Vehicle ; sa cible devient le voleur visible ou une copie fantôme de la dernière observation.
+- **Paramètres ajoutés dans config.js** : `nearFillMult=3`, `farFillMult=0.8`, `instantRadiusRatio=0.30`, `chaseVisionMult=1.4`, `chaseTurnMult=3`.
+- **Comment tester** : entrer dans un cône à 80 px, fuir à découvert, puis passer derrière un meuble avec `D` actif.
+- **Ça marche** : N1 détecte à 80 px en 0,73 s ; poursuite ouverte verrouillée ; obstacle déclenche le fantôme puis SEARCH ; aucune erreur console.
+- **Ça ne marche pas / limites** : parcours manuel complet sur les cinq niveaux non réalisé.
+- **Décisions prises et pourquoi** : l'angle est ignoré uniquement en CHASE ; distance et occultation restent les deux moyens de rompre le verrouillage.
+- **Temps passé (estimé)** : 45 min — **Difficulté (1-5)** : 4
+- **Pour le README** : un garde mémorise désormais position et vitesse au dernier contact visuel, puis poursuit ce fantôme quand le voleur se cache.
+- **Commit** : `fix: fast close detection + locked chase + ghost target`
 
 ### #8 — 2026-11-28 — Codex / GPT-5 — Phase 4
 - **Tâche** : ajouter une campagne de cinq niveaux avec difficulté croissante et validation automatique.
@@ -202,6 +216,14 @@ Format :
 - **Trace** : docs/traces/<fichier>.png (ou .mp4)
 - **Leçon** : ...
 ```
+
+### 2026-11-28 — Poursuite perdue à la limite du cône — Phase 4
+- **Ce qu'on voulait** : une poursuite persistante tant que le voleur reste visible.
+- **Ce qui s'est passé** : le garde quittait CHASE après être sorti du rayon normal et continuait à viser le voleur réel derrière les obstacles.
+- **Cause réelle** : à 3,51 contre 4 px/frame, la distance dépassait 260 px vers 6 s ; `lostTime` atteignait 2,07 s, tandis que la cible restait l'objet Thief réel.
+- **Correction** : rayon de poursuite ×1,4, angle ignoré en CHASE et cible fantôme copiée lors de la dernière visibilité.
+- **Trace** : mesures Chromium toutes les 200 ms ; capture à ajouter dans `docs/traces/` si souhaité.
+- **Leçon** : perdre la ligne de vue doit changer l'information disponible au steering, pas seulement l'état.
 
 ### 2026-11-28 — Enquête oscillante et garde aveugle à courte distance — Phase 3
 - **Ce qu'on voulait** : un garde en INVESTIGATE capable de repérer un voleur proche.

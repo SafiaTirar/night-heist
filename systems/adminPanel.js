@@ -111,6 +111,24 @@ class AdminPanel {
       (value) => { CONFIG.detection.fillRate = value; }
     );
     this.addSlider(
+      "Bonus détection proche",
+      ranges.nearFillMult,
+      () => CONFIG.detection.nearFillMult,
+      (value) => { CONFIG.detection.nearFillMult = value; }
+    );
+    this.addSlider(
+      "Bonus détection lointaine",
+      ranges.farFillMult,
+      () => CONFIG.detection.farFillMult,
+      (value) => { CONFIG.detection.farFillMult = value; }
+    );
+    this.addSlider(
+      "Ratio détection instantanée",
+      ranges.instantRadiusRatio,
+      () => CONFIG.detection.instantRadiusRatio,
+      (value) => { CONFIG.detection.instantRadiusRatio = value; }
+    );
+    this.addSlider(
       "Vitesse baisse",
       ranges.decayRate,
       () => CONFIG.detection.decayRate,
@@ -155,6 +173,18 @@ class AdminPanel {
       ranges.chaseSpeedMult,
       () => CONFIG.guard.chaseSpeedMult,
       (value) => { CONFIG.guard.chaseSpeedMult = value; }
+    );
+    this.addSlider(
+      "Vision en poursuite",
+      ranges.chaseVisionMult,
+      () => CONFIG.guard.chaseVisionMult,
+      (value) => { CONFIG.guard.chaseVisionMult = value; }
+    );
+    this.addSlider(
+      "Rotation en poursuite",
+      ranges.chaseTurnMult,
+      () => CONFIG.guard.chaseTurnMult,
+      (value) => { CONFIG.guard.chaseTurnMult = value; }
     );
     this.addSlider(
       "Temps enquête",

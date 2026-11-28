@@ -19,9 +19,11 @@ class Guard extends Vehicle {
     this.timeSinceSeen = 0;
     this.noisePoint = createVector(x, y);
     this.lastSeenPos = createVector(x, y);
+    this.lastSeenVel = createVector(0, 0);
     this.hasNoisePoint = false;
     this.hasLastSeenPos = false;
     this.hearsNoise = false;
+    this.chaseUsesGhost = false;
     this.debugForcedState = false;
     this.visionResult = {
       visible: false,
@@ -40,7 +42,7 @@ class Guard extends Vehicle {
     this.behaviorManager.add("wander", () => this.wander());
     this.behaviorManager.add(
       "pursuePerfect",
-      (ctx) => this.pursuePerfect(ctx.thief)
+      (ctx) => this.pursuePerfect(ctx.pursuitTarget)
     );
     this.debugForces = this.behaviorManager.weightedForces;
   }
@@ -70,6 +72,7 @@ class Guard extends Vehicle {
     }
     if (newState === "CHASE" || newState === "SEARCH") {
       this.lastSeenPos.set(thief.pos);
+      this.lastSeenVel.set(thief.vel);
       this.hasLastSeenPos = true;
     }
     this.changeState(newState);
@@ -81,10 +84,13 @@ class Guard extends Vehicle {
 
     if (ctx.vision.visible) {
       this.lastSeenPos.set(ctx.thief.pos);
+      this.lastSeenVel.set(ctx.thief.vel);
       this.hasLastSeenPos = true;
       this.timeSinceSeen = 0;
+      this.chaseUsesGhost = false;
     } else {
       this.timeSinceSeen += elapsedSeconds;
+      if (this.state === "CHASE") this.chaseUsesGhost = true;
     }
 
     const noiseDistanceSq = p5.Vector.sub(ctx.thief.pos, this.pos).magSq();
@@ -99,6 +105,7 @@ class Guard extends Vehicle {
         ctx.vision.distance <= 20 &&
         !ctx.vision.occluded) {
       this.lastSeenPos.set(ctx.thief.pos);
+      this.lastSeenVel.set(ctx.thief.vel);
       this.hasLastSeenPos = true;
       this.changeState("CHASE");
       return;
@@ -107,6 +114,7 @@ class Guard extends Vehicle {
     if (this.state !== "CHASE" &&
         this.detectionLevel >= CONFIG.detection.alertThreshold) {
       this.lastSeenPos.set(ctx.thief.pos);
+      this.lastSeenVel.set(ctx.thief.vel);
       this.hasLastSeenPos = true;
       this.changeState("CHASE");
       return;
@@ -143,7 +151,10 @@ class Guard extends Vehicle {
         CONFIG.guard.lostTime,
         this.guardData
       );
-      if (!ctx.vision.visible && this.timeSinceSeen >= lostTime) {
+      const ghostReached = this.hasLastSeenPos &&
+        p5.Vector.dist(this.pos, this.lastSeenPos) < 25;
+      if (!ctx.vision.visible &&
+          (ghostReached || this.timeSinceSeen >= lostTime)) {
         this.changeState("SEARCH");
       }
     } else if (this.state === "SEARCH") {
@@ -162,9 +173,12 @@ class Guard extends Vehicle {
     }
   }
 
-  updateFacing() {
+  updateFacing(thief) {
     let targetDirection = null;
-    if (this.state === "INVESTIGATE" && this.hasNoisePoint &&
+    if (this.state === "CHASE") {
+      const target = this.visionResult.visible ? thief.pos : this.lastSeenPos;
+      targetDirection = p5.Vector.sub(target, this.pos);
+    } else if (this.state === "INVESTIGATE" && this.hasNoisePoint &&
         p5.Vector.dist(this.pos, this.noisePoint) <=
           CONFIG.guard.targetArrivalDistance) {
       targetDirection = p5.Vector.sub(this.noisePoint, this.pos);
@@ -181,7 +195,10 @@ class Guard extends Vehicle {
       Math.sin(targetHeading - currentHeading),
       Math.cos(targetHeading - currentHeading)
     );
-    const maxTurn = CONFIG.guard.turnRate * deltaTime / 1000;
+    const turnMultiplier = this.state === "CHASE"
+      ? CONFIG.guard.chaseTurnMult
+      : 1;
+    const maxTurn = CONFIG.guard.turnRate * turnMultiplier * deltaTime / 1000;
     this.facing.rotate(constrain(angleDelta, -maxTurn, maxTurn)).normalize();
   }
 
@@ -192,7 +209,7 @@ class Guard extends Vehicle {
     this.largeurZoneEvitementDevantVaisseau = CONFIG.guard.avoidanceWidth;
     ctx.path.radius = CONFIG.guard.pathRadius;
 
-    this.updateFacing();
+    this.updateFacing(ctx.thief);
 
     const profile = { ...CONFIG.guard.profiles[this.state] };
     let target = this.pos;
@@ -209,12 +226,22 @@ class Guard extends Vehicle {
       target = ctx.path.getNearestPoint(this.pos);
     }
 
+    let pursuitTarget = ctx.thief;
+    if (this.state === "CHASE" && !this.visionResult.visible) {
+      pursuitTarget = {
+        pos: this.lastSeenPos.copy(),
+        vel: this.lastSeenVel.copy(),
+      };
+      this.chaseUsesGhost = true;
+    }
+
     this.behaviorManager.setProfile(profile);
     const steeringForce = this.behaviorManager.getSteeringForce({
       path: ctx.path,
       obstacles: ctx.obstacles,
       guards: ctx.guards,
       thief: ctx.thief,
+      pursuitTarget,
       target,
     });
     this.lastSteeringForce.set(steeringForce);
@@ -224,16 +251,30 @@ class Guard extends Vehicle {
   updateDetection(visionResult) {
     this.visionResult = visionResult;
     const elapsedSeconds = deltaTime / 1000;
-    if (visionResult.closeVisible) {
+    const distanceRatio = Math.min(
+      1,
+      visionResult.distance / visionResult.effectiveRadius
+    );
+    if (visionResult.visible &&
+        distanceRatio <= CONFIG.detection.instantRadiusRatio) {
+      this.detectionLevel = 1;
+    } else if (visionResult.closeVisible) {
       this.detectionLevel += CONFIG.detection.closeFillRate * elapsedSeconds;
     } else if (visionResult.visible) {
-      const distanceRatio = Math.min(
-        1,
-        visionResult.distance / visionResult.effectiveRadius
+      const blend = constrain(
+        (distanceRatio - 0.3) / 0.7,
+        0,
+        1
       );
       const proximityFactor = 1 - distanceRatio * 0.5;
+      const distanceFillMultiplier = lerp(
+        CONFIG.detection.nearFillMult,
+        CONFIG.detection.farFillMult,
+        blend
+      );
       this.detectionLevel +=
-        CONFIG.detection.fillRate * proximityFactor * elapsedSeconds;
+        CONFIG.detection.fillRate * proximityFactor *
+        distanceFillMultiplier * elapsedSeconds;
     } else {
       this.detectionLevel -= CONFIG.detection.decayRate * elapsedSeconds;
     }
@@ -291,6 +332,7 @@ class Guard extends Vehicle {
   debugDraw() {
     this.drawVisionCone();
     this.drawCloseRadius();
+    if (this.state === "CHASE") this.drawChaseRadius();
     const colorByBehavior = {
       follow: CONFIG.debug.followColor,
       separate: CONFIG.debug.separateColor,
@@ -327,6 +369,25 @@ class Guard extends Vehicle {
     }
     if (this.hasLastSeenPos) {
       this.drawMarker(this.lastSeenPos, CONFIG.debug.lastSeenColor);
+      this.drawArrow(
+        this.lastSeenPos,
+        this.lastSeenVel.copy().mult(CONFIG.debug.velocityScale),
+        CONFIG.debug.lastSeenColor
+      );
+    }
+    if (this.state === "CHASE") {
+      push();
+      noStroke();
+      fill(CONFIG.debug.stateColors.CHASE);
+      textAlign(CENTER, BOTTOM);
+      textSize(CONFIG.debug.smallTextSize);
+      text(
+        this.chaseUsesGhost ? "fantôme" : "chase verrouillée",
+        this.pos.x,
+        this.pos.y - CONFIG.detection.gaugeOffsetY -
+          CONFIG.debug.stateTextOffset - 18
+      );
+      pop();
     }
   }
 
@@ -337,13 +398,15 @@ class Guard extends Vehicle {
     } else if (this.visionResult.occluded) {
       coneColor = CONFIG.debug.visionOccludedColor;
     }
-    const halfAngle = radians(
-      levelManager.effective(
-        "visionAngle",
-        CONFIG.detection.visionAngle,
-        this.guardData
-      ) * 0.5
-    );
+    const halfAngle = this.state === "CHASE"
+      ? PI
+      : radians(
+        levelManager.effective(
+          "visionAngle",
+          CONFIG.detection.visionAngle,
+          this.guardData
+        ) * 0.5
+      );
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.facing.heading());
@@ -371,6 +434,20 @@ class Guard extends Vehicle {
       this.pos.x,
       this.pos.y,
       this.visionResult.effectiveCloseRadius * 2
+    );
+    pop();
+  }
+
+  drawChaseRadius() {
+    push();
+    noFill();
+    stroke(CONFIG.debug.pursueColor);
+    strokeWeight(CONFIG.debug.strokeWeight);
+    drawingContext.setLineDash([6, 6]);
+    circle(
+      this.pos.x,
+      this.pos.y,
+      this.visionResult.effectiveRadius * 2
     );
     pop();
   }

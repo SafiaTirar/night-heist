@@ -5,11 +5,12 @@ class VisionSystem {
 
   static evaluate(guard, thief, obstacles) {
     const guardData = guard.guardData ?? {};
+    const chaseLocked = guard.state === "CHASE";
     const effectiveRadius = levelManager.effective(
       "visionRadius",
       CONFIG.detection.visionRadius,
       guardData
-    ) *
+    ) * (chaseLocked ? CONFIG.guard.chaseVisionMult : 1) *
       (thief.isSneaking ? CONFIG.detection.sneakVisionMultiplier : 1);
     const toThiefX = thief.pos.x - guard.pos.x;
     const toThiefY = thief.pos.y - guard.pos.y;
@@ -24,7 +25,7 @@ class VisionSystem {
     const directionY = guard.facing.y;
 
     let inAngle = true;
-    if (distanceSq > 0) {
+    if (!chaseLocked && distanceSq > 0) {
       const inverseDistance = 1 / distance;
       const directionDotTarget =
         directionX * toThiefX * inverseDistance +
@@ -63,6 +64,7 @@ class VisionSystem {
       distance,
       effectiveRadius,
       effectiveCloseRadius,
+      chaseLocked,
     };
   }
 
