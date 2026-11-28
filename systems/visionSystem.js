@@ -4,7 +4,12 @@ class VisionSystem {
   }
 
   static evaluate(guard, thief, obstacles) {
-    const effectiveRadius = CONFIG.detection.visionRadius *
+    const guardData = guard.guardData ?? {};
+    const effectiveRadius = levelManager.effective(
+      "visionRadius",
+      CONFIG.detection.visionRadius,
+      guardData
+    ) *
       (thief.isSneaking ? CONFIG.detection.sneakVisionMultiplier : 1);
     const toThiefX = thief.pos.x - guard.pos.x;
     const toThiefY = thief.pos.y - guard.pos.y;
@@ -24,9 +29,12 @@ class VisionSystem {
       const directionDotTarget =
         directionX * toThiefX * inverseDistance +
         directionY * toThiefY * inverseDistance;
-      const halfAngleCosine = Math.cos(
-        CONFIG.detection.visionAngle * 0.5 * Math.PI / 180
+      const effectiveAngle = levelManager.effective(
+        "visionAngle",
+        CONFIG.detection.visionAngle,
+        guardData
       );
+      const halfAngleCosine = Math.cos(effectiveAngle * 0.5 * Math.PI / 180);
       inAngle = directionDotTarget >= halfAngleCosine;
     }
 

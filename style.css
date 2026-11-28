@@ -41,6 +41,13 @@
   cursor: pointer;
 }
 
+.admin-panel__levels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
 .admin-panel__content {
   margin-top: 12px;
 }

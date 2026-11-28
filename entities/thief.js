@@ -57,7 +57,8 @@ class Thief extends Vehicle {
       ? Math.min(1, this.vel.mag() / CONFIG.thief.maxSpeed)
       : 0;
     this.noiseRadius =
-      CONFIG.noise.maxRadius * CONFIG.noise.radiusFactor * speedRatio;
+      levelManager.effective("noise", CONFIG.noise.maxRadius) *
+      CONFIG.noise.radiusFactor * speedRatio;
   }
 
   show() {

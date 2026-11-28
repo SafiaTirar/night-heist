@@ -16,7 +16,8 @@ class NoisePing extends Vehicle {
   update(guards) {
     this.age += deltaTime / 1000;
     const progress = Math.min(1, this.age / CONFIG.coin.pingDuration);
-    this.radius = CONFIG.coin.noiseRadius * progress;
+    this.radius = levelManager.effective("noise", CONFIG.coin.noiseRadius) *
+      progress;
     for (let i = 0; i < guards.length; i++) {
       const guard = guards[i];
       if (guard.state !== "CHASE" && !this.alertedGuards.has(guard) &&
@@ -43,7 +44,11 @@ class NoisePing extends Vehicle {
     noFill();
     stroke(CONFIG.debug.pingColor);
     strokeWeight(CONFIG.debug.strokeWeight);
-    circle(this.pos.x, this.pos.y, CONFIG.coin.noiseRadius * 2);
+    circle(
+      this.pos.x,
+      this.pos.y,
+      levelManager.effective("noise", CONFIG.coin.noiseRadius) * 2
+    );
     pop();
   }
 }

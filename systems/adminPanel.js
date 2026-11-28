@@ -2,6 +2,7 @@ class AdminPanel {
   constructor() {
     this.visible = false;
     this.collapsed = true;
+    this.controls = [];
     this.container = createDiv();
     this.container.addClass("admin-panel");
 
@@ -22,6 +23,16 @@ class AdminPanel {
     this.content.parent(this.container);
 
     const ranges = CONFIG.admin.ranges;
+    this.addGroup("Niveau");
+    const levelButtons = createDiv();
+    levelButtons.addClass("admin-panel__levels");
+    levelButtons.parent(this.content);
+    for (let levelIndex = 0; levelIndex < CONFIG.levels.length; levelIndex++) {
+      const button = createButton(`${levelIndex + 1}`);
+      button.parent(levelButtons);
+      button.mousePressed(() => levelManager.loadLevel(levelIndex, true));
+    }
+
     this.addGroup("Voleur");
     this.addSlider(
       "Vitesse max",
@@ -186,8 +197,8 @@ class AdminPanel {
     this.addSlider(
       "Nombre au reset",
       ranges.coinCount,
-      () => CONFIG.coin.count,
-      (value) => { CONFIG.coin.count = value; }
+      () => levelManager.level.coins,
+      (value) => { levelManager.level.coins = value; }
     );
     this.addSlider(
       "Durée du ping",
@@ -257,13 +268,26 @@ class AdminPanel {
     );
     slider.parent(row);
 
+    const updateLabel = () => {
+      const value = Number(slider.value());
+      label.html(`${labelText} : ${value.toFixed(range.decimals)}`);
+    };
     const update = () => {
       const value = Number(slider.value());
       setValue(value);
-      label.html(`${labelText} : ${value.toFixed(range.decimals)}`);
+      updateLabel();
     };
     slider.input(update);
-    update();
+    updateLabel();
+    this.controls.push({ slider, getValue, updateLabel });
+  }
+
+  refresh() {
+    for (let i = 0; i < this.controls.length; i++) {
+      const control = this.controls[i];
+      control.slider.value(control.getValue());
+      control.updateLabel();
+    }
   }
 
   toggleVisibility() {

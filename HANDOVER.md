@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 4** (boucle complète jouable sur un niveau)
-- Dernière tâche terminée : butin, sortie, alarme, pièces de distraction et victoire/défaite
-- Prochaine tâche suggérée : équilibrer manuellement le niveau ; les trois niveaux et presets restent à faire
+- Phase en cours : **Phase 4** (boucle complète avec progression sur cinq niveaux)
+- Dernière tâche terminée : cinq niveaux validés, multiplicateurs dynamiques et progression complète
+- Prochaine tâche suggérée : équilibrer manuellement la campagne avant la phase 5
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -42,10 +42,10 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 - [x] Phase 1 — Noyau jouable (Thief, obstacles, debug, admin minimal)
 - [x] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
 - [x] Phase 3 — Machine à états + BehaviorManager + bruit
-- [x] Phase 4 — Boucle de jeu complète (1 niveau ; 3 niveaux et presets restent à faire)
+- [x] Phase 4 — Boucle de jeu complète et progression sur 5 niveaux
 - [ ] Phase 5 — Chiens, caméras, coordination (`offsetPursue`)
 - [ ] Phase 6 — Évolution des gardes (ADN)
-- [ ] Phase 7 — Finition (son, lumière, menu, presets)
+- [ ] Phase 7 — Finition (son, lumière, menu ; presets annulés)
 - [ ] Phase 8 — Livrables (vidéo, README, traces)
 
 ## 4. Journal des modifications (le plus récent en haut)
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #8 — 2026-11-28 — Codex / GPT-5 — Phase 4
+- **Tâche** : ajouter une campagne de cinq niveaux avec difficulté croissante et validation automatique.
+- **Fichiers créés** : `systems/levelManager.js`.
+- **Fichiers modifiés** : `config.js`, `entities/guard.js`, `entities/thief.js`, `entities/noisePing.js`, `systems/visionSystem.js`, `systems/gameState.js`, `systems/hud.js`, `systems/adminPanel.js`, `sketch.js`, `style.css`, `index.html`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement réécrit ; les mêmes profils reçoivent des vitesses, visions et temporisations effectives par niveau.
+- **Paramètres ajoutés dans config.js** : `levels[5]` avec obstacles, chemins, gardes, pièces et neuf multiplicateurs de difficulté.
+- **Comment tester** : ouvrir `?level=5`, utiliser les boutons Niveau dans `A`, gagner puis presser Entrée, perdre puis presser R, observer `D`.
+- **Ça marche** : les cinq niveaux passent chemins/placements/200 px/flood fill à 800×600 et 1200×713 ; niveau 5 à 60,3 FPS ; progression, retry et cumul testés dans Chromium.
+- **Ça ne marche pas / limites** : équilibrage humain complet des cinq niveaux non réalisé.
+- **Décisions prises et pourquoi** : poursuite plafonnée à 95 % de la vitesse du voleur ; départ et seconde patrouille du N1 ajustés car l'ancien chemin traversait le départ et violait la nouvelle marge de 200 px.
+- **Temps passé (estimé)** : 95 min — **Difficulté (1-5)** : 5
+- **Pour le README** : cinq configurations réutilisent exactement les mêmes systèmes, tandis que leurs multiplicateurs rendent progressivement la surveillance plus sévère.
+- **Commit** : `levels: 5-level progression with difficulty multipliers`
 
 ### #7 — 2026-11-28 — Codex / GPT-5 — Phase 4
 - **Tâche** : rendre une partie complète gagnable ou perdable avec butin, sortie, alarme, pièces et HUD.
@@ -172,7 +186,7 @@ Format d'entrée :
 - Convention des obstacles : `r = 2 × R` et `r_pourDessin = R` ; toute géométrie autre que `avoid()` utilise `r_pourDessin`.
 - La somme des forces pondérées est limitée à `maxForce` une seule fois ; les poids expriment donc des priorités relatives.
 - Un `BehaviorManager` par véhicule ; les états des gardes changent le profil de comportements.
-- `CONFIG` unique dans `config.js`, presets Facile / Normal / Cauchemar.
+- `CONFIG` unique dans `config.js` ; progression sur cinq niveaux, presets Facile / Normal / Cauchemar annulés.
 - Pas de TensorFlow : évolution par ADN (comme l'exemple 8).
 
 ## 6. Échecs & leçons (le prof veut voir les versions ratées)

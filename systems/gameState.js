@@ -1,10 +1,15 @@
 class GameState {
   constructor(events) {
     this.events = events;
-    this.reset();
+    this.resetCampaign();
   }
 
-  reset() {
+  resetCampaign() {
+    this.cumulativeTime = 0;
+    this.resetLevel();
+  }
+
+  resetLevel() {
     this.status = "playing";
     this.reason = "";
     this.alertLevel = 0;
@@ -18,7 +23,10 @@ class GameState {
     this.elapsedTime += elapsedSeconds;
     this.chasingGuards = guards.filter((guard) => guard.state === "CHASE").length;
     if (this.chasingGuards > 0) {
-      this.alertLevel += CONFIG.alert.fillRate * elapsedSeconds;
+      this.alertLevel += levelManager.effective(
+        "alertFill",
+        CONFIG.alert.fillRate
+      ) * elapsedSeconds;
     } else {
       this.alertLevel -= CONFIG.alert.decayRate * elapsedSeconds;
     }
@@ -30,6 +38,7 @@ class GameState {
     if (this.status !== "playing") return;
     this.status = "won";
     this.reason = "butin sécurisé";
+    this.cumulativeTime += this.elapsedTime;
     this.events.emit("gameWon", { time: this.elapsedTime });
   }
 

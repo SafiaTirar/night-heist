@@ -1,14 +1,17 @@
 class Guard extends Vehicle {
-  constructor(x, y, initialDirection, pathIndex, events) {
+  constructor(x, y, initialDirection, guardData, events) {
     super(x, y);
     this.r = CONFIG.guard.size;
     this.r_pourDessin = CONFIG.guard.size;
-    this.color = CONFIG.guard.color;
+    this.color = guardData.color ?? CONFIG.guard.color;
     this.pathMaxLength = CONFIG.guard.pathMaxLength;
-    this.pathIndex = pathIndex;
+    this.guardData = guardData;
+    this.pathIndex = guardData.pathIndex;
     this.events = events;
     this.facing = initialDirection.copy().normalize();
-    this.vel.set(initialDirection).setMag(CONFIG.guard.maxSpeed);
+    this.vel.set(initialDirection).setMag(
+      levelManager.guardSpeed(this.guardData, "PATROL")
+    );
     this.debugArrow = createVector(0, 0);
     this.detectionLevel = 0;
     this.state = "PATROL";
@@ -135,11 +138,21 @@ class Guard extends Vehicle {
         this.changeState("RETURN");
       }
     } else if (this.state === "CHASE") {
-      if (!ctx.vision.visible && this.timeSinceSeen >= CONFIG.guard.lostTime) {
+      const lostTime = levelManager.effective(
+        "lostTime",
+        CONFIG.guard.lostTime,
+        this.guardData
+      );
+      if (!ctx.vision.visible && this.timeSinceSeen >= lostTime) {
         this.changeState("SEARCH");
       }
     } else if (this.state === "SEARCH") {
-      if (this.stateTime >= CONFIG.guard.searchTime) {
+      const searchTime = levelManager.effective(
+        "searchTime",
+        CONFIG.guard.searchTime,
+        this.guardData
+      );
+      if (this.stateTime >= searchTime) {
         this.changeState("RETURN");
       }
     } else if (this.state === "RETURN") {
@@ -173,8 +186,7 @@ class Guard extends Vehicle {
   }
 
   applyBehaviors(ctx) {
-    this.maxSpeed = CONFIG.guard.maxSpeed *
-      (this.state === "CHASE" ? CONFIG.guard.chaseSpeedMult : 1);
+    this.maxSpeed = levelManager.guardSpeed(this.guardData, this.state);
     this.maxForce = CONFIG.guard.maxForce;
     this.separationDistance = CONFIG.guard.separationDistance;
     this.largeurZoneEvitementDevantVaisseau = CONFIG.guard.avoidanceWidth;
@@ -325,7 +337,13 @@ class Guard extends Vehicle {
     } else if (this.visionResult.occluded) {
       coneColor = CONFIG.debug.visionOccludedColor;
     }
-    const halfAngle = radians(CONFIG.detection.visionAngle * 0.5);
+    const halfAngle = radians(
+      levelManager.effective(
+        "visionAngle",
+        CONFIG.detection.visionAngle,
+        this.guardData
+      ) * 0.5
+    );
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.facing.heading());

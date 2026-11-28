@@ -11,14 +11,23 @@ let noisePings = [];
 let coinsRemaining = 0;
 let gameState;
 let hud;
+let levelManager;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   mouseTarget = createVector(mouseX, mouseY);
+  levelManager = new LevelManager();
   gameState = new GameState(GAME_EVENTS);
   hud = new Hud();
   configureGameEvents();
-  resetGame();
+  levelManager.validateAllLevels();
+  const requestedLevel = Number(
+    new URLSearchParams(window.location.search).get("level")
+  );
+  const startLevel = Number.isInteger(requestedLevel) && requestedLevel >= 1
+    ? requestedLevel - 1
+    : 0;
+  levelManager.loadLevel(startLevel, true);
   adminPanel = new AdminPanel();
   Vehicle.debug = CONFIG.debug.enabled;
   VisionSystem.runSelfTests();
@@ -30,7 +39,14 @@ function draw() {
   mouseTarget.set(mouseX, mouseY);
   if (gameState.status === "playing") updateGame();
   drawGame();
-  hud.draw(gameState, collectedLootCount(), lootItems.length, coinsRemaining);
+  if (CONFIG.debug.enabled) drawLevelDebug();
+  hud.draw(
+    gameState,
+    levelManager,
+    collectedLootCount(),
+    lootItems.length,
+    coinsRemaining
+  );
 }
 
 function updateGame() {
@@ -134,8 +150,13 @@ function configureGameEvents() {
       const other = guards[i];
       const canReceiveAlert = other !== guard &&
         (other.state === "PATROL" || other.state === "RETURN");
+      const alarmRadius = levelManager.effective(
+        "alarmRadius",
+        CONFIG.guard.alarmRadius,
+        guard.guardData
+      );
       if (canReceiveAlert &&
-          p5.Vector.dist(guard.pos, other.pos) <= CONFIG.guard.alarmRadius) {
+          p5.Vector.dist(guard.pos, other.pos) <= alarmRadius) {
         other.setInvestigationPoint(alertPoint);
         other.changeState("INVESTIGATE");
       }
@@ -144,102 +165,24 @@ function configureGameEvents() {
   GAME_EVENTS.on("thiefCaught", () => gameState.lose("capturé"));
 }
 
-function resetGame() {
-  gameState.reset();
-  createObstacles();
-  createPatrolPaths();
-  thief = new Thief(
-    width * CONFIG.level.thiefStart.x,
-    height * CONFIG.level.thiefStart.y
-  );
-  createGuards();
-  createLootAndExit();
-  coins = [];
-  noisePings = [];
-  coinsRemaining = Math.max(0, Math.floor(CONFIG.coin.count));
-  validateLevelPlacements();
-}
-
-function createObstacles() {
-  obstacles = CONFIG.level.obstacles.map((data) =>
-    new Obstacle(data.x * width, data.y * height, data.radius, data.color)
-  );
-}
-
-function createPatrolPaths() {
-  patrolPaths = CONFIG.level.patrolPaths.map((pathData) => {
-    const path = new Path(CONFIG.guard.pathRadius);
-    for (let i = 0; i < pathData.length; i++) {
-      const start = pathData[i];
-      const end = pathData[(i + 1) % pathData.length];
-      const startX = start.x * width;
-      const startY = start.y * height;
-      const endX = end.x * width;
-      const endY = end.y * height;
-      const segmentLength = Math.hypot(endX - startX, endY - startY);
-      const sampleCount = Math.max(
-        1,
-        Math.ceil(segmentLength / CONFIG.guard.pathPointSpacing)
-      );
-      for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++) {
-        const ratio = sampleIndex / sampleCount;
-        path.addPoint(lerp(startX, endX, ratio), lerp(startY, endY, ratio));
-      }
-    }
-    path.validateObstacleClearance(obstacles);
-    return path;
-  });
-}
-
-function createGuards() {
-  guards = CONFIG.guard.instances.map((guardData) => {
-    const path = patrolPaths[guardData.pathIndex];
-    const startIndex = Math.floor(path.points.length * guardData.startFraction);
-    const start = path.points[startIndex];
-    const next = path.points[(startIndex + 1) % path.points.length];
-    return new Guard(
-      start.x,
-      start.y,
-      p5.Vector.sub(next, start),
-      guardData.pathIndex,
-      GAME_EVENTS
-    );
-  });
-}
-
-function createLootAndExit() {
-  lootItems = CONFIG.level.loot.map((data) =>
-    new Loot(data.x * width, data.y * height, GAME_EVENTS)
-  );
-  exitZone = new ExitZone(
-    CONFIG.level.exit.x * width,
-    CONFIG.level.exit.y * height,
-    CONFIG.level.exit.radius
-  );
-}
-
-function validateLevelPlacements() {
-  const placements = [
-    { name: "départ du voleur", pos: thief.pos },
-    ...lootItems.map((loot, index) => ({ name: `butin ${index + 1}`, pos: loot.pos })),
-    { name: "sortie", pos: exitZone.pos },
+function drawLevelDebug() {
+  const difficulty = levelManager.level.difficulty;
+  const lines = [
+    `N${levelManager.currentLevel + 1} ${levelManager.level.name}`,
+    Object.entries(difficulty).map(([name, value]) => `${name}:${value}`).join(" "),
+    guards.map((guard, index) =>
+      `G${index + 1} poursuite:${levelManager.guardSpeed(guard.guardData, "CHASE").toFixed(2)}`
+    ).join(" · "),
   ];
-  for (let i = 0; i < placements.length; i++) {
-    const placement = placements[i];
-    for (let j = 0; j < obstacles.length; j++) {
-      const minimum = obstacles[j].r_pourDessin +
-        CONFIG.level.placementSafetyMargin;
-      if (p5.Vector.dist(placement.pos, obstacles[j].pos) <= minimum) {
-        console.warn(`[Niveau] ${placement.name} trop proche de l'obstacle ${j}`);
-      }
-    }
-    for (let j = 0; j < guards.length; j++) {
-      if (p5.Vector.dist(placement.pos, guards[j].pos) <
-          CONFIG.level.guardStartClearance) {
-        console.warn(`[Niveau] ${placement.name} trop proche du garde ${j}`);
-      }
-    }
+  push();
+  noStroke();
+  fill(CONFIG.debug.fpsColor);
+  textSize(CONFIG.debug.smallTextSize);
+  textAlign(LEFT, BOTTOM);
+  for (let i = 0; i < lines.length; i++) {
+    text(lines[i], 16, height - 16 - (lines.length - 1 - i) * 16);
   }
+  pop();
 }
 
 function collectedLootCount() {
@@ -278,6 +221,11 @@ function keyPressed(event) {
     throwCoin();
     return false;
   }
+  if (keyCode === ENTER && gameState.status === "won" &&
+      levelManager.currentLevel < CONFIG.levels.length - 1) {
+    levelManager.loadLevel(levelManager.currentLevel + 1);
+    return false;
+  }
   const pressed = key.toLowerCase();
   if (pressed === "d") {
     CONFIG.debug.enabled = !CONFIG.debug.enabled;
@@ -285,7 +233,10 @@ function keyPressed(event) {
   } else if (pressed === "a") {
     adminPanel.toggleVisibility();
   } else if (pressed === "r") {
-    resetGame();
+    const restartCampaign = gameState.status === "won" &&
+      levelManager.currentLevel === CONFIG.levels.length - 1;
+    levelManager.loadLevel(restartCampaign ? 0 : levelManager.currentLevel,
+      restartCampaign);
   } else if (CONFIG.debug.enabled && guards.length > 0) {
     const forcedStates = {
       "1": "PATROL",
@@ -300,5 +251,6 @@ function keyPressed(event) {
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
-  resetGame();
+  levelManager.validateLevel(levelManager.level, levelManager.currentLevel);
+  levelManager.loadLevel(levelManager.currentLevel);
 }
