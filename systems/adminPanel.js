@@ -111,6 +111,18 @@ class AdminPanel {
       () => CONFIG.detection.sneakVisionMultiplier,
       (value) => { CONFIG.detection.sneakVisionMultiplier = value; }
     );
+    this.addSlider(
+      "Rayon de proximité",
+      ranges.closeRadius,
+      () => CONFIG.detection.closeRadius,
+      (value) => { CONFIG.detection.closeRadius = value; }
+    );
+    this.addSlider(
+      "Détection de proximité",
+      ranges.closeFillRate,
+      () => CONFIG.detection.closeFillRate,
+      (value) => { CONFIG.detection.closeFillRate = value; }
+    );
 
     this.addGroup("Bruit");
     this.addSlider(

@@ -7,7 +7,7 @@ class Guard extends Vehicle {
     this.pathMaxLength = CONFIG.guard.pathMaxLength;
     this.pathIndex = pathIndex;
     this.events = events;
-    this.lastDirection = initialDirection.copy().normalize();
+    this.facing = initialDirection.copy().normalize();
     this.vel.set(initialDirection).setMag(CONFIG.guard.maxSpeed);
     this.debugArrow = createVector(0, 0);
     this.detectionLevel = 0;
@@ -18,12 +18,15 @@ class Guard extends Vehicle {
     this.lastSeenPos = createVector(x, y);
     this.hasNoisePoint = false;
     this.hasLastSeenPos = false;
+    this.hearsNoise = false;
     this.debugForcedState = false;
     this.visionResult = {
       visible: false,
+      closeVisible: false,
       occluded: false,
       distance: Infinity,
       effectiveRadius: CONFIG.detection.visionRadius,
+      effectiveCloseRadius: CONFIG.detection.closeRadius,
     };
 
     this.behaviorManager = new BehaviorManager(this);
@@ -81,8 +84,22 @@ class Guard extends Vehicle {
       this.timeSinceSeen += elapsedSeconds;
     }
 
+    const noiseDistanceSq = p5.Vector.sub(ctx.thief.pos, this.pos).magSq();
+    this.hearsNoise = ctx.thief.noiseRadius > 0 &&
+      noiseDistanceSq <= ctx.thief.noiseRadius * ctx.thief.noiseRadius;
+    if (this.hearsNoise) this.setInvestigationPoint(ctx.thief.pos);
+
     if (this.debugForcedState && CONFIG.debug.enabled) return;
     this.debugForcedState = false;
+
+    if (this.state === "INVESTIGATE" &&
+        ctx.vision.distance <= 20 &&
+        !ctx.vision.occluded) {
+      this.lastSeenPos.set(ctx.thief.pos);
+      this.hasLastSeenPos = true;
+      this.changeState("CHASE");
+      return;
+    }
 
     if (this.state !== "CHASE" &&
         this.detectionLevel >= CONFIG.detection.alertThreshold) {
@@ -92,16 +109,12 @@ class Guard extends Vehicle {
       return;
     }
 
-    const noiseDistanceSq = p5.Vector.sub(ctx.thief.pos, this.pos).magSq();
-    const hearsNoise = ctx.thief.noiseRadius > 0 &&
-      noiseDistanceSq <= ctx.thief.noiseRadius * ctx.thief.noiseRadius;
     const canInvestigate =
       this.state === "PATROL" ||
       this.state === "RETURN" ||
       this.state === "SEARCH";
 
-    if (canInvestigate && hearsNoise) {
-      this.setInvestigationPoint(ctx.thief.pos);
+    if (canInvestigate && this.hearsNoise) {
       this.events.emit("noiseHeard", { guard: this });
       this.changeState("INVESTIGATE");
       return;
@@ -117,7 +130,7 @@ class Guard extends Vehicle {
     }
 
     if (this.state === "INVESTIGATE") {
-      if (ctx.vision.visible) this.stateTime = 0;
+      if (ctx.vision.visible || this.hearsNoise) this.stateTime = 0;
       if (this.stateTime >= CONFIG.guard.investigateTime) {
         this.changeState("RETURN");
       }
@@ -136,6 +149,29 @@ class Guard extends Vehicle {
     }
   }
 
+  updateFacing() {
+    let targetDirection = null;
+    if (this.state === "INVESTIGATE" && this.hasNoisePoint &&
+        p5.Vector.dist(this.pos, this.noisePoint) <=
+          CONFIG.guard.targetArrivalDistance) {
+      targetDirection = p5.Vector.sub(this.noisePoint, this.pos);
+    }
+    if ((!targetDirection || targetDirection.magSq() === 0) &&
+        this.vel.magSq() > 0.3 * 0.3) {
+      targetDirection = this.vel.copy();
+    }
+    if (!targetDirection || targetDirection.magSq() === 0) return;
+
+    const targetHeading = targetDirection.heading();
+    const currentHeading = this.facing.heading();
+    const angleDelta = Math.atan2(
+      Math.sin(targetHeading - currentHeading),
+      Math.cos(targetHeading - currentHeading)
+    );
+    const maxTurn = CONFIG.guard.turnRate * deltaTime / 1000;
+    this.facing.rotate(constrain(angleDelta, -maxTurn, maxTurn)).normalize();
+  }
+
   applyBehaviors(ctx) {
     this.maxSpeed = CONFIG.guard.maxSpeed *
       (this.state === "CHASE" ? CONFIG.guard.chaseSpeedMult : 1);
@@ -144,15 +180,15 @@ class Guard extends Vehicle {
     this.largeurZoneEvitementDevantVaisseau = CONFIG.guard.avoidanceWidth;
     ctx.path.radius = CONFIG.guard.pathRadius;
 
-    if (this.vel.magSq() > 0) {
-      this.lastDirection.set(this.vel).normalize();
-    }
+    this.updateFacing();
 
     const profile = { ...CONFIG.guard.profiles[this.state] };
     let target = this.pos;
     if (this.state === "INVESTIGATE") {
       target = this.hasNoisePoint ? this.noisePoint : this.lastSeenPos;
-      if (p5.Vector.dist(this.pos, target) > CONFIG.guard.targetArrivalDistance) {
+      const hasRecentClue = this.hearsNoise || this.detectionLevel > 0;
+      if (p5.Vector.dist(this.pos, target) > CONFIG.guard.targetArrivalDistance ||
+          hasRecentClue) {
         profile.wander = 0;
       }
     } else if (this.state === "SEARCH") {
@@ -176,7 +212,9 @@ class Guard extends Vehicle {
   updateDetection(visionResult) {
     this.visionResult = visionResult;
     const elapsedSeconds = deltaTime / 1000;
-    if (visionResult.visible) {
+    if (visionResult.closeVisible) {
+      this.detectionLevel += CONFIG.detection.closeFillRate * elapsedSeconds;
+    } else if (visionResult.visible) {
       const distanceRatio = Math.min(
         1,
         visionResult.distance / visionResult.effectiveRadius
@@ -193,7 +231,7 @@ class Guard extends Vehicle {
   show() {
     push();
     translate(this.pos.x, this.pos.y);
-    rotate(this.vel.heading());
+    rotate(this.facing.heading());
     fill(this.color);
     stroke(CONFIG.guard.outlineColor);
     strokeWeight(CONFIG.guard.outlineWeight);
@@ -240,6 +278,7 @@ class Guard extends Vehicle {
 
   debugDraw() {
     this.drawVisionCone();
+    this.drawCloseRadius();
     const colorByBehavior = {
       follow: CONFIG.debug.followColor,
       separate: CONFIG.debug.separateColor,
@@ -289,7 +328,7 @@ class Guard extends Vehicle {
     const halfAngle = radians(CONFIG.detection.visionAngle * 0.5);
     push();
     translate(this.pos.x, this.pos.y);
-    rotate(this.lastDirection.heading());
+    rotate(this.facing.heading());
     noStroke();
     fill(...coneColor);
     arc(
@@ -300,6 +339,20 @@ class Guard extends Vehicle {
       -halfAngle,
       halfAngle,
       PIE
+    );
+    pop();
+  }
+
+  drawCloseRadius() {
+    push();
+    noFill();
+    stroke(CONFIG.debug.closeRadiusColor);
+    strokeWeight(CONFIG.debug.strokeWeight);
+    drawingContext.setLineDash([4, 4]);
+    circle(
+      this.pos.x,
+      this.pos.y,
+      this.visionResult.effectiveCloseRadius * 2
     );
     pop();
   }

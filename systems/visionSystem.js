@@ -11,15 +11,12 @@ class VisionSystem {
     const distanceSq = toThiefX * toThiefX + toThiefY * toThiefY;
     const distance = Math.sqrt(distanceSq);
     const inRange = distance <= effectiveRadius;
+    const effectiveCloseRadius = CONFIG.detection.closeRadius *
+      (thief.isSneaking ? CONFIG.detection.sneakVisionMultiplier : 1);
+    const inCloseRange = distance <= effectiveCloseRadius;
 
-    let directionX = guard.lastDirection.x;
-    let directionY = guard.lastDirection.y;
-    const velocityMagnitudeSq = guard.vel.magSq();
-    if (velocityMagnitudeSq > 0) {
-      const inverseMagnitude = 1 / Math.sqrt(velocityMagnitudeSq);
-      directionX = guard.vel.x * inverseMagnitude;
-      directionY = guard.vel.y * inverseMagnitude;
-    }
+    const directionX = guard.facing.x;
+    const directionY = guard.facing.y;
 
     let inAngle = true;
     if (distanceSq > 0) {
@@ -34,7 +31,7 @@ class VisionSystem {
     }
 
     let occluded = false;
-    if (inRange && inAngle) {
+    if (inRange || inCloseRange) {
       for (let i = 0; i < obstacles.length; i++) {
         if (this.segmentIntersectsCircle(
           guard.pos,
@@ -50,11 +47,14 @@ class VisionSystem {
 
     return {
       visible: inRange && inAngle && !occluded,
+      closeVisible: inCloseRange && !occluded,
       inRange,
+      inCloseRange,
       inAngle,
       occluded,
       distance,
       effectiveRadius,
+      effectiveCloseRadius,
     };
   }
 
@@ -83,7 +83,7 @@ class VisionSystem {
     const guard = {
       pos: createVector(0, 0),
       vel: createVector(1, 0),
-      lastDirection: createVector(1, 0),
+      facing: createVector(1, 0),
     };
     const thief = { pos: createVector(50, 0), isSneaking: false };
     const visible = this.canSee(guard, thief, []);

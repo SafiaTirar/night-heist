@@ -29,8 +29,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 ## 2. État actuel
 
 - Phase en cours : **Phase 3** (machine à états, bruit et BehaviorManager terminés)
-- Dernière tâche terminée : ajout des profils de steering par état et de la boucle intérieure
-- Prochaine tâche suggérée : validation manuelle des enchaînements complets avant de démarrer la phase 4
+- Dernière tâche terminée : stabilisation de l'orientation de vision et détection de proximité
+- Prochaine tâche suggérée : valider manuellement la poursuite à proximité avant de démarrer la phase 4
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #6 — 2026-11-28 — Codex / GPT-5 — Phase 3
+- **Tâche** : corriger le garde bloqué en enquête près du voleur.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js`, `entities/guard.js`, `systems/visionSystem.js`, `systems/adminPanel.js`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement de `Vehicle` modifié ; orientation stable, bruit actualisé et proximité ajoutés autour des profils existants.
+- **Paramètres ajoutés dans config.js** : `guard.turnRate = 6`, `detection.closeRadius = 55`, `detection.closeFillRate = 2`.
+- **Comment tester** : passer devant puis derrière un garde à moins de 55 px, recommencer avec Shift et derrière un meuble, puis observer le point de bruit avec `D`.
+- **Ça marche** : derrière à 45 px, jauge 0,43 → 0,83 → 1 et passage en CHASE en 0,6 s ; Shift réduit le rayon à 27,5 px ; occultation et bruit mobile vérifiés dans Chromium.
+- **Ça ne marche pas / limites** : équilibrage manuel à confirmer.
+- **Décisions prises et pourquoi** : `facing` est découplé de la faible vitesse oscillante ; la proximité ignore l'angle mais jamais les obstacles.
+- **Temps passé (estimé)** : 35 min — **Difficulté (1-5)** : 3
+- **Pour le README** : une orientation persistante et une détection rapprochée empêchent les oscillations du steering de rendre un garde aveugle.
+- **Commit** : `fix: stable vision facing + proximity detection`
 
 ### #5 — 2026-11-28 — Codex / GPT-5 — Phase 3
 - **Tâche** : ajouter un BehaviorManager par véhicule, le bruit du voleur et les cinq états des gardes.
@@ -160,6 +174,14 @@ Format :
 - **Trace** : docs/traces/<fichier>.png (ou .mp4)
 - **Leçon** : ...
 ```
+
+### 2026-11-28 — Enquête oscillante et garde aveugle à courte distance — Phase 3
+- **Ce qu'on voulait** : un garde en INVESTIGATE capable de repérer un voleur proche.
+- **Ce qui s'est passé** : le cône tournait avec la vitesse de `wander` et la jauge restait entre 0 et 0,04 à 70 px.
+- **Cause réelle** : à seulement 0,12–0,15 px/frame, la direction oscillait de 9° à 178° ; le remplissage intermittent était effacé par la décroissance.
+- **Correction** : vecteur `facing` à rotation limitée, proximité avec ligne de vue et actualisation continue du point de bruit audible.
+- **Trace** : mesures automatisées Chromium ; capture à ajouter dans `docs/traces/` si souhaité.
+- **Leçon** : la direction de regard ne doit pas dépendre directement d'une vitesse presque nulle et instable.
 
 ### 2026-11-28 — Gardes immobiles dans le corridor — Phase 2
 - **Ce qu'on voulait** : deux gardes parcourant en continu la boucle fermée.
