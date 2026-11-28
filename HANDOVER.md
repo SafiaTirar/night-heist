@@ -28,20 +28,20 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 2** (patrouille corrigée ; validation visuelle en attente)
-- Dernière tâche terminée : correction de l'arrêt des gardes dans le corridor du chemin
-- Prochaine tâche suggérée : vérifier un tour complet et le redémarrage après redimensionnement avant la phase 3
-- Lien du jeu : —
+- Phase en cours : **Phase 3** (machine à états, bruit et BehaviorManager terminés)
+- Dernière tâche terminée : ajout des profils de steering par état et de la boucle intérieure
+- Prochaine tâche suggérée : validation manuelle des enchaînements complets avant de démarrer la phase 4
+- Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
-- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 à 2
+- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 à 3
 
 ## 3. Roadmap
 
 - [ ] Phase 0 — Préparation (repo, Pages, docs)
 - [x] Phase 1 — Noyau jouable (Thief, obstacles, debug, admin minimal)
 - [x] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
-- [ ] Phase 3 — Machine à états + BehaviorManager + bruit
+- [x] Phase 3 — Machine à états + BehaviorManager + bruit
 - [ ] Phase 4 — Boucle de jeu complète (butin, sortie, alerte, pièce, HUD, 3 niveaux)
 - [ ] Phase 5 — Chiens, caméras, coordination (`offsetPursue`)
 - [ ] Phase 6 — Évolution des gardes (ADN)
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #5 — 2026-11-28 — Codex / GPT-5 — Phase 3
+- **Tâche** : ajouter un BehaviorManager par véhicule, le bruit du voleur et les cinq états des gardes.
+- **Fichiers créés** : `core/behaviorManager.js`, `systems/gameEvents.js`.
+- **Fichiers modifiés** : `config.js` (boucle intérieure, profils et paramètres), `core/path.js` (point le plus proche), `entities/thief.js` et `entities/guard.js` (managers, bruit, états), `sketch.js` (événements, capture, reset), `systems/adminPanel.js`, `style.css`, `index.html`, `HANDOVER.md`.
+- **Comportements touchés** : PATROL `follow:1.5 separate:1.2 avoid:3` ; INVESTIGATE `arrive:1 separate:1 avoid:3 wander:0.6` ; CHASE `pursuePerfect:1 separate:1.5 avoid:3` ; SEARCH `arrive:1 wander:1 avoid:3` ; RETURN `arrive:1 separate:1 avoid:3`.
+- **Paramètres ajoutés dans config.js** : bruit, durées d'état, vitesse de poursuite, rayon d'alerte, profils et seconde boucle de patrouille.
+- **Comment tester** : ouvrir le jeu ; `D` puis `1` à `5` ; faire courir le voleur près d'un garde, entrer puis sortir de son cône, toucher un garde et presser `R` ; utiliser `A` pour modifier les profils.
+- **Ça marche** : 60.3 FPS sans debug et 60.0 avec ; les deux gardes ont parcouru 468/424 px en 3 s ; bruit, contact, perte de vue, retour au chemin, raccourcis et alerte inter-garde vérifiés dans Chromium ; aucune erreur console.
+- **Ça ne marche pas / limites** : l'équilibrage et l'enchaînement complet en jeu réel restent à confirmer manuellement.
+- **Décisions prises et pourquoi** : les profils activent uniquement les comportements utiles à l'état ; le bruit furtif est rapporté à la vitesse maximale normale pour que Shift réduise réellement son rayon.
+- **Temps passé (estimé)** : 75 min — **Difficulté (1-5)** : 5
+- **Pour le README** : un manager de comportements pondérés permet aux gardes de passer d'une patrouille prudente à une poursuite prédictive sans dupliquer les steering behaviors du cours.
+- **Commit** : `phase3: behavior manager + guard states + noise`
 
 ### #4 — 2026-11-28 — Codex / GPT-5 — Phase 2
 - **Tâche** : corriger les gardes qui s'immobilisaient dans le corridor.

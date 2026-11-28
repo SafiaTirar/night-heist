@@ -6,14 +6,21 @@ class Thief extends Vehicle {
     this.color = CONFIG.thief.color;
     this.pathMaxLength = CONFIG.thief.pathMaxLength;
     this.isSneaking = false;
+    this.caught = false;
+    this.noiseRadius = 0;
     this.debugTarget = createVector(x, y);
-    this.steeringSum = createVector(0, 0);
     this.debugArrow = createVector(0, 0);
-    this.debugForces = {
-      arrive: createVector(0, 0),
-      avoid: createVector(0, 0),
-      boundaries: createVector(0, 0),
-    };
+    this.behaviorManager = new BehaviorManager(this);
+    this.behaviorManager.add("arrive", (ctx) => this.arrive(ctx.target));
+    this.behaviorManager.add("avoid", (ctx) => this.avoid(ctx.obstacles));
+    this.behaviorManager.add("boundaries", (ctx) => this.boundaries(
+      0,
+      0,
+      ctx.width,
+      ctx.height,
+      CONFIG.thief.boundaryMargin
+    ));
+    this.debugForces = this.behaviorManager.weightedForces;
   }
 
   applyBehaviors(target, obstacles) {
@@ -29,42 +36,35 @@ class Thief extends Vehicle {
     this.largeurZoneEvitementDevantVaisseau = CONFIG.avoid.detectionWidth;
     this.debugTarget.set(target.x, target.y);
 
-    const arriveForce = this.arrive(target);
-    const avoidForce = this.avoid(obstacles);
-    const boundariesForce = this.boundaries(
-      0,
-      0,
+    this.behaviorManager.setProfile({
+      arrive: CONFIG.thief.arriveWeight,
+      avoid: CONFIG.avoid.weight,
+      boundaries: CONFIG.thief.boundariesWeight,
+    });
+    const steeringForce = this.behaviorManager.getSteeringForce({
+      target,
+      obstacles,
       width,
       height,
-      CONFIG.thief.boundaryMargin
-    );
+    });
+    this.lastSteeringForce.set(steeringForce);
+    this.applyForce(steeringForce);
+  }
 
-    this.debugForces.arrive
-      .set(arriveForce)
-      .mult(CONFIG.thief.arriveWeight);
-    this.debugForces.avoid
-      .set(avoidForce)
-      .mult(CONFIG.avoid.weight);
-    this.debugForces.boundaries
-      .set(boundariesForce)
-      .mult(CONFIG.thief.boundariesWeight);
-
-    // Une seule limitation conserve les proportions entre forces pondérées.
-    this.steeringSum
-      .set(0, 0)
-      .add(this.debugForces.arrive)
-      .add(this.debugForces.avoid)
-      .add(this.debugForces.boundaries)
-      .limit(this.maxForce);
-    this.lastSteeringForce.set(this.steeringSum);
-    this.applyForce(this.steeringSum);
+  update() {
+    super.update();
+    const speedRatio = CONFIG.thief.maxSpeed > 0
+      ? Math.min(1, this.vel.mag() / CONFIG.thief.maxSpeed)
+      : 0;
+    this.noiseRadius =
+      CONFIG.noise.maxRadius * CONFIG.noise.radiusFactor * speedRatio;
   }
 
   show() {
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.vel.heading());
-    fill(this.color);
+    fill(this.caught ? CONFIG.thief.caughtColor : this.color);
     stroke(CONFIG.thief.outlineColor);
     strokeWeight(CONFIG.thief.outlineWeight);
     triangle(
@@ -79,6 +79,13 @@ class Thief extends Vehicle {
   }
 
   debugDraw() {
+    push();
+    noFill();
+    stroke(...CONFIG.debug.noiseColor);
+    strokeWeight(CONFIG.debug.strokeWeight);
+    circle(this.pos.x, this.pos.y, this.noiseRadius * 2);
+    pop();
+
     this.debugArrow
       .set(this.vel)
       .mult(CONFIG.debug.velocityScale);

@@ -61,6 +61,36 @@ class Path {
     return valid;
   }
 
+  getNearestPoint(pos) {
+    let nearestPoint = this.points[0].copy();
+    let nearestDistanceSq = Infinity;
+    for (let i = 0; i < this.points.length; i++) {
+      const start = this.points[i];
+      const end = this.points[(i + 1) % this.points.length];
+      let projected = findProjection(start, pos, end);
+      const segment = p5.Vector.sub(end, start);
+      const segmentLengthSq = segment.magSq();
+      if (segmentLengthSq > 0) {
+        const fromStart = p5.Vector.sub(projected, start);
+        const ratio = fromStart.dot(segment) / segmentLengthSq;
+        if (ratio < 0) projected = start.copy();
+        if (ratio > 1) projected = end.copy();
+      }
+      const dx = pos.x - projected.x;
+      const dy = pos.y - projected.y;
+      const distanceSq = dx * dx + dy * dy;
+      if (distanceSq < nearestDistanceSq) {
+        nearestDistanceSq = distanceSq;
+        nearestPoint = projected;
+      }
+    }
+    return nearestPoint;
+  }
+
+  distanceToPath(pos) {
+    return p5.Vector.dist(pos, this.getNearestPoint(pos));
+  }
+
   distancePointToSegment(point, start, end) {
     const segmentX = end.x - start.x;
     const segmentY = end.y - start.y;

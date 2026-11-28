@@ -4,8 +4,8 @@
   right: 16px;
   left: auto;
   z-index: 10;
-  width: 360px;
-  max-width: calc(100vw - 32px);
+  width: calc(100vw - 32px);
+  max-width: 320px;
   max-height: calc(100vh - 32px);
   padding: 14px;
   color: #e2e8f0;

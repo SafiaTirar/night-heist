@@ -1,7 +1,7 @@
 class AdminPanel {
   constructor() {
     this.visible = false;
-    this.collapsed = false;
+    this.collapsed = true;
     this.container = createDiv();
     this.container.addClass("admin-panel");
 
@@ -13,7 +13,7 @@ class AdminPanel {
     title.addClass("admin-panel__title");
     title.parent(header);
 
-    this.collapseButton = createButton("Replier");
+    this.collapseButton = createButton("Déplier");
     this.collapseButton.parent(header);
     this.collapseButton.mousePressed(() => this.toggleCollapsed());
 
@@ -74,24 +74,6 @@ class AdminPanel {
       (value) => { CONFIG.guard.maxForce = value; }
     );
     this.addSlider(
-      "Poids follow",
-      ranges.followWeight,
-      () => CONFIG.guard.followWeight,
-      (value) => { CONFIG.guard.followWeight = value; }
-    );
-    this.addSlider(
-      "Poids separate",
-      ranges.separateWeight,
-      () => CONFIG.guard.separateWeight,
-      (value) => { CONFIG.guard.separateWeight = value; }
-    );
-    this.addSlider(
-      "Poids avoid",
-      ranges.guardAvoidWeight,
-      () => CONFIG.guard.avoidWeight,
-      (value) => { CONFIG.guard.avoidWeight = value; }
-    );
-    this.addSlider(
       "Rayon du chemin",
       ranges.pathRadius,
       () => CONFIG.guard.pathRadius,
@@ -130,6 +112,65 @@ class AdminPanel {
       (value) => { CONFIG.detection.sneakVisionMultiplier = value; }
     );
 
+    this.addGroup("Bruit");
+    this.addSlider(
+      "Facteur rayon",
+      ranges.noiseRadiusFactor,
+      () => CONFIG.noise.radiusFactor,
+      (value) => { CONFIG.noise.radiusFactor = value; }
+    );
+    this.addSlider(
+      "Rayon maximum",
+      ranges.noiseMaxRadius,
+      () => CONFIG.noise.maxRadius,
+      (value) => { CONFIG.noise.maxRadius = value; }
+    );
+
+    this.addGroup("États");
+    this.addSlider(
+      "Vitesse poursuite",
+      ranges.chaseSpeedMult,
+      () => CONFIG.guard.chaseSpeedMult,
+      (value) => { CONFIG.guard.chaseSpeedMult = value; }
+    );
+    this.addSlider(
+      "Temps enquête",
+      ranges.investigateTime,
+      () => CONFIG.guard.investigateTime,
+      (value) => { CONFIG.guard.investigateTime = value; }
+    );
+    this.addSlider(
+      "Temps recherche",
+      ranges.searchTime,
+      () => CONFIG.guard.searchTime,
+      (value) => { CONFIG.guard.searchTime = value; }
+    );
+    this.addSlider(
+      "Temps perte de vue",
+      ranges.lostTime,
+      () => CONFIG.guard.lostTime,
+      (value) => { CONFIG.guard.lostTime = value; }
+    );
+    this.addSlider(
+      "Rayon alerte",
+      ranges.alarmRadius,
+      () => CONFIG.guard.alarmRadius,
+      (value) => { CONFIG.guard.alarmRadius = value; }
+    );
+
+    this.addGroup("Poids par état");
+    for (const [stateName, profile] of Object.entries(CONFIG.guard.profiles)) {
+      for (const behaviorName of Object.keys(profile)) {
+        this.addSlider(
+          `${stateName} · ${behaviorName}`,
+          ranges.behaviorWeight,
+          () => profile[behaviorName],
+          (value) => { profile[behaviorName] = value; }
+        );
+      }
+    }
+
+    this.content.hide();
     this.container.hide();
   }
 

@@ -1,62 +1,176 @@
 class Guard extends Vehicle {
-  constructor(x, y, initialDirection) {
+  constructor(x, y, initialDirection, pathIndex, events) {
     super(x, y);
     this.r = CONFIG.guard.size;
     this.r_pourDessin = CONFIG.guard.size;
     this.color = CONFIG.guard.color;
     this.pathMaxLength = CONFIG.guard.pathMaxLength;
+    this.pathIndex = pathIndex;
+    this.events = events;
     this.lastDirection = initialDirection.copy().normalize();
     this.vel.set(initialDirection).setMag(CONFIG.guard.maxSpeed);
-    this.steeringSum = createVector(0, 0);
     this.debugArrow = createVector(0, 0);
-    this.debugForces = {
-      follow: createVector(0, 0),
-      separate: createVector(0, 0),
-      avoid: createVector(0, 0),
-    };
     this.detectionLevel = 0;
+    this.state = "PATROL";
+    this.stateTime = 0;
+    this.timeSinceSeen = 0;
+    this.noisePoint = createVector(x, y);
+    this.lastSeenPos = createVector(x, y);
+    this.hasNoisePoint = false;
+    this.hasLastSeenPos = false;
+    this.debugForcedState = false;
     this.visionResult = {
       visible: false,
       occluded: false,
       distance: Infinity,
       effectiveRadius: CONFIG.detection.visionRadius,
     };
+
+    this.behaviorManager = new BehaviorManager(this);
+    this.behaviorManager.add("follow", (ctx) => this.follow(ctx.path));
+    this.behaviorManager.add("separate", (ctx) => this.separate(ctx.guards));
+    this.behaviorManager.add("avoid", (ctx) => this.avoid(ctx.obstacles));
+    this.behaviorManager.add("arrive", (ctx) => this.arrive(ctx.target));
+    this.behaviorManager.add("wander", () => this.wander());
+    this.behaviorManager.add(
+      "pursuePerfect",
+      (ctx) => this.pursuePerfect(ctx.thief)
+    );
+    this.debugForces = this.behaviorManager.weightedForces;
   }
 
-  applyBehaviors(path, obstacles, guards) {
-    this.maxSpeed = CONFIG.guard.maxSpeed;
+  changeState(newState) {
+    if (newState === this.state) return;
+    const previousState = this.state;
+    this.state = newState;
+    this.stateTime = 0;
+    if (newState === "CHASE") this.timeSinceSeen = 0;
+    this.events.emit("guardStateChanged", {
+      guard: this,
+      from: previousState,
+      to: newState,
+    });
+  }
+
+  setInvestigationPoint(point) {
+    this.noisePoint.set(point);
+    this.hasNoisePoint = true;
+  }
+
+  forceState(newState, thief) {
+    this.debugForcedState = true;
+    if (newState === "INVESTIGATE") {
+      this.setInvestigationPoint(thief.pos);
+    }
+    if (newState === "CHASE" || newState === "SEARCH") {
+      this.lastSeenPos.set(thief.pos);
+      this.hasLastSeenPos = true;
+    }
+    this.changeState(newState);
+  }
+
+  updateState(ctx) {
+    const elapsedSeconds = deltaTime / 1000;
+    this.stateTime += elapsedSeconds;
+
+    if (ctx.vision.visible) {
+      this.lastSeenPos.set(ctx.thief.pos);
+      this.hasLastSeenPos = true;
+      this.timeSinceSeen = 0;
+    } else {
+      this.timeSinceSeen += elapsedSeconds;
+    }
+
+    if (this.debugForcedState && CONFIG.debug.enabled) return;
+    this.debugForcedState = false;
+
+    if (this.state !== "CHASE" &&
+        this.detectionLevel >= CONFIG.detection.alertThreshold) {
+      this.lastSeenPos.set(ctx.thief.pos);
+      this.hasLastSeenPos = true;
+      this.changeState("CHASE");
+      return;
+    }
+
+    const noiseDistanceSq = p5.Vector.sub(ctx.thief.pos, this.pos).magSq();
+    const hearsNoise = ctx.thief.noiseRadius > 0 &&
+      noiseDistanceSq <= ctx.thief.noiseRadius * ctx.thief.noiseRadius;
+    const canInvestigate =
+      this.state === "PATROL" ||
+      this.state === "RETURN" ||
+      this.state === "SEARCH";
+
+    if (canInvestigate && hearsNoise) {
+      this.setInvestigationPoint(ctx.thief.pos);
+      this.events.emit("noiseHeard", { guard: this });
+      this.changeState("INVESTIGATE");
+      return;
+    }
+
+    if (canInvestigate &&
+        this.detectionLevel >= CONFIG.detection.questionThreshold) {
+      this.setInvestigationPoint(
+        this.hasLastSeenPos ? this.lastSeenPos : ctx.thief.pos
+      );
+      this.changeState("INVESTIGATE");
+      return;
+    }
+
+    if (this.state === "INVESTIGATE") {
+      if (ctx.vision.visible) this.stateTime = 0;
+      if (this.stateTime >= CONFIG.guard.investigateTime) {
+        this.changeState("RETURN");
+      }
+    } else if (this.state === "CHASE") {
+      if (!ctx.vision.visible && this.timeSinceSeen >= CONFIG.guard.lostTime) {
+        this.changeState("SEARCH");
+      }
+    } else if (this.state === "SEARCH") {
+      if (this.stateTime >= CONFIG.guard.searchTime) {
+        this.changeState("RETURN");
+      }
+    } else if (this.state === "RETURN") {
+      if (ctx.path.distanceToPath(this.pos) <= ctx.path.radius) {
+        this.changeState("PATROL");
+      }
+    }
+  }
+
+  applyBehaviors(ctx) {
+    this.maxSpeed = CONFIG.guard.maxSpeed *
+      (this.state === "CHASE" ? CONFIG.guard.chaseSpeedMult : 1);
     this.maxForce = CONFIG.guard.maxForce;
     this.separationDistance = CONFIG.guard.separationDistance;
     this.largeurZoneEvitementDevantVaisseau = CONFIG.guard.avoidanceWidth;
-    path.radius = CONFIG.guard.pathRadius;
+    ctx.path.radius = CONFIG.guard.pathRadius;
 
     if (this.vel.magSq() > 0) {
       this.lastDirection.set(this.vel).normalize();
     }
 
-    const followForce = this.follow(path);
-    const separateForce = this.separate(guards);
-    const avoidForce = this.avoid(obstacles);
+    const profile = { ...CONFIG.guard.profiles[this.state] };
+    let target = this.pos;
+    if (this.state === "INVESTIGATE") {
+      target = this.hasNoisePoint ? this.noisePoint : this.lastSeenPos;
+      if (p5.Vector.dist(this.pos, target) > CONFIG.guard.targetArrivalDistance) {
+        profile.wander = 0;
+      }
+    } else if (this.state === "SEARCH") {
+      target = this.lastSeenPos;
+    } else if (this.state === "RETURN") {
+      target = ctx.path.getNearestPoint(this.pos);
+    }
 
-    this.debugForces.follow
-      .set(followForce)
-      .mult(CONFIG.guard.followWeight);
-    this.debugForces.separate
-      .set(separateForce)
-      .mult(CONFIG.guard.separateWeight);
-    this.debugForces.avoid
-      .set(avoidForce)
-      .mult(CONFIG.guard.avoidWeight);
-
-    // Les poids définissent les priorités ; la force totale est bornée une fois.
-    this.steeringSum
-      .set(0, 0)
-      .add(this.debugForces.follow)
-      .add(this.debugForces.separate)
-      .add(this.debugForces.avoid)
-      .limit(this.maxForce);
-    this.lastSteeringForce.set(this.steeringSum);
-    this.applyForce(this.steeringSum);
+    this.behaviorManager.setProfile(profile);
+    const steeringForce = this.behaviorManager.getSteeringForce({
+      path: ctx.path,
+      obstacles: ctx.obstacles,
+      guards: ctx.guards,
+      thief: ctx.thief,
+      target,
+    });
+    this.lastSteeringForce.set(steeringForce);
+    this.applyForce(steeringForce);
   }
 
   updateDetection(visionResult) {
@@ -101,12 +215,7 @@ class Guard extends Vehicle {
     push();
     noStroke();
     fill(CONFIG.detection.gaugeBackgroundColor);
-    rect(
-      gaugeX,
-      gaugeY,
-      CONFIG.detection.gaugeWidth,
-      CONFIG.detection.gaugeHeight
-    );
+    rect(gaugeX, gaugeY, CONFIG.detection.gaugeWidth, CONFIG.detection.gaugeHeight);
     fill(
       this.detectionLevel >= CONFIG.detection.alertThreshold
         ? CONFIG.detection.gaugeAlertColor
@@ -131,17 +240,43 @@ class Guard extends Vehicle {
 
   debugDraw() {
     this.drawVisionCone();
-    this.drawDebugForce(this.debugForces.follow, CONFIG.debug.followColor);
-    this.drawDebugForce(this.debugForces.separate, CONFIG.debug.separateColor);
-    this.drawDebugForce(this.debugForces.avoid, CONFIG.debug.avoidColor);
+    const colorByBehavior = {
+      follow: CONFIG.debug.followColor,
+      separate: CONFIG.debug.separateColor,
+      avoid: CONFIG.debug.avoidColor,
+      arrive: CONFIG.debug.arriveColor,
+      wander: CONFIG.debug.wanderColor,
+      pursuePerfect: CONFIG.debug.pursueColor,
+    };
+    for (const name in this.debugForces) {
+      this.drawDebugForce(this.debugForces[name], colorByBehavior[name]);
+    }
 
     push();
     noStroke();
+    fill(CONFIG.debug.stateColors[this.state]);
+    textAlign(CENTER, BOTTOM);
+    textSize(CONFIG.debug.fpsTextSize);
+    text(
+      this.state,
+      this.pos.x,
+      this.pos.y - CONFIG.detection.gaugeOffsetY - CONFIG.debug.stateTextOffset
+    );
     fill(CONFIG.detection.gaugeTextColor);
     textAlign(CENTER, TOP);
-    textSize(CONFIG.debug.fpsTextSize);
-    text(this.detectionLevel.toFixed(2), this.pos.x, this.pos.y + this.r_pourDessin);
+    textSize(CONFIG.debug.smallTextSize);
+    const weights = Object.entries(CONFIG.guard.profiles[this.state])
+      .map(([name, weight]) => `${name}:${weight}`)
+      .join(" ");
+    text(weights, this.pos.x, this.pos.y + this.r_pourDessin);
     pop();
+
+    if (this.hasNoisePoint) {
+      this.drawMarker(this.noisePoint, CONFIG.debug.noisePointColor);
+    }
+    if (this.hasLastSeenPos) {
+      this.drawMarker(this.lastSeenPos, CONFIG.debug.lastSeenColor);
+    }
   }
 
   drawVisionCone() {
@@ -166,6 +301,18 @@ class Guard extends Vehicle {
       halfAngle,
       PIE
     );
+    pop();
+  }
+
+  drawMarker(point, markerColor) {
+    push();
+    noFill();
+    stroke(markerColor);
+    strokeWeight(CONFIG.debug.strokeWeight);
+    circle(point.x, point.y, CONFIG.debug.markerSize);
+    const markerHalfSize = CONFIG.debug.markerSize * 0.5;
+    line(point.x - markerHalfSize, point.y, point.x + markerHalfSize, point.y);
+    line(point.x, point.y - markerHalfSize, point.x, point.y + markerHalfSize);
     pop();
   }
 
