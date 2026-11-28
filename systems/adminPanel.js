@@ -170,6 +170,54 @@ class AdminPanel {
       (value) => { CONFIG.guard.alarmRadius = value; }
     );
 
+    this.addGroup("Pièce");
+    this.addSlider(
+      "Portée maximale",
+      ranges.coinMaxRange,
+      () => CONFIG.coin.maxRange,
+      (value) => { CONFIG.coin.maxRange = value; }
+    );
+    this.addSlider(
+      "Rayon du bruit",
+      ranges.coinNoiseRadius,
+      () => CONFIG.coin.noiseRadius,
+      (value) => { CONFIG.coin.noiseRadius = value; }
+    );
+    this.addSlider(
+      "Nombre au reset",
+      ranges.coinCount,
+      () => CONFIG.coin.count,
+      (value) => { CONFIG.coin.count = value; }
+    );
+    this.addSlider(
+      "Durée du ping",
+      ranges.coinPingDuration,
+      () => CONFIG.coin.pingDuration,
+      (value) => { CONFIG.coin.pingDuration = value; }
+    );
+
+    this.addGroup("Alerte");
+    this.addSlider(
+      "Vitesse remplissage",
+      ranges.alertFillRate,
+      () => CONFIG.alert.fillRate,
+      (value) => { CONFIG.alert.fillRate = value; }
+    );
+    this.addSlider(
+      "Vitesse baisse",
+      ranges.alertDecayRate,
+      () => CONFIG.alert.decayRate,
+      (value) => { CONFIG.alert.decayRate = value; }
+    );
+
+    this.addGroup("Butin");
+    this.addSlider(
+      "Rayon ramassage",
+      ranges.lootPickupRadius,
+      () => CONFIG.loot.pickupRadius,
+      (value) => { CONFIG.loot.pickupRadius = value; }
+    );
+
     this.addGroup("Poids par état");
     for (const [stateName, profile] of Object.entries(CONFIG.guard.profiles)) {
       for (const behaviorName of Object.keys(profile)) {

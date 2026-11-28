@@ -28,13 +28,13 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 3** (machine à états, bruit et BehaviorManager terminés)
-- Dernière tâche terminée : stabilisation de l'orientation de vision et détection de proximité
-- Prochaine tâche suggérée : valider manuellement la poursuite à proximité avant de démarrer la phase 4
+- Phase en cours : **Phase 4** (boucle complète jouable sur un niveau)
+- Dernière tâche terminée : butin, sortie, alarme, pièces de distraction et victoire/défaite
+- Prochaine tâche suggérée : équilibrer manuellement le niveau ; les trois niveaux et presets restent à faire
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
-- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 à 3
+- Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 à 4
 
 ## 3. Roadmap
 
@@ -42,7 +42,7 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 - [x] Phase 1 — Noyau jouable (Thief, obstacles, debug, admin minimal)
 - [x] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
 - [x] Phase 3 — Machine à états + BehaviorManager + bruit
-- [ ] Phase 4 — Boucle de jeu complète (butin, sortie, alerte, pièce, HUD, 3 niveaux)
+- [x] Phase 4 — Boucle de jeu complète (1 niveau ; 3 niveaux et presets restent à faire)
 - [ ] Phase 5 — Chiens, caméras, coordination (`offsetPursue`)
 - [ ] Phase 6 — Évolution des gardes (ADN)
 - [ ] Phase 7 — Finition (son, lumière, menu, presets)
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #7 — 2026-11-28 — Codex / GPT-5 — Phase 4
+- **Tâche** : rendre une partie complète gagnable ou perdable avec butin, sortie, alarme, pièces et HUD.
+- **Fichiers créés** : `entities/loot.js`, `entities/exitZone.js`, `entities/coin.js`, `entities/noisePing.js`, `systems/gameState.js`, `systems/hud.js`.
+- **Fichiers modifiés** : `config.js`, `index.html`, `sketch.js`, `systems/adminPanel.js`, `HANDOVER.md`.
+- **Comportements touchés** : la pièce utilise uniquement `arrive` via son propre BehaviorManager ; gardes et voleur inchangés.
+- **Paramètres ajoutés dans config.js** : quatre butins, sortie, départ, réglages `loot`, `exit`, `coin`, `alert`, `hud` et leurs plages Admin.
+- **Comment tester** : ramasser les quatre losanges puis rejoindre la sortie ; se faire capturer ; maintenir une poursuite ; lancer trois pièces avec Espace ; presser `R`.
+- **Ça marche** : victoire, deux défaites, gel, reset, limite de trois pièces, collision meuble, ping et distraction vérifiés dans Chromium à 1200×713 et 800×600 ; aucune erreur console.
+- **Ça ne marche pas / limites** : trois niveaux, presets, son et équilibrage fin restent hors périmètre.
+- **Décisions prises et pourquoi** : le ping possède une position immobile copiée afin qu'un leurre ne suive jamais le voleur ; l'alarme exige environ 8,3 s de poursuite continue.
+- **Temps passé (estimé)** : 80 min — **Difficulté (1-5)** : 5
+- **Pour le README** : Night Heist possède désormais une boucle complète, de l'infiltration au butin puis à l'extraction, avec des pièces qui détournent réellement la machine à états.
+- **Commit** : `phase4: loot + exit + alert + coin + win/lose`
 
 ### #6 — 2026-11-28 — Codex / GPT-5 — Phase 3
 - **Tâche** : corriger le garde bloqué en enquête près du voleur.
