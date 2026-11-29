@@ -45,6 +45,10 @@ class Coin extends Vehicle {
   }
 
   show() {
+    if (isIllustratedView()) {
+      propRenderer.drawCoin(this);
+      return;
+    }
     push();
     fill(CONFIG.coin.color);
     noStroke();

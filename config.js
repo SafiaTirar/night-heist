@@ -184,6 +184,7 @@ const CONFIG = {
   levels: [
     {
       name: "Premiers pas",
+      theme: "museum",
       obstacles: [
         { x: 0.22, y: 0.25, r: 38 }, { x: 0.45, y: 0.18, r: 46 },
         { x: 0.72, y: 0.24, r: 34 }, { x: 0.34, y: 0.52, r: 52 },
@@ -221,6 +222,7 @@ const CONFIG = {
     },
     {
       name: "Galeries serrées",
+      theme: "museum",
       obstacles: [
         { x: 0.2, y: 0.2, r: 32 }, { x: 0.36, y: 0.2, r: 30 },
         { x: 0.55, y: 0.2, r: 34 }, { x: 0.74, y: 0.2, r: 30 },
@@ -246,6 +248,7 @@ const CONFIG = {
     },
     {
       name: "Salles piégées",
+      theme: "manor",
       obstacles: [
         { x: 0.26, y: 0.24, r: 28 }, { x: 0.36, y: 0.24, r: 28 },
         { x: 0.46, y: 0.24, r: 28 }, { x: 0.26, y: 0.36, r: 28 },
@@ -271,6 +274,7 @@ const CONFIG = {
     },
     {
       name: "Cœur du musée",
+      theme: "manor",
       obstacles: [
         { x: 0.18, y: 0.18, r: 28 }, { x: 0.32, y: 0.18, r: 30 },
         { x: 0.5, y: 0.18, r: 28 }, { x: 0.68, y: 0.18, r: 30 },
@@ -298,6 +302,7 @@ const CONFIG = {
     },
     {
       name: "Dernière ronde",
+      theme: "vault",
       obstacles: [
         { x: 0.16, y: 0.18, r: 26 }, { x: 0.3, y: 0.18, r: 26 },
         { x: 0.44, y: 0.18, r: 26 }, { x: 0.58, y: 0.18, r: 26 },
@@ -438,6 +443,54 @@ const CONFIG = {
     caughtColor: [239, 68, 68],
     victoryColor: [74, 222, 128],
   },
+  art: {
+    enabled: true,
+    schematic: false,
+    tileSize: 80,
+    plankWidth: 24,
+    wallThickness: 24,
+    wallBaseThickness: 5,
+    shadowOffset: 4,
+    grainSpacing: 12,
+    grainAlpha: 18,
+    windows: true,
+    rugs: true,
+    performanceSampleFrames: 180,
+    minimumFps: 55,
+    defaultObstacleKinds: [
+      "plant", "roundTable", "statue", "pillar", "fountain", "vase",
+    ],
+    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    hudTitleSize: 15,
+    hudTextSize: 14,
+    hudSmallSize: 12,
+    debugPanelWidth: 430,
+    debugPanelHeight: 190,
+    debugLineHeight: 17,
+    palettes: {
+      museum: {
+        floorA: "#aab6c4", floorB: "#98a8ba", joint: "#718096",
+        wall: "#3e4c5f", baseboard: "#c4d4e8", rug: "#364f6b",
+        rugBorder: "#8fb7d9", moon: [125, 190, 255, 28],
+        furniture: "#7b5b45", accent: "#d8b4fe", water: "#60a5fa",
+        guard: "#e89b55",
+      },
+      manor: {
+        floorA: "#4a3028", floorB: "#58382c", joint: "#2b1a18",
+        wall: "#30212a", baseboard: "#a27b5c", rug: "#681f2c",
+        rugBorder: "#d0a85c", moon: [115, 150, 210, 22],
+        furniture: "#6f442d", accent: "#d9a441", water: "#417ca6",
+        guard: "#c87941",
+      },
+      vault: {
+        floorA: "#39434d", floorB: "#46515c", joint: "#202830",
+        wall: "#252d35", baseboard: "#82909d", rug: "#303a43",
+        rugBorder: "#677784", moon: [100, 180, 230, 18],
+        furniture: "#697783", accent: "#f0c75e", water: "#4ea5c8",
+        guard: "#dc7c3f",
+      },
+    },
+  },
   hud: {
     x: 16,
     y: 18,
@@ -511,6 +564,20 @@ const CONFIG = {
       lightingAmbient: { min: 0, max: 0.5, step: 0.02, decimals: 2 },
       lightingResolution: { min: 0.25, max: 1, step: 0.05, decimals: 2 },
       animationBob: { min: 0, max: 0.2, step: 0.01, decimals: 2 },
+      wallThickness: { min: 8, max: 36, step: 1, decimals: 0 },
+      artShadowOffset: { min: 0, max: 10, step: 1, decimals: 0 },
+      artSwing: { min: 0, max: 45, step: 1, decimals: 0 },
     },
   },
 };
+
+// Les niveaux peuvent surcharger `kind`; sinon la variété reste déterministe.
+for (let levelIndex = 0; levelIndex < CONFIG.levels.length; levelIndex++) {
+  const levelObstacles = CONFIG.levels[levelIndex].obstacles;
+  for (let obstacleIndex = 0; obstacleIndex < levelObstacles.length; obstacleIndex++) {
+    levelObstacles[obstacleIndex].kind = levelObstacles[obstacleIndex].kind ??
+      CONFIG.art.defaultObstacleKinds[
+        obstacleIndex % CONFIG.art.defaultObstacleKinds.length
+      ];
+  }
+}

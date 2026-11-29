@@ -17,6 +17,12 @@ let menuScreen;
 let screenShake;
 let lightingSystem;
 let particleSystem;
+let floorRenderer;
+let propRenderer;
+let characterRenderer;
+let artPerformanceFrames = 0;
+let artPerformanceMilliseconds = 0;
+let artPerformanceEvaluated = false;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -28,6 +34,9 @@ function setup() {
   menuScreen = new MenuScreen(gameState, audioManager, GAME_EVENTS);
   lightingSystem = new LightingSystem();
   particleSystem = new ParticleSystem(GAME_EVENTS, () => thief);
+  floorRenderer = new FloorRenderer();
+  propRenderer = new PropRenderer();
+  characterRenderer = new CharacterRenderer();
   hud = new Hud();
   configureGameEvents();
   levelManager.validateAllLevels();
@@ -57,6 +66,7 @@ function draw() {
   }
 
   if (gameState.status === "playing") updateGame();
+  checkArtPerformance();
   if (gameState.status !== "paused") particleSystem.update();
   if (gameState.alertLevel > CONFIG.feedback.alertShakeThreshold) {
     screenShake.shake(
@@ -75,6 +85,7 @@ function draw() {
   const shakeOffset = screenShake.getOffset();
   push();
   translate(shakeOffset.x, shakeOffset.y);
+  if (isIllustratedView()) floorRenderer.draw();
   drawWorldBelowLighting();
   lightingSystem.render({
     thief,
@@ -89,7 +100,7 @@ function draw() {
   particleSystem.draw();
   pop();
   drawAlertVignette();
-  if (CONFIG.debug.enabled) drawLevelDebug();
+  if (CONFIG.debug.enabled) hud.drawDebug(levelManager, thief, guards);
   hud.draw(
     gameState,
     levelManager,
@@ -99,6 +110,36 @@ function draw() {
     coinsRemaining
   );
   if (gameState.status === "paused") menuScreen.drawPause();
+}
+
+function isIllustratedView() {
+  return CONFIG.art.enabled && !CONFIG.art.schematic && !CONFIG.debug.enabled;
+}
+
+function checkArtPerformance() {
+  if (levelManager.currentLevel !== CONFIG.levels.length - 1 ||
+      CONFIG.debug.enabled || !CONFIG.art.enabled || artPerformanceEvaluated) return;
+  artPerformanceFrames++;
+  artPerformanceMilliseconds += deltaTime;
+  if (artPerformanceFrames < CONFIG.art.performanceSampleFrames) return;
+  const measuredFps = artPerformanceFrames /
+    (artPerformanceMilliseconds / 1000);
+  artPerformanceEvaluated = true;
+  if (measuredFps < CONFIG.art.minimumFps &&
+      (CONFIG.art.windows || CONFIG.art.rugs)) {
+    CONFIG.art.windows = false;
+    CONFIG.art.rugs = false;
+    floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+    console.warn(
+      `[Rendu] ${measuredFps.toFixed(1)} FPS : fenêtres et tapis désactivés.`
+    );
+  }
+}
+
+function resetArtPerformance() {
+  artPerformanceFrames = 0;
+  artPerformanceMilliseconds = 0;
+  artPerformanceEvaluated = false;
 }
 
 function drawAlertVignette() {
@@ -228,6 +269,7 @@ function drawActors() {
 }
 
 function configureGameEvents() {
+  GAME_EVENTS.on("levelLoaded", () => resetArtPerformance());
   GAME_EVENTS.on("guardStateChanged", ({ guard, to }) => {
     if (to !== "CHASE") return;
     const alertPoint = guard.hasLastSeenPos ? guard.lastSeenPos : guard.pos;
@@ -321,6 +363,12 @@ function mouseReleased() {
   if (thief) thief.sprintHeld = false;
 }
 
+function mouseWheel(event) {
+  if (!CONFIG.debug.enabled) return;
+  hud.scrollDebug(event.delta);
+  return false;
+}
+
 function throwCoin() {
   if (gameState.status !== "playing" || coinsRemaining <= 0) return;
   const offset = createVector(mouseX - thief.pos.x, mouseY - thief.pos.y);
@@ -359,6 +407,9 @@ function keyPressed(event) {
     Vehicle.debug = CONFIG.debug.enabled;
   } else if (pressed === "a") {
     adminPanel.toggleVisibility();
+  } else if (pressed === "v") {
+    CONFIG.art.schematic = !CONFIG.art.schematic;
+    if (adminPanel) adminPanel.refresh();
   } else if (pressed === "l") {
     CONFIG.lighting.enabled = !CONFIG.lighting.enabled;
     if (adminPanel) adminPanel.refresh();

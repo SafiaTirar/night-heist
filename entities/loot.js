@@ -1,5 +1,5 @@
 class Loot extends Vehicle {
-  constructor(x, y, events) {
+  constructor(x, y, events, lootIndex = 0) {
     super(x, y);
     this.maxSpeed = 0;
     this.baseMaxSpeed = 0;
@@ -7,6 +7,7 @@ class Loot extends Vehicle {
     this.r = CONFIG.loot.visualRadius;
     this.r_pourDessin = CONFIG.loot.visualRadius;
     this.events = events;
+    this.lootIndex = lootIndex;
     this.collected = false;
   }
 
@@ -18,6 +19,10 @@ class Loot extends Vehicle {
 
   show() {
     if (this.collected) return;
+    if (isIllustratedView()) {
+      propRenderer.drawLoot(this);
+      return;
+    }
     const pulse = 1 + Math.sin(frameCount * CONFIG.loot.pulseSpeed) *
       CONFIG.loot.pulseAmount;
     push();

@@ -15,6 +15,10 @@ class ExitZone extends Vehicle {
   }
 
   show() {
+    if (isIllustratedView()) {
+      propRenderer.drawExit(this);
+      return;
+    }
     const pulse = this.active
       ? 1 + Math.sin(frameCount * CONFIG.exit.pulseSpeed) *
         CONFIG.exit.pulseAmount

@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 7 — finition minimum terminée** (D2a + D2b)
-- Dernière tâche terminée : éclairage sombre, animation procédurale et particules événementielles
-- Prochaine tâche suggérée : livrables ; encerclement et évolution restent des pistes non faites
+- Phase en cours : **Phase 7 — direction artistique D3 terminée**
+- Dernière tâche terminée : rendu illustré du musée, mobilier, personnages, objets et HUD
+- Prochaine tâche suggérée : livrables et captures vidéo ; encerclement/évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #13 — 2026-11-29 — Codex / GPT-5 — Phase 7
+- **Tâche** : remplacer les symboles par un musée nocturne illustré entièrement en primitives p5.js.
+- **Fichiers créés** : `render/floorRenderer.js`, `render/propRenderer.js`, `render/characterRenderer.js`.
+- **Fichiers modifiés** : `config.js`, `index.html`, `sketch.js`, `entities/obstacle.js`, `entities/loot.js`, `entities/exitZone.js`, `entities/coin.js`, `entities/thief.js`, `entities/guard.js`, `systems/levelManager.js`, `systems/adminPanel.js`, `systems/hud.js`, `HANDOVER.md`.
+- **Comportements touchés** : aucun ; collisions, forces, états et détection inchangés, seuls `show()` et les caches de rendu évoluent.
+- **Paramètres ajoutés dans config.js** : thèmes `museum/manor/vault`, palettes et groupe `art`, plus les plages Admin de rendu.
+- **Comment tester** : comparer N1/N3/N5, sprinter et maintenir Shift, forcer CHASE/SEARCH, ramasser le butin, ouvrir la sortie, puis basculer V et D.
+- **Ça marche** : caches sol/murs et mobilier actifs, six types de meubles, quatre butins, porte à deux états, personnages animés et panneau debug défilant ; N5 à 60,10 FPS sans debug, aucune exception.
+- **Ça ne marche pas / limites** : toutes les animations n'ont pas été parcourues manuellement pendant une partie complète sur chacun des cinq niveaux.
+- **Décisions prises et pourquoi** : murs limités à 24 px dans la marge boundaries de 36 px ; D force le schéma, V conserve l'ancien rendu à la demande.
+- **Temps passé (estimé)** : 110 min — **Difficulté (1-5)** : 5
+- **Pour le README** : Tout le rendu est dessiné par code (aucun asset externe) ; touche V pour passer en vue schématique.
+- **Commit** : `feat: illustrated rendering (floor, props, characters, HUD)`
 
 ### #12 — 2026-11-29 — Codex / GPT-5 — Phase 7
 - **Tâche** : ajouter l'éclairage sombre, les animations procédurales et les particules sans modifier le gameplay.

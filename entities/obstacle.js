@@ -1,5 +1,5 @@
 class Obstacle extends Vehicle {
-  constructor(x, y, radius, obstacleColor) {
+  constructor(x, y, radius, obstacleColor, kind = "pillar") {
     super(x, y);
     this.maxSpeed = 0;
     this.baseMaxSpeed = 0;
@@ -11,9 +11,14 @@ class Obstacle extends Vehicle {
     // exactement le cercle visible avec le rayon d'obstacle réellement lu.
     this.r = radius * 2;
     this.color = obstacleColor;
+    this.kind = kind;
   }
 
   show() {
+    if (isIllustratedView()) {
+      propRenderer.drawObstacle(this);
+      return;
+    }
     push();
     fill(this.color);
     stroke(CONFIG.level.obstacleOutlineColor);
@@ -33,14 +38,6 @@ class Obstacle extends Vehicle {
     stroke(CONFIG.debug.obstacleRadiusColor);
     strokeWeight(CONFIG.debug.strokeWeight);
     circle(this.pos.x, this.pos.y, avoidedRadius * 2);
-    noStroke();
-    fill(CONFIG.debug.obstacleTextColor);
-    textSize(CONFIG.debug.obstacleTextSize);
-    text(
-      `r évité : ${avoidedRadius}px`,
-      this.pos.x - avoidedRadius,
-      this.pos.y - avoidedRadius - CONFIG.debug.obstacleTextOffset
-    );
     pop();
   }
 }

@@ -49,14 +49,17 @@ class LevelManager {
         data.x * width,
         data.y * height,
         data.r,
-        CONFIG.level.obstacleColors[obstacleIndex % CONFIG.level.obstacleColors.length]
+        CONFIG.level.obstacleColors[obstacleIndex % CONFIG.level.obstacleColors.length],
+        data.kind ?? CONFIG.art.defaultObstacleKinds[
+          obstacleIndex % CONFIG.art.defaultObstacleKinds.length
+        ]
       )
     );
     patrolPaths = this.buildPaths(level.patrolPaths);
     thief = new Thief(level.thiefStart.x * width, level.thiefStart.y * height);
     guards = level.guards.map((guardData) => this.createGuard(guardData));
-    lootItems = level.loot.map((data) =>
-      new Loot(data.x * width, data.y * height, GAME_EVENTS)
+    lootItems = level.loot.map((data, lootIndex) =>
+      new Loot(data.x * width, data.y * height, GAME_EVENTS, lootIndex)
     );
     exitZone = new ExitZone(
       level.exit.x * width,
@@ -66,6 +69,8 @@ class LevelManager {
     coins = [];
     noisePings = [];
     coinsRemaining = level.coins;
+    propRenderer.setTheme(level.theme);
+    floorRenderer.rebuild(level, this.currentLevel);
     if (previousStatus === "menu") gameState.showMenu();
     if (previousStatus === "paused") gameState.togglePause();
     GAME_EVENTS.emit("levelLoaded", { level: this.currentLevel });

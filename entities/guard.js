@@ -309,6 +309,11 @@ class Guard extends Vehicle {
   }
 
   show() {
+    if (isIllustratedView()) {
+      characterRenderer.drawGuard(this);
+      this.drawDetectionGauge();
+      return;
+    }
     const speedRatio = this.maxSpeed > 0
       ? constrain(this.vel.mag() / this.maxSpeed, 0, 1)
       : 0;
@@ -392,25 +397,6 @@ class Guard extends Vehicle {
       this.drawDebugForce(this.debugForces[name], colorByBehavior[name]);
     }
 
-    push();
-    noStroke();
-    fill(CONFIG.debug.stateColors[this.state]);
-    textAlign(CENTER, BOTTOM);
-    textSize(CONFIG.debug.fpsTextSize);
-    text(
-      this.state,
-      this.pos.x,
-      this.pos.y - CONFIG.detection.gaugeOffsetY - CONFIG.debug.stateTextOffset
-    );
-    fill(CONFIG.detection.gaugeTextColor);
-    textAlign(CENTER, TOP);
-    textSize(CONFIG.debug.smallTextSize);
-    const weights = Object.entries(CONFIG.guard.profiles[this.state])
-      .map(([name, weight]) => `${name}:${weight}`)
-      .join(" ");
-    text(weights, this.pos.x, this.pos.y + this.r_pourDessin);
-    pop();
-
     if (this.hasNoisePoint) {
       this.drawMarker(this.noisePoint, CONFIG.debug.noisePointColor);
     }
@@ -421,22 +407,6 @@ class Guard extends Vehicle {
         this.lastSeenVel.copy().mult(CONFIG.debug.velocityScale),
         CONFIG.debug.lastSeenColor
       );
-    }
-    if (this.state === "CHASE") {
-      push();
-      noStroke();
-      fill(CONFIG.debug.stateColors.CHASE);
-      textAlign(CENTER, BOTTOM);
-      textSize(CONFIG.debug.smallTextSize);
-      text(
-        this.chaseReactionFactor < 1
-          ? "surpris"
-          : this.chaseUsesGhost ? "fantôme" : "chase verrouillée",
-        this.pos.x,
-        this.pos.y - CONFIG.detection.gaugeOffsetY -
-          CONFIG.debug.stateTextOffset - 18
-      );
-      pop();
     }
   }
 

@@ -108,6 +108,10 @@ class Thief extends Vehicle {
   }
 
   show() {
+    if (isIllustratedView()) {
+      characterRenderer.drawThief(this, collectedLootCount());
+      return;
+    }
     const speedRatio = this.maxSpeed > 0
       ? constrain(this.vel.mag() / this.maxSpeed, 0, 1)
       : 0;
@@ -161,21 +165,6 @@ class Thief extends Vehicle {
       this.debugTarget.x,
       this.debugTarget.y,
       CONFIG.thief.slowingRadius * 2
-    );
-    noStroke();
-    fill(CONFIG.debug.fpsColor);
-    textSize(CONFIG.debug.fpsTextSize);
-    text(
-      `${CONFIG.debug.fpsLabel} : ${frameRate().toFixed(1)}`,
-      CONFIG.debug.fpsX,
-      CONFIG.debug.fpsY
-    );
-    text(
-      `vitesse ×${this.isSprinting ? CONFIG.thief.sprintMultiplier :
-        this.isSneaking ? CONFIG.thief.sneakMultiplier : 1} · ` +
-        `endurance ${this.stamina.toFixed(2)}/${CONFIG.thief.staminaMax.toFixed(2)}`,
-      CONFIG.debug.fpsX,
-      CONFIG.debug.fpsY + 16
     );
     pop();
   }

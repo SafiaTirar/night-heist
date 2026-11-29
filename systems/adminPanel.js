@@ -353,12 +353,41 @@ class AdminPanel {
       }
     );
 
-    this.addGroup("Animation");
+    this.addGroup("Rendu");
+    this.addToggle(
+      "Vue illustrée",
+      () => CONFIG.art.enabled,
+      (value) => { CONFIG.art.enabled = value; }
+    );
+    this.addSlider(
+      "Épaisseur des murs",
+      ranges.wallThickness,
+      () => CONFIG.art.wallThickness,
+      (value) => {
+        CONFIG.art.wallThickness = value;
+        floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+      }
+    );
+    this.addSlider(
+      "Décalage des ombres",
+      ranges.artShadowOffset,
+      () => CONFIG.art.shadowOffset,
+      (value) => {
+        CONFIG.art.shadowOffset = value;
+        propRenderer.clearCache();
+      }
+    );
     this.addSlider(
       "Balancement",
       ranges.animationBob,
       () => CONFIG.anim.bob,
       (value) => { CONFIG.anim.bob = value; }
+    );
+    this.addSlider(
+      "Rotation de recherche",
+      ranges.artSwing,
+      () => CONFIG.anim.searchConeSwing,
+      (value) => { CONFIG.anim.searchConeSwing = value; }
     );
 
     this.addGroup("Poids par état");
