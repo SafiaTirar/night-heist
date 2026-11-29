@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 5** (réglage de l'évasion, sans chiens ni caméras)
-- Dernière tâche terminée : sprint/endurance, réaction du garde et contact moins strict
-- Prochaine tâche suggérée : valider manuellement l'équilibrage du sprint sur les cinq niveaux
+- Phase en cours : **Phase 7 — finition D2a** (menu, audio procédural et retours visuels)
+- Dernière tâche terminée : menu/pause, synthèse Web Audio, tremblement et vignette d'alerte
+- Prochaine tâche suggérée : finition D2b séparée, sans modifier les valeurs de gameplay
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #11 — 2026-11-29 — Codex / GPT-5 — Phase 7
+- **Tâche** : ajouter la finition D2a sans nouvelle mécanique ni modification des valeurs de gameplay.
+- **Fichiers créés** : `systems/audioManager.js`, `systems/menuScreen.js`, `systems/screenShake.js`.
+- **Fichiers modifiés** : `AGENTS.md`, `config.js`, `index.html`, `sketch.js`, `systems/adminPanel.js`, `systems/gameState.js`, `systems/hud.js`, `systems/levelManager.js`, `HANDOVER.md` ; `ROADMAP.md` ajouté au suivi.
+- **Comportements touchés** : aucun comportement de `Vehicle` modifié.
+- **Paramètres ajoutés dans config.js** : groupes `audio`, `menu`, `feedback` et plages Admin volume/tremblement/vignette.
+- **Comment tester** : recharger, cliquer JOUER, provoquer INVESTIGATE/CHASE, lancer une pièce, ramasser le butin, presser P puis M et ajuster « Son et effets » avec A.
+- **Ça marche** : audio absent avant JOUER puis contexte actif, pause/muet opérationnels, aucun sprint/pièce parasite, événements et shake testés sans exception ; niveau 5 sans debug à 59,99 FPS sur 5 s.
+- **Ça ne marche pas / limites** : perception et équilibre sonore à valider sur haut-parleurs réels ; aucun éclairage D2b ajouté.
+- **Décisions prises et pourquoi** : l'audio ne connaît que `gameEvents`, afin de garder les entités indépendantes de Web Audio et de centraliser le mute/cooldown.
+- **Temps passé (estimé)** : 75 min — **Difficulté (1-5)** : 5
+- **Pour le README** : Tous les sons sont synthétisés par code (Web Audio API), aucun asset externe.
+- **Commit** : `feat: menu + procedural audio + screen shake + vignette`
 
 ### #10 — 2026-11-29 — Codex / GPT-5 — Phase 5
 - **Tâche** : donner au voleur une fenêtre d'évasion sans affaiblir durablement la poursuite.

@@ -18,6 +18,7 @@ Lire dans l'ordre : AGENTS.md, GAME_SPEC.md, HANDOVER.md, core/vehicle.js. Résu
 10. Ne jamais modifier reference/ (lecture seule) ni core/vehicle.js sans accord écrit de ma part.
 11. Pas de bibliothèque supplémentaire sans demander.
 12. Obstacle : r vaut 2 × le rayon visuel (convention de core/vehicle.js). Pour TOUTE géométrie (collision, vision, placement), utiliser r_pourDessin ; r ne sert qu'à avoid.
+13. À la fin de chaque tâche, après le commit, exécuter `git push` (branche courante). Si le push échoue, afficher l'erreur exacte, ne PAS modifier la configuration git ni les identifiants, et continuer le rapport.
 ## À la fin de chaque tâche
 Mettre à jour HANDOVER.md (journal, état, roadmap), commiter, puis produire le
 « RAPPORT POUR CLAUDE » (HANDOVER.md section 8) et l'« EXPLICATION POUR MOI » (5 lignes).

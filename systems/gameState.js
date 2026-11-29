@@ -1,7 +1,9 @@
 class GameState {
   constructor(events) {
     this.events = events;
-    this.resetCampaign();
+    this.cumulativeTime = 0;
+    this.resetValues();
+    this.status = "menu";
   }
 
   resetCampaign() {
@@ -10,11 +12,33 @@ class GameState {
   }
 
   resetLevel() {
+    this.resetValues();
     this.status = "playing";
+  }
+
+  resetValues() {
     this.reason = "";
     this.alertLevel = 0;
     this.elapsedTime = 0;
     this.chasingGuards = 0;
+  }
+
+  showMenu() {
+    this.status = "menu";
+  }
+
+  start() {
+    if (this.status !== "menu") return;
+    this.resetValues();
+    this.status = "playing";
+  }
+
+  togglePause() {
+    if (this.status === "playing") {
+      this.status = "paused";
+    } else if (this.status === "paused") {
+      this.status = "playing";
+    }
   }
 
   update(guards) {

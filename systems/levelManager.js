@@ -38,6 +38,7 @@ class LevelManager {
   }
 
   loadLevel(index, resetCampaign = false) {
+    const previousStatus = gameState.status;
     this.currentLevel = constrain(index, 0, CONFIG.levels.length - 1);
     if (resetCampaign) gameState.resetCampaign();
     else gameState.resetLevel();
@@ -65,6 +66,8 @@ class LevelManager {
     coins = [];
     noisePings = [];
     coinsRemaining = level.coins;
+    if (previousStatus === "menu") gameState.showMenu();
+    if (previousStatus === "paused") gameState.togglePause();
     if (adminPanel) adminPanel.refresh();
   }
 

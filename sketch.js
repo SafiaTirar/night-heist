@@ -12,12 +12,18 @@ let coinsRemaining = 0;
 let gameState;
 let hud;
 let levelManager;
+let audioManager;
+let menuScreen;
+let screenShake;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   mouseTarget = createVector(mouseX, mouseY);
   levelManager = new LevelManager();
   gameState = new GameState(GAME_EVENTS);
+  audioManager = new AudioManager(GAME_EVENTS);
+  screenShake = new ScreenShake();
+  menuScreen = new MenuScreen(gameState, audioManager, GAME_EVENTS);
   hud = new Hud();
   configureGameEvents();
   levelManager.validateAllLevels();
@@ -34,11 +40,39 @@ function setup() {
 }
 
 function draw() {
-  background(CONFIG.window.backgroundColor);
   Vehicle.debug = CONFIG.debug.enabled;
   mouseTarget.set(mouseX, mouseY);
+  if (gameState.status === "menu") {
+    GAME_EVENTS.emit("audioFrame", {
+      thief,
+      alertLevel: gameState.alertLevel,
+      status: gameState.status,
+    });
+    menuScreen.draw();
+    return;
+  }
+
   if (gameState.status === "playing") updateGame();
+  if (gameState.alertLevel > CONFIG.feedback.alertShakeThreshold) {
+    screenShake.shake(
+      CONFIG.feedback.alertShakeAmplitude,
+      CONFIG.feedback.alertShakeDuration
+    );
+  }
+  screenShake.update();
+  GAME_EVENTS.emit("audioFrame", {
+    thief,
+    alertLevel: gameState.alertLevel,
+    status: gameState.status,
+  });
+
+  background(CONFIG.window.backgroundColor);
+  const shakeOffset = screenShake.getOffset();
+  push();
+  translate(shakeOffset.x, shakeOffset.y);
   drawGame();
+  pop();
+  drawAlertVignette();
   if (CONFIG.debug.enabled) drawLevelDebug();
   hud.draw(
     gameState,
@@ -48,6 +82,35 @@ function draw() {
     lootItems.length,
     coinsRemaining
   );
+  if (gameState.status === "paused") menuScreen.drawPause();
+}
+
+function drawAlertVignette() {
+  const feedback = CONFIG.feedback;
+  const alertRatio = constrain(
+    (gameState.alertLevel - feedback.vignetteStart) / feedback.vignetteRange,
+    0,
+    1
+  );
+  const opacity = alertRatio * feedback.vignetteIntensity;
+  if (opacity <= 0) return;
+  const maximumRadius = Math.hypot(width, height) * 0.5;
+  const gradient = drawingContext.createRadialGradient(
+    width * 0.5,
+    height * 0.5,
+    maximumRadius * feedback.vignetteInnerRadius,
+    width * 0.5,
+    height * 0.5,
+    maximumRadius * feedback.vignetteOuterRadius
+  );
+  const [red, green, blue] = feedback.vignetteColor;
+  gradient.addColorStop(0, `rgba(${red}, ${green}, ${blue}, 0)`);
+  gradient.addColorStop(1, `rgba(${red}, ${green}, ${blue}, ${opacity})`);
+  push();
+  noStroke();
+  drawingContext.fillStyle = gradient;
+  drawingContext.fillRect(0, 0, width, height);
+  pop();
 }
 
 function updateGame() {
@@ -109,7 +172,9 @@ function collectNearbyLoot() {
 }
 
 function updateExit() {
+  const wasActive = exitZone.active;
   exitZone.active = collectedLootCount() === lootItems.length;
+  if (exitZone.active && !wasActive) GAME_EVENTS.emit("exitUnlocked");
   if (exitZone.active && exitZone.contains(thief)) gameState.win();
 }
 
@@ -163,7 +228,21 @@ function configureGameEvents() {
       }
     }
   });
-  GAME_EVENTS.on("thiefCaught", () => gameState.lose("capturé"));
+  GAME_EVENTS.on("guardStateChanged", ({ to }) => {
+    if (to === "CHASE") {
+      screenShake.shake(
+        CONFIG.feedback.chaseShakeAmplitude,
+        CONFIG.feedback.chaseShakeDuration
+      );
+    }
+  });
+  GAME_EVENTS.on("thiefCaught", () => {
+    screenShake.shake(
+      CONFIG.feedback.caughtShakeAmplitude,
+      CONFIG.feedback.caughtShakeDuration
+    );
+    gameState.lose("capturé");
+  });
 }
 
 function drawLevelDebug() {
@@ -208,6 +287,12 @@ function checkGuardContact() {
 }
 
 function mousePressed(event) {
+  if (gameState.status === "menu") {
+    if (thief) thief.sprintHeld = false;
+    menuScreen.handlePointer(mouseX, mouseY);
+    return false;
+  }
+  if (gameState.status === "paused") return false;
   const startedOnCanvas = event?.button === 0 &&
     event.target instanceof HTMLCanvasElement;
   if (thief) thief.sprintHeld = startedOnCanvas;
@@ -224,10 +309,15 @@ function throwCoin() {
   const target = p5.Vector.add(thief.pos, offset);
   coins.push(new Coin(thief.pos.x, thief.pos.y, target));
   coinsRemaining--;
+  GAME_EVENTS.emit("coinThrown", { thief, target });
 }
 
 function keyPressed(event) {
   if (document.activeElement?.matches("input, select, textarea")) return;
+  if (keyCode === ENTER && gameState.status === "menu") {
+    menuScreen.startGame();
+    return false;
+  }
   if (keyCode === 32) {
     if (event) event.preventDefault();
     throwCoin();
@@ -239,12 +329,20 @@ function keyPressed(event) {
     return false;
   }
   const pressed = key.toLowerCase();
-  if (pressed === "d") {
+  if (pressed === "p") {
+    gameState.togglePause();
+    if (thief) thief.sprintHeld = false;
+  } else if (pressed === "m") {
+    audioManager.toggleMute();
+    if (adminPanel) adminPanel.refreshMuteButton();
+  } else if (pressed === "d") {
     CONFIG.debug.enabled = !CONFIG.debug.enabled;
     Vehicle.debug = CONFIG.debug.enabled;
   } else if (pressed === "a") {
     adminPanel.toggleVisibility();
   } else if (pressed === "r") {
+    if (gameState.status === "menu") return;
+    if (gameState.status === "paused") gameState.togglePause();
     const restartCampaign = gameState.status === "won" &&
       levelManager.currentLevel === CONFIG.levels.length - 1;
     levelManager.loadLevel(restartCampaign ? 0 : levelManager.currentLevel,

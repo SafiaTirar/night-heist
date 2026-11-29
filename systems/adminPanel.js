@@ -283,6 +283,36 @@ class AdminPanel {
       (value) => { CONFIG.loot.pickupRadius = value; }
     );
 
+    this.addGroup("Son et effets");
+    this.addSlider(
+      "Volume",
+      ranges.audioVolume,
+      () => CONFIG.audio.volume,
+      (value) => { CONFIG.audio.volume = value; }
+    );
+    this.addSlider(
+      "Intensité tremblement",
+      ranges.shakeIntensity,
+      () => CONFIG.feedback.shakeIntensity,
+      (value) => { CONFIG.feedback.shakeIntensity = value; }
+    );
+    this.addSlider(
+      "Intensité vignette",
+      ranges.vignetteIntensity,
+      () => CONFIG.feedback.vignetteIntensity,
+      (value) => { CONFIG.feedback.vignetteIntensity = value; }
+    );
+    const muteRow = createDiv();
+    muteRow.addClass("admin-panel__row");
+    muteRow.parent(this.content);
+    this.muteButton = createButton();
+    this.muteButton.parent(muteRow);
+    this.muteButton.mousePressed(() => {
+      audioManager.toggleMute();
+      this.refreshMuteButton();
+    });
+    this.refreshMuteButton();
+
     this.addGroup("Poids par état");
     for (const [stateName, profile] of Object.entries(CONFIG.guard.profiles)) {
       for (const behaviorName of Object.keys(profile)) {
@@ -342,6 +372,12 @@ class AdminPanel {
       control.slider.value(control.getValue());
       control.updateLabel();
     }
+    this.refreshMuteButton();
+  }
+
+  refreshMuteButton() {
+    if (!this.muteButton) return;
+    this.muteButton.html(audioManager.muted ? "Réactiver le son" : "Muet");
   }
 
   toggleVisibility() {

@@ -1,0 +1,180 @@
+# ROADMAP — Night Heist
+
+Checklist opérationnelle. La spécification complète est dans `GAME_SPEC.md`, l'état courant dans `HANDOVER.md`.
+Coche les cases ici **et** dans la section 3 de `HANDOVER.md` à la fin de chaque phase.
+
+**Efforts** (relatifs, à adapter à ton emploi du temps) : S = 1 à 2 h · M = une demi-journée · L = une journée.
+
+## Vue d'ensemble
+
+| Phase | Titre | Effort | Priorité | Ce qu'on voit à l'écran |
+|---|---|---|---|---|
+| 0 | Fondations | S | Indispensable | Page vide en ligne, FPS en debug |
+| 1 | Noyau jouable | M | Indispensable | Voleur avec inertie qui évite le mobilier |
+| 2 | Garde en patrouille | M | Indispensable | Gardes en ronde avec cône de vision |
+| 3 | États + BehaviorManager | L | Indispensable | Les gardes enquêtent, poursuivent, fouillent, reviennent |
+| 4 | Boucle de jeu complète | L | Indispensable | Partie jouable, victoire et défaite |
+| 5 | Chiens, caméras, encerclement | L | « Wow » 1 | Gardes qui entourent le voleur |
+| 6 | Évolution par ADN | L | « Wow » 2 | Gardes différents d'une nuit à l'autre |
+| 7 | Finition | M | Minimum obligatoire, le reste en bonus | Son, lumière, menu, presets |
+| 8 | Livrables | M | Indispensable | Vidéo, README, traces |
+
+**Version sûre = 0, 1, 2, 3, 4, un minimum de 7, puis 8.** Les phases 5 et 6 se font seulement quand la version sûre est jouable et en ligne.
+
+## Règle de passage d'une phase à la suivante
+
+Tu passes à la phase suivante seulement si : tous les critères de la phase sont cochés, aucune erreur console, `HANDOVER.md` à jour, commit fait, **et le rapport a été relu** (par moi ou par toi si tu es pressée). Prends au moins un screenshot daté par phase dans `docs/traces/`, même quand tout marche : le prof veut des traces des versions intermédiaires.
+
+---
+
+## Phase 0 — Fondations
+**Objectif** : un squelette propre, en ligne dès le premier jour.
+
+- [ ] Créer le repo `night-heist` (séparé de ton fork du cours)
+- [ ] Mettre `GAME_SPEC.md`, `HANDOVER.md`, `README_SKELETON.md`, `ROADMAP.md` à la racine
+- [ ] Créer `reference/` (copie en lecture seule du repo du prof) et l'ajouter au `.gitignore`
+- [ ] Structure de dossiers de `GAME_SPEC.md` section 8
+- [ ] `core/vehicle.js` copié, p5 dans `libraries/`
+- [ ] Audit de `core/vehicle.js` (méthodes, dépendances globales) dans le rapport
+- [ ] `config.js` + `sketch.js` minimal + touche D pour le FPS
+- [ ] Section « Projet jeu » dans `AGENTS.md`, `README_SKELETON.md` renommé en `README.md`
+- [ ] **GitHub Pages activé, la page s'ouvre en ligne**
+
+**Critères** : Live Server sans erreur console, canvas visible, D bascule le FPS, lien en ligne qui marche.
+**Commit** : `phase0: scaffolding`
+**Trace à capturer** : screenshot de la page en ligne.
+**Journal perso** : combien de temps pour le déploiement ? Une difficulté de chemins relatifs ?
+
+## Phase 1 — Noyau jouable
+**Objectif** : piloter un voleur qui a du poids.
+
+- [ ] `Obstacle extends Vehicle` (cercle immobile), ~8 obstacles depuis un tableau de données
+- [ ] `Thief extends Vehicle` : `arrive` vers la souris, Shift = marche lente, `avoid`, `boundaries`
+- [ ] Mode Debug : vitesse, une flèche par force (code couleur), `ahead`/`ahead2`, rayon de ralentissement
+- [ ] Mode Admin (touche A) : curseurs `maxSpeed`, `maxForce`, `slowingRadius`, `sneakMultiplier`, poids `avoid`, poids `boundaries`
+- [ ] Panneau masqué en mode Joueur
+
+**Critères** : inertie visible, ralentit à l'arrivée, contourne les obstacles sans les traverser, Shift ralentit, D montre les forces, A change le comportement en direct.
+**Commit** : `phase1: thief arrive + avoid + debug + admin`
+**Trace à capturer** : screenshot avec D activé (flèches de forces visibles).
+**Journal perso** : quel poids `avoid` / `arrive` donne un résultat naturel, et pourquoi ?
+
+## Phase 2 — Garde en patrouille
+**Objectif** : des gardes crédibles qui voient.
+
+- [ ] `core/path.js` repris de l'exemple 5
+- [ ] `Guard extends Vehicle` : `follow(path)` + `separate` + `avoid`
+- [ ] 2 gardes sur le même chemin fermé qui contourne le mobilier
+- [ ] Cône de vision (rayon + angle) en `config.js` et dans le debug
+- [ ] `DetectionSystem` : jauge de détection 0 → 1 au-dessus du garde (« ? » vers 0.4, « ! » à 1)
+- [ ] Curseurs admin : rayon et angle de vision, poids `follow` / `separate` / `avoid`
+
+**Critères** : gardes qui ne se collent pas, aucun obstacle traversé, jauge qui monte dans le cône et redescend dehors, rien ne détecte derrière un garde.
+**Commit** : `phase2: guard follow + detection cone`
+**Trace à capturer** : cône de vision et chemin en debug ; **une version ratée** (par exemple avec `separate` à 0).
+**Journal perso** : comment la projection scalaire de l'exemple 5 intervient dans `follow` ?
+
+## Phase 3 — États et BehaviorManager
+**Objectif** : l'aspect « dynamique » que le prof demande.
+
+- [ ] `core/behaviorManager.js` : `add`, `remove`, `activate`, `deactivate`, `changeWeight`, `getBehavior`, `getSteeringForce`, `setProfile`
+- [ ] Remplacer le `applyBehaviors` du voleur et du garde par le `BehaviorManager`
+- [ ] États `PATROL`, `INVESTIGATE`, `CHASE`, `SEARCH`, `RETURN` (tableau de `GAME_SPEC.md` section 4)
+- [ ] `NoiseSystem` : rayon de bruit ∝ vitesse du voleur
+- [ ] État du garde affiché en texte en debug ; poids par état réglables en admin
+- [ ] Sauvegarde / chargement des profils en `localStorage`
+
+**Critères** : chaque transition se provoque à la main ; l'état s'affiche ; les poids d'un état se règlent en direct ; `RETURN` ramène bien le garde sur son chemin.
+**Commit** : `phase3: state machine + behavior manager + noise`
+**Trace à capturer** : un screenshot par état (5 images) ; une version ratée (par exemple un garde bloqué en `RETURN`).
+**Journal perso** : quel est le point le plus délicat entre deux états, et comment l'as-tu réglé ?
+
+## Phase 4 — Boucle de jeu complète
+**Objectif** : une vraie partie, du début à la fin.
+
+- [ ] `Loot`, `ExitZone`, jauge d'alerte globale
+- [ ] `Coin` (lancée à la souris, `arrive`) + `NoisePing` qui attire les gardes
+- [ ] Victoire (butin + sortie) et défaite (alerte pleine ou contact)
+- [ ] `HUD`, `GameState`, `LevelManager` avec 3 niveaux (données, pas du code en dur)
+- [ ] Presets Facile / Normal / Cauchemar dans `config.js`
+
+**Critères** : une partie se joue du début à la fin, victoire et défaite marchent, la pièce détourne bien un garde, les 3 niveaux se chargent.
+**Commit** : `phase4: full game loop`
+**Trace à capturer** : un GIF ou une courte vidéo d'une partie.
+**Journal perso** : qu'est-ce qui rend le jeu amusant ou frustrant ? Qu'as-tu changé pour ça ?
+
+## Phase 5 — Chiens, caméras, coordination (« wow » 1)
+
+- [ ] `Dog extends Vehicle` : `wander`, suit la trace du voleur (points de `thief.path`), `pursue`, `separate`, `avoid`
+- [ ] `SecurityCamera extends Vehicle` (`maxSpeed = 0`), balayage, cône, alerte
+- [ ] Alerte générale (`alarmRadius`)
+- [ ] **`offsetPursue`** dans `Guard` : encerclement autour de la position prédite du voleur, décalage `360° / n`
+- [ ] Debug : trace de flair, points d'encerclement
+
+**Critères** : plusieurs gardes en poursuite se répartissent autour du voleur ; un chien suit ta trace ; une caméra déclenche une alerte.
+**Commit** : `phase5: dogs + cameras + offsetPursue`
+**Trace à capturer** : encerclement en debug avec les points visibles.
+**Journal perso** : comment as-tu conçu `offsetPursue` ? Peux-tu l'expliquer sans regarder le code ?
+
+## Phase 6 — Évolution par ADN (« wow » 2)
+
+- [ ] `EvolutionManager` : gènes `visionRadius`, `visionAngle`, `hearingRadius`, `chaseSpeedMult` avec budget de points
+- [ ] Fitness : temps de vue du voleur + bonus de capture − pénalité de leurre
+- [ ] Sélection, clonage + mutation entre les nuits (schéma de l'exemple 8)
+- [ ] Écran de fin de nuit (« Les gardes ont appris : vue +12 %… »)
+- [ ] Admin : taux de mutation + graphique des gènes moyens
+
+**Critères** : après 5 nuits, les gènes moyens ont changé et le jeu reste jouable (pas de gardes invincibles).
+**Commit** : `phase6: guard evolution`
+**Trace à capturer** : le graphique des gènes sur plusieurs générations.
+**Journal perso** : quel équilibrage a été nécessaire ? Qu'est-ce qui a mal tourné d'abord ?
+
+## Phase 7 — Finition
+
+Minimum obligatoire :
+- [ ] Son (`soundEngine.js` de `1-Seek`), menu de démarrage, tutoriel de 10 secondes
+- [ ] Mode Joueur propre : panneau admin masqué par défaut
+
+Bonus si le temps le permet :
+- [ ] Lumière radiale / obscurité autour du voleur
+- [ ] Particules, tremblement d'écran à l'alerte
+- [ ] Présentation soignée (palette, typo, titre)
+
+**Critères** : un inconnu comprend le jeu sans explication en moins de 30 secondes.
+**Commit** : `phase7: polish`
+**Trace à capturer** : avant / après de la présentation.
+
+## Phase 8 — Livrables
+
+- [ ] Vidéo YouTube de 1 à 2 min (script : 10 s accroche, 40 s gameplay, 30 s debug + admin + évolution, 10 s « ce que j'ai appris »)
+- [ ] README complété selon `README_SKELETON.md` : section « À regarder en priorité » en tête, tableau des comportements, difficultés, temps passé, fierté, traces
+- [ ] Liens du jeu et de la vidéo en haut du README
+- [ ] IDE et modèles d'IA indiqués
+- [ ] Checklist finale de `GAME_SPEC.md` section 11 passée
+- [ ] Repo envoyé selon les consignes du prof (nom et prénom indiqués ; si le repo est privé, l'inviter)
+
+**Commit** : `release: v1.0`
+**Test final** : quelqu'un d'extérieur ouvre le README, trouve les 5 points à regarder en moins d'une minute.
+
+---
+
+## Boucle de travail à répéter à chaque tâche
+
+1. Prompt d'ouverture à l'agent (il résume l'état, attend ton « go »).
+2. Tu lui donnes **une** tâche, avec critères testables.
+3. Tu testes dans le navigateur (D et A activés).
+4. L'agent met à jour `HANDOVER.md` et te donne le « Rapport pour Claude » et l'« Explication pour moi ».
+5. Tu lis l'explication : si tu ne peux pas la redire avec tes mots, demande-lui de te l'expliquer autrement avant de continuer.
+6. Tu me colles le rapport pour relecture (poids, doublons avec `Vehicle`, équilibre, ce que tu devras défendre à l'oral).
+7. Commit, screenshot dans `docs/traces/`, une ligne dans ton journal personnel.
+
+## Risques à surveiller
+
+| Risque | Parade |
+|---|---|
+| `core/vehicle.js` mal adapté à plusieurs classes | Audit de la phase 0, relu avant d'aller plus loin |
+| L'agent réécrit un comportement du cours | Règle 4 dans `AGENTS.md`, vérifié dans chaque rapport |
+| Gardes injouables après l'évolution | Budget de points sur les gènes, bornes min/max, presets de difficulté |
+| Temps qui manque | Version sûre d'abord, phases 5 et 6 seulement ensuite |
+| Code que tu ne sais pas expliquer | « Explication pour moi » à chaque tâche, prompt « je veux comprendre » |
+| Hébergement oublié | Déployé dès la phase 0 |

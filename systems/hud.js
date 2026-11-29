@@ -58,7 +58,7 @@ class Hud {
       pop();
     }
 
-    if (gameState.status !== "playing") {
+    if (gameState.status === "won" || gameState.status === "lost") {
       this.drawEndScreen(gameState, levelManager);
     }
   }
