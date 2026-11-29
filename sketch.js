@@ -98,6 +98,8 @@ function draw() {
     noisePings,
   });
   lightingSystem.draw(cameras);
+  lightingSystem.drawDust({ thief, guards, cameras },
+    gameState.status === "playing");
   drawActors();
   particleSystem.draw();
   pop();
@@ -127,13 +129,14 @@ function checkArtPerformance() {
   const measuredFps = artPerformanceFrames /
     (artPerformanceMilliseconds / 1000);
   artPerformanceEvaluated = true;
-  if (measuredFps < CONFIG.art.minimumFps &&
-      (CONFIG.art.windows || CONFIG.art.rugs)) {
-    CONFIG.art.windows = false;
-    CONFIG.art.rugs = false;
-    floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+  if (measuredFps < CONFIG.art.minimumFps && CONFIG.art.dustAmount > 0) {
+    CONFIG.art.dustAmount = 0;
     console.warn(
-      `[Rendu] ${measuredFps.toFixed(1)} FPS : fenêtres et tapis désactivés.`
+      `[Rendu] ${measuredFps.toFixed(1)} FPS : poussière désactivée.`
+    );
+  } else if (measuredFps < CONFIG.art.minimumFps) {
+    console.warn(
+      `[Rendu] ${measuredFps.toFixed(1)} FPS malgré la poussière désactivée.`
     );
   }
 }

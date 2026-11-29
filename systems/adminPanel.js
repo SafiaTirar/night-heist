@@ -377,6 +377,24 @@ class AdminPanel {
       () => CONFIG.art.characterScale,
       (value) => { CONFIG.art.characterScale = value; }
     );
+    this.addSlider("Hauteur relief", ranges.reliefHeight,
+      () => CONFIG.art.reliefHeight,
+      (value) => {
+        CONFIG.art.reliefHeight = value;
+        propRenderer.clearCache();
+      });
+    this.addSlider("Opacité quadrillage", ranges.gridOpacity,
+      () => CONFIG.art.gridOpacity,
+      (value) => {
+        CONFIG.art.gridOpacity = value;
+        floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+      });
+    this.addSlider("Poussière éclairée", ranges.dustAmount,
+      () => CONFIG.art.dustAmount,
+      (value) => { CONFIG.art.dustAmount = value; });
+    this.addSlider("Inclinaison voleur", ranges.leanAmount,
+      () => CONFIG.art.leanAmount,
+      (value) => { CONFIG.art.leanAmount = value; });
     this.addSlider(
       "Épaisseur des murs",
       ranges.wallThickness,

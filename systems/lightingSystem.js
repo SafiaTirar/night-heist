@@ -2,6 +2,7 @@ class LightingSystem {
   constructor() {
     this.layer = null;
     this.scale = 0;
+    this.dust = [];
     this.rebuild();
   }
 
@@ -67,6 +68,71 @@ class LightingSystem {
     if (!CONFIG.lighting.enabled || !this.layer) return;
     drawingContext.drawImage(this.layer.canvas, 0, 0, width, height);
     this.drawCameraBeams(cameras);
+  }
+
+  drawDust(scene, active) {
+    if (!CONFIG.lighting.enabled || CONFIG.art.dustAmount <= 0) return;
+    this.ensureDust();
+    for (let i = 0; i < this.dust.length; i++) {
+      const particle = this.dust[i];
+      particle.updateDust(active);
+      if (this.dustIsLit(particle.pos, scene)) {
+        const flicker = 0.72 + 0.28 * Math.sin(frameCount * 0.025 + i * 1.7);
+        particle.show(flicker);
+      }
+    }
+  }
+
+  ensureDust() {
+    const target = constrain(Math.round(CONFIG.art.dustAmount), 0, 60);
+    while (this.dust.length > target) this.dust.pop();
+    while (this.dust.length < target) {
+      const index = this.dust.length;
+      const x = ((index * 83 + 29) % 997) / 997 * width;
+      const y = ((index * 151 + 71) % 991) / 991 * height;
+      this.dust.push(new DustParticle(x, y, index * 2.399));
+    }
+  }
+
+  dustIsLit(point, scene) {
+    if (p5.Vector.dist(point, scene.thief.pos) <=
+        CONFIG.lighting.thiefLightRadius) return true;
+    for (let i = 0; i < scene.guards.length; i++) {
+      const guard = scene.guards[i];
+      if (this.pointInActorLight(point, guard,
+        guard.visionResult.effectiveRadius,
+        guard.state === "CHASE" ? PI : radians(levelManager.effective(
+          "visionAngle", CONFIG.detection.visionAngle, guard.guardData
+        ) * 0.5),
+        guard.visualFacingHeading(),
+        CONFIG.lighting.guardHaloRadius)) return true;
+    }
+    for (let i = 0; i < scene.cameras.length; i++) {
+      const camera = scene.cameras[i];
+      if (this.pointInActorLight(point, camera,
+        camera.visionResult.effectiveRadius,
+        radians(levelManager.effective(
+          "visionAngle", CONFIG.detection.visionAngle
+        ) * 0.5),
+        camera.currentAngle,
+        CONFIG.camera.haloRadius)) return true;
+    }
+    return false;
+  }
+
+  pointInActorLight(point, actor, radius, halfAngle, heading, haloRadius) {
+    const dx = point.x - actor.pos.x;
+    const dy = point.y - actor.pos.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance <= haloRadius) return true;
+    if (distance > radius) return false;
+    if (halfAngle >= PI) return true;
+    const targetHeading = Math.atan2(dy, dx);
+    const delta = Math.atan2(
+      Math.sin(targetHeading - heading),
+      Math.cos(targetHeading - heading)
+    );
+    return Math.abs(delta) <= halfAngle;
   }
 
   cutRadialLight(x, y, radius) {

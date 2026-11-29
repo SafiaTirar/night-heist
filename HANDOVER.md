@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **E2 — caméras de sécurité terminées**
-- Dernière tâche terminée : caméras balayantes aux niveaux 3 à 5, détection, alerte et éclairage
+- Phase en cours : **F1 — relief 2.5D et identité musée terminés**
+- Dernière tâche terminée : relief borné des obstacles, sols plats, silhouettes et animations visuelles lissées
 - Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #17 — 2026-11-29 — Codex / GPT-5 — F1
+- **Tâche** : renforcer l'identité musée et la lisibilité avec un relief 2.5D strictement aligné sur les obstacles réels.
+- **Fichiers créés** : `entities/dustParticle.js`.
+- **Fichiers modifiés** : `config.js`, `index.html`, `render/floorRenderer.js`, `render/propRenderer.js`, `render/characterRenderer.js`, `systems/lightingSystem.js`, `systems/adminPanel.js`, `sketch.js`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement de `Vehicle`, déplacement, collision ou valeur de gameplay modifié.
+- **Paramètres ajoutés dans config.js** : relief `0,20 × r_pourDessin`, opacité de grille 0,30, inclinaison 0,90, ressort du sac et poussière réglable (désactivée par défaut après mesure headless insuffisante).
+- **Comment tester** : comparer N1/N3/N5 sans debug, tourner puis sprinter avec le voleur, ouvrir A > Rendu, et basculer V/D/L.
+- **Ça marche** : captures headless N1/N3/N5 inspectées ; sept types en relief, tapis plats et identité murale visibles ; contrôle pixel maximal `0,863 × r_pourDessin`, aucune erreur console.
+- **Ça ne marche pas / limites** : le navigateur headless de contrôle plafonne à 25,95 FPS en N5 ; poussière désactivée, mesure à confirmer dans un navigateur interactif.
+- **Décisions prises et pourquoi** : les motifs traversables n'ont ni hauteur ni ombre ; le cache porte tout le décor statique, seules l'eau, le verre et les silhouettes sont animés.
+- **Temps passé (estimé)** : 95 min — **Difficulté (1-5)** : 5
+- **Pour le README** : Légende — seuls les volumes en relief sont des obstacles réels ; tapis et motifs sont traversables, tandis que butin et sortie pulsent dans leur halo.
+- **Commit** : `art: 2.5D relief + museum identity + readability + light animations`
 
 ### #16 — 2026-11-29 — Codex / GPT-5 — E2
 - **Tâche** : ajouter des caméras murales balayantes aux niveaux 3 à 5 sans nouvelle mécanique annexe.
