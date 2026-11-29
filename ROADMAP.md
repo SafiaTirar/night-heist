@@ -108,6 +108,7 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 - [x] Cinq niveaux de données avec difficulté croissante
 - [x] Détection proche, poursuite verrouillée et cible fantôme
 - [x] Sprint, endurance, réaction du garde et contact ajusté
+- [x] Chronomètres par niveau, progression des vitesses et touche de sprint X
 
 **État** : version sûre jouable ; aucun chien, caméra, encerclement ou évolution ajouté.
 

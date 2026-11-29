@@ -398,7 +398,10 @@ function keyPressed(event) {
   const pressed = key.toLowerCase();
   if (pressed === "p") {
     gameState.togglePause();
-    if (thief) thief.sprintHeld = false;
+    if (thief) {
+      thief.sprintHeld = false;
+      thief.sprintKeyHeld = false;
+    }
   } else if (pressed === "m") {
     audioManager.toggleMute();
     if (adminPanel) adminPanel.refreshMuteButton();
@@ -413,6 +416,10 @@ function keyPressed(event) {
   } else if (pressed === "l") {
     CONFIG.lighting.enabled = !CONFIG.lighting.enabled;
     if (adminPanel) adminPanel.refresh();
+  } else if (pressed === "x" && gameState.status === "playing") {
+    thief.sprintKeyHeld = true;
+  } else if (pressed === "k" && CONFIG.debug.enabled) {
+    gameState.addTime(30);
   } else if (pressed === "r") {
     if (gameState.status === "menu") return;
     if (gameState.status === "paused") gameState.togglePause();
@@ -432,8 +439,15 @@ function keyPressed(event) {
   }
 }
 
+function keyReleased() {
+  if (key.toLowerCase() === "x" && thief) thief.sprintKeyHeld = false;
+}
+
 function windowResized() {
-  if (thief) thief.sprintHeld = false;
+  if (thief) {
+    thief.sprintHeld = false;
+    thief.sprintKeyHeld = false;
+  }
   resizeCanvas(windowWidth, windowHeight);
   lightingSystem.rebuild();
   levelManager.validateLevel(levelManager.level, levelManager.currentLevel);

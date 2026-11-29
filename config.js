@@ -89,6 +89,7 @@ const CONFIG = {
     rearScale: 0.65,
     pathMaxLength: 0,
     chaseSpeedMult: 1.35,
+    maxChaseCapRatio: 1.1,
     chaseVisionMult: 1.4,
     chaseTurnMult: 3,
     chaseReactionTime: 0.7,
@@ -149,6 +150,15 @@ const CONFIG = {
     fillRate: 0.12,
     decayRate: 0.08,
   },
+  time: {
+    scale: 1,
+    warningSeconds: 30,
+    criticalSeconds: 10,
+    criticalBlinkRate: 8,
+    normalColor: "#f8fafc",
+    warningColor: "#fb923c",
+    criticalColor: "#ef4444",
+  },
   detection: {
     visionRadius: 260,
     visionAngle: 80,
@@ -185,6 +195,7 @@ const CONFIG = {
     {
       name: "Premiers pas",
       theme: { name: "museum", darkness: 0.55 },
+      timeLimit: 180,
       obstacles: [
         { x: 0.22, y: 0.25, r: 38 }, { x: 0.45, y: 0.18, r: 46 },
         { x: 0.72, y: 0.24, r: 34 }, { x: 0.34, y: 0.52, r: 52 },
@@ -217,12 +228,13 @@ const CONFIG = {
         guardSpeedMult: 1, visionRadiusMult: 1, visionAngleMult: 1,
         chaseSpeedMult: 1, alertFillMult: 1, lostTimeMult: 1,
         searchTimeMult: 1, alarmRadiusMult: 1, noiseMult: 1,
-        reactionMult: 1,
+        reactionMult: 1, chaseCapRatio: 0.95,
       },
     },
     {
       name: "Galeries serrées",
       theme: { name: "museum", darkness: 0.6 },
+      timeLimit: 165,
       obstacles: [
         { x: 0.2, y: 0.2, r: 32 }, { x: 0.36, y: 0.2, r: 30 },
         { x: 0.55, y: 0.2, r: 34 }, { x: 0.74, y: 0.2, r: 30 },
@@ -240,15 +252,16 @@ const CONFIG = {
       guards: [{ pathIndex: 0 }, { pathIndex: 1, startFraction: 0.34 }, { pathIndex: 0, startFraction: 0.67 }],
       coins: 3,
       difficulty: {
-        guardSpeedMult: 1, visionRadiusMult: 1.15, visionAngleMult: 1,
+        guardSpeedMult: 1.05, visionRadiusMult: 1.15, visionAngleMult: 1,
         chaseSpeedMult: 1, alertFillMult: 1.3, lostTimeMult: 1,
         searchTimeMult: 1.3, alarmRadiusMult: 1, noiseMult: 1,
-        reactionMult: 0.9,
+        reactionMult: 0.9, chaseCapRatio: 0.95,
       },
     },
     {
       name: "Salles piégées",
       theme: { name: "manor", darkness: 0.65 },
+      timeLimit: 150,
       obstacles: [
         { x: 0.26, y: 0.24, r: 28 }, { x: 0.36, y: 0.24, r: 28 },
         { x: 0.46, y: 0.24, r: 28 }, { x: 0.26, y: 0.36, r: 28 },
@@ -269,12 +282,13 @@ const CONFIG = {
         guardSpeedMult: 1.1, visionRadiusMult: 1.25, visionAngleMult: 1,
         chaseSpeedMult: 1, alertFillMult: 1.6, lostTimeMult: 1,
         searchTimeMult: 1, alarmRadiusMult: 1.3, noiseMult: 1,
-        reactionMult: 0.8,
+        reactionMult: 0.8, chaseCapRatio: 0.95,
       },
     },
     {
       name: "Cœur du musée",
       theme: { name: "manor", darkness: 0.7 },
+      timeLimit: 135,
       obstacles: [
         { x: 0.18, y: 0.18, r: 28 }, { x: 0.32, y: 0.18, r: 30 },
         { x: 0.5, y: 0.18, r: 28 }, { x: 0.68, y: 0.18, r: 30 },
@@ -294,15 +308,16 @@ const CONFIG = {
       guards: [{ pathIndex: 0 }, { pathIndex: 1, startFraction: 0.25 }, { pathIndex: 0, startFraction: 0.5 }, { pathIndex: 1, startFraction: 0.75 }],
       coins: 2,
       difficulty: {
-        guardSpeedMult: 1.15, visionRadiusMult: 1.35, visionAngleMult: 1.1,
+        guardSpeedMult: 1.18, visionRadiusMult: 1.35, visionAngleMult: 1.1,
         chaseSpeedMult: 1, alertFillMult: 2, lostTimeMult: 1.5,
         searchTimeMult: 1, alarmRadiusMult: 1, noiseMult: 1,
-        reactionMult: 0.7,
+        reactionMult: 0.7, chaseCapRatio: 1,
       },
     },
     {
       name: "Dernière ronde",
       theme: { name: "vault", darkness: 0.75 },
+      timeLimit: 120,
       obstacles: [
         { x: 0.16, y: 0.18, r: 26 }, { x: 0.3, y: 0.18, r: 26 },
         { x: 0.44, y: 0.18, r: 26 }, { x: 0.58, y: 0.18, r: 26 },
@@ -323,10 +338,10 @@ const CONFIG = {
       guards: [{ pathIndex: 0 }, { pathIndex: 1, startFraction: 0.2 }, { pathIndex: 0, startFraction: 0.4 }, { pathIndex: 1, startFraction: 0.6 }, { pathIndex: 0, startFraction: 0.8 }],
       coins: 1,
       difficulty: {
-        guardSpeedMult: 1.2, visionRadiusMult: 1.5, visionAngleMult: 1.15,
+        guardSpeedMult: 1.25, visionRadiusMult: 1.5, visionAngleMult: 1.15,
         chaseSpeedMult: 1, alertFillMult: 2.5, lostTimeMult: 1.5,
         searchTimeMult: 1, alarmRadiusMult: 1.5, noiseMult: 1.3,
-        reactionMult: 0.6,
+        reactionMult: 0.6, chaseCapRatio: 1.05,
       },
     },
   ],
@@ -378,6 +393,9 @@ const CONFIG = {
     victory: { frequencies: [392, 523, 659, 784], duration: 0.2, gap: 0.14, gain: 0.12, type: "triangle" },
     defeat: { frequencies: [330, 247, 165], duration: 0.24, gap: 0.16, gain: 0.13, type: "sawtooth" },
     menuClick: { frequency: 520, endFrequency: 720, duration: 0.09, gain: 0.07, type: "sine" },
+    timeWarning: { frequency: 720, endFrequency: 880, duration: 0.16, gain: 0.09, type: "sine" },
+    timeCritical: { frequency: 110, endFrequency: 82, duration: 0.1, gain: 0.08, type: "square" },
+    timeUp: { frequency: 95, endFrequency: 45, duration: 0.55, gain: 0.18, type: "sawtooth" },
     ambience: {
       baseFrequency: 46,
       detuneFrequency: 46.6,
@@ -584,6 +602,7 @@ const CONFIG = {
       artShadowOffset: { min: 0, max: 10, step: 1, decimals: 0 },
       artSwing: { min: 0, max: 45, step: 1, decimals: 0 },
       characterScale: { min: 1, max: 2, step: 0.05, decimals: 2 },
+      timeScale: { min: 0.5, max: 3, step: 0.1, decimals: 1 },
     },
   },
 };

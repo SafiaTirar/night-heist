@@ -408,6 +408,14 @@ class AdminPanel {
       (value) => { CONFIG.anim.searchConeSwing = value; }
     );
 
+    this.addGroup("Temps");
+    this.addSlider(
+      "Échelle des limites",
+      ranges.timeScale,
+      () => CONFIG.time.scale,
+      (value) => { CONFIG.time.scale = value; }
+    );
+
     this.addGroup("Poids par état");
     for (const [stateName, profile] of Object.entries(CONFIG.guard.profiles)) {
       for (const behaviorName of Object.keys(profile)) {

@@ -7,6 +7,7 @@ class Thief extends Vehicle {
     this.pathMaxLength = CONFIG.thief.pathMaxLength;
     this.isSneaking = false;
     this.sprintHeld = false;
+    this.sprintKeyHeld = false;
     this.isSprinting = false;
     this.sprintLocked = false;
     this.stamina = CONFIG.thief.staminaMax;
@@ -65,7 +66,8 @@ class Thief extends Vehicle {
     const elapsedSeconds = deltaTime / 1000;
     const staminaMax = Math.max(0.01, CONFIG.thief.staminaMax);
     this.stamina = constrain(this.stamina, 0, staminaMax);
-    const wantsSprint = this.sprintHeld && !this.isSneaking;
+    const wantsSprint = (this.sprintHeld || this.sprintKeyHeld) &&
+      !this.isSneaking;
     const wasSprinting = this.isSprinting;
     this.isSprinting = wantsSprint && !this.sprintLocked && this.stamina > 0;
 

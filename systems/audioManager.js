@@ -25,8 +25,13 @@ class AudioManager {
     this.events.on("staminaEmpty", () => this.playTone(CONFIG.audio.staminaEmpty));
     this.events.on("thiefCaught", () => this.playTone(CONFIG.audio.caught));
     this.events.on("gameWon", () => this.playNotes(CONFIG.audio.victory));
-    this.events.on("gameLost", () => this.playNotes(CONFIG.audio.defeat));
+    this.events.on("gameLost", ({ reason }) => {
+      if (reason !== "temps écoulé") this.playNotes(CONFIG.audio.defeat);
+    });
     this.events.on("menuClick", () => this.playTone(CONFIG.audio.menuClick));
+    this.events.on("timeWarning", () => this.playTone(CONFIG.audio.timeWarning));
+    this.events.on("timeCritical", () => this.playTone(CONFIG.audio.timeCritical));
+    this.events.on("timeUp", () => this.playTone(CONFIG.audio.timeUp));
   }
 
   async init() {

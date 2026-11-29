@@ -9,6 +9,7 @@ class LevelManager {
   }
 
   effective(name, baseValue, guardData = {}) {
+    if (name === "timeLimit") return baseValue * CONFIG.time.scale;
     const difficultyKey = {
       guardSpeed: "guardSpeedMult",
       visionRadius: "visionRadiusMult",
@@ -20,6 +21,7 @@ class LevelManager {
       alarmRadius: "alarmRadiusMult",
       noise: "noiseMult",
       reactionTime: "reactionMult",
+      chaseCap: "chaseCapRatio",
     }[name];
     let multiplier = difficultyKey
       ? this.level.difficulty[difficultyKey] ?? 1
@@ -34,7 +36,11 @@ class LevelManager {
     if (state !== "CHASE") return patrolSpeed;
     const requested = patrolSpeed *
       this.effective("chaseSpeed", CONFIG.guard.chaseSpeedMult, guardData);
-    return Math.min(requested, CONFIG.thief.maxSpeed * 0.95);
+    const chaseCapRatio = Math.min(
+      this.effective("chaseCap", 1, guardData),
+      CONFIG.guard.maxChaseCapRatio
+    );
+    return Math.min(requested, CONFIG.thief.maxSpeed * chaseCapRatio);
   }
 
   loadLevel(index, resetCampaign = false) {

@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 7 — retouche de lisibilité D4 terminée**
-- Dernière tâche terminée : éclairage ambiant, mobilier contrasté, personnages agrandis et porte lisible
+- Phase en cours : **E1 — progression chronométrée terminée**
+- Dernière tâche terminée : timers par niveau, vitesses progressives des gardes et sprint avec X
 - Prochaine tâche suggérée : livrables et captures vidéo ; encerclement/évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #15 — 2026-11-29 — Codex / GPT-5 — E1
+- **Tâche** : ajouter la pression du temps et une progression de vitesse lisible sans nouvelle mécanique annexe.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js`, `entities/thief.js`, `sketch.js`, `systems/gameState.js`, `systems/levelManager.js`, `systems/hud.js`, `systems/audioManager.js`, `systems/menuScreen.js`, `systems/adminPanel.js`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement de `Vehicle` modifié ; seul le plafond appliqué aux vitesses de poursuite existantes varie par niveau.
+- **Paramètres ajoutés dans config.js** : limites 180/165/150/135/120 s, `time.scale=1`, vitesses 1/1,05/1,10/1,18/1,25 et `chaseCapRatio` 0,95/0,95/0,95/1/1,05.
+- **Comment tester** : jouer/pause/reprendre/reset, forcer le timer à 31 puis 11 s via Admin/debug, maintenir X puis Shift, et comparer N1/N5.
+- **Ça marche** : seuils 30/10/0 et événements vérifiés, pause/reset/timeScale testés, X donne 6 px/frame, plafond global testé à 4,4 ; N5 à 59,92 FPS sans debug.
+- **Ça ne marche pas / limites** : équilibre humain complet des cinq limites de temps non testé en partie réelle.
+- **Décisions prises et pourquoi** : le cap de poursuite part toujours des 4 px/frame de marche normale ; le sprint à 6 reste l'outil temporaire d'évasion.
+- **Temps passé (estimé)** : 55 min — **Difficulté (1-5)** : 4
+- **Pour le README** : cinq chronomètres et cinq plafonds de poursuite font monter la pression sans rendre le sprint permanent.
+- **Commit** : `feat: level timers + guard speed progression + sprint key`
 
 ### #14 — 2026-11-29 — Codex / GPT-5 — Phase 7
 - **Tâche** : rendre immédiatement lisibles le musée, les meubles, les personnages et la sortie hors des faisceaux.

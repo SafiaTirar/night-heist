@@ -26,7 +26,7 @@ class MenuScreen {
     textSize(menu.helpSize);
     textLeading(menu.helpSize * 1.55);
     text(
-      "Souris : se déplacer   ·   Shift : furtif   ·   Clic maintenu : sprint\n" +
+      "Souris : se déplacer   ·   Shift : furtif   ·   Clic maintenu ou X : sprint\n" +
       "Espace : pièce   ·   P : pause   ·   M : muet   ·   R : rejouer\n" +
       "D : debug   ·   A : admin",
       width * 0.5,

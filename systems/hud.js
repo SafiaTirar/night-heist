@@ -6,7 +6,7 @@ class Hud {
 
   draw(gameState, levelManager, thief, collectedLoot, totalLoot, coinsRemaining) {
     const hud = CONFIG.hud;
-    const panelHeight = hud.lineHeight * 6 + 18;
+    const panelHeight = hud.lineHeight * 7 + 18;
     push();
     textFont(CONFIG.art.fontFamily);
     noStroke();
@@ -29,8 +29,22 @@ class Hud {
     this.drawCoinIcon(hud.x + 7, hud.y + hud.lineHeight * 2 + 8);
     text(`${coinsRemaining}`, hud.x + 24, hud.y + hud.lineHeight * 2);
     this.drawClockIcon(hud.x + 7, hud.y + hud.lineHeight * 3 + 8);
-    text(`${gameState.elapsedTime.toFixed(1)} s`, hud.x + 24,
-      hud.y + hud.lineHeight * 3);
+    const timerY = hud.y + hud.lineHeight * 3;
+    const critical = gameState.timeRemaining <= CONFIG.time.criticalSeconds;
+    const warning = gameState.timeRemaining <= CONFIG.time.warningSeconds;
+    const blinkVisible = !critical ||
+      Math.floor(frameCount / CONFIG.time.criticalBlinkRate) % 2 === 0;
+    fill(critical
+      ? blinkVisible ? CONFIG.time.criticalColor : hud.textColor
+      : warning ? CONFIG.time.warningColor : CONFIG.time.normalColor);
+    text(this.formatTime(gameState.timeRemaining), hud.x + 24, timerY);
+    const timerRatio = gameState.totalTimeLimit > 0
+      ? constrain(gameState.timeRemaining / gameState.totalTimeLimit, 0, 1)
+      : 0;
+    fill("#334155");
+    rect(hud.x + 24, timerY + 16, hud.width - 48, 3, 2);
+    fill(warning ? CONFIG.time.warningColor : CONFIG.time.normalColor);
+    rect(hud.x + 24, timerY + 16, (hud.width - 48) * timerRatio, 3, 2);
 
     const barX = hud.x + 24;
     const barWidth = hud.width - 48;
@@ -52,6 +66,9 @@ class Hud {
       ? constrain(thief.stamina / CONFIG.thief.staminaMax, 0, 1)
       : 0;
     rect(barX, staminaY, barWidth * staminaRatio, hud.alertHeight, 4);
+    fill("#94a3b8");
+    textSize(CONFIG.art.hudSmallSize);
+    text("Sprint : clic maintenu ou X", barX, staminaY + hud.alertHeight + 5);
     pop();
 
     if (gameState.status === "won" || gameState.status === "lost") {
@@ -64,6 +81,13 @@ class Hud {
     stroke("#f5d0fe");
     strokeWeight(1);
     quad(x, y - 7, x + 7, y, x, y + 7, x - 7, y);
+  }
+
+  formatTime(seconds) {
+    const wholeSeconds = Math.max(0, Math.ceil(seconds));
+    const minutes = Math.floor(wholeSeconds / 60);
+    const remainder = wholeSeconds % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
   }
 
   drawCoinIcon(x, y) {
@@ -130,6 +154,7 @@ class Hud {
     const lines = [
       `DEBUG · FPS ${frameRate().toFixed(1)} · N${levelManager.currentLevel + 1} ${levelManager.level.name}`,
       `Voleur vitesse ${thief.vel.mag().toFixed(2)}/${thief.maxSpeed.toFixed(2)} · endurance ${thief.stamina.toFixed(2)}/${CONFIG.thief.staminaMax.toFixed(2)}`,
+      `Temps restant ${this.formatTime(gameState.timeRemaining)}`,
     ];
     for (let i = 0; i < difficulty.length; i += 3) {
       lines.push(difficulty.slice(i, i + 3)
@@ -161,8 +186,12 @@ class Hud {
     const detail = gameState.status === "lost"
       ? `${gameState.reason} · ${gameState.elapsedTime.toFixed(1)} s\nR : réessayer ce niveau`
       : finalVictory
-        ? `Temps cumulé : ${gameState.cumulativeTime.toFixed(1)} s\nR : recommencer depuis le niveau 1`
-        : `${gameState.elapsedTime.toFixed(1)} s\nEntrée : niveau suivant`;
+        ? `Temps cumulé : ${gameState.cumulativeTime.toFixed(1)} s · ` +
+          `temps restant : ${this.formatTime(gameState.timeRemaining)}\n` +
+          "R : recommencer depuis le niveau 1"
+        : `${gameState.elapsedTime.toFixed(1)} s · ` +
+          `temps restant : ${this.formatTime(gameState.timeRemaining)}\n` +
+          "Entrée : niveau suivant";
     push();
     textFont(CONFIG.art.fontFamily);
     noStroke();
