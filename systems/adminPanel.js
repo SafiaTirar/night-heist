@@ -416,6 +416,23 @@ class AdminPanel {
       (value) => { CONFIG.time.scale = value; }
     );
 
+    this.addGroup("Caméras");
+    this.addSlider("Vitesse remplissage", ranges.cameraFillRate,
+      () => CONFIG.camera.fillRate,
+      (value) => { CONFIG.camera.fillRate = value; });
+    this.addSlider("Cooldown", ranges.cameraCooldown,
+      () => CONFIG.camera.cooldown,
+      (value) => { CONFIG.camera.cooldown = value; });
+    this.addSlider("Rayon d'alerte", ranges.cameraAlertRadius,
+      () => CONFIG.camera.alertRadius,
+      (value) => { CONFIG.camera.alertRadius = value; });
+    this.addSlider("Saut d'alerte", ranges.cameraAlertJump,
+      () => CONFIG.camera.alertJump,
+      (value) => { CONFIG.camera.alertJump = value; });
+    this.addSlider("Vitesse balayage", ranges.cameraSweepSpeed,
+      () => CONFIG.camera.sweepSpeedMult,
+      (value) => { CONFIG.camera.sweepSpeedMult = value; });
+
     this.addGroup("Poids par état");
     for (const [stateName, profile] of Object.entries(CONFIG.guard.profiles)) {
       for (const behaviorName of Object.keys(profile)) {

@@ -122,6 +122,12 @@ class GameState {
     }
   }
 
+  addAlert(amount) {
+    if (this.status !== "playing") return;
+    this.alertLevel = constrain(this.alertLevel + amount, 0, 1);
+    if (this.alertLevel >= 1) this.lose("alarme caméra");
+  }
+
   win() {
     if (this.status !== "playing") return;
     this.status = "won";

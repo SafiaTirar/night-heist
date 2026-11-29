@@ -277,35 +277,19 @@ class Guard extends Vehicle {
 
   updateDetection(visionResult) {
     this.visionResult = visionResult;
-    const elapsedSeconds = deltaTime / 1000;
-    const distanceRatio = Math.min(
-      1,
-      visionResult.distance / visionResult.effectiveRadius
-    );
-    if (visionResult.visible &&
-        distanceRatio <= CONFIG.detection.instantRadiusRatio) {
-      this.detectionLevel = 1;
-    } else if (visionResult.closeVisible) {
-      this.detectionLevel += CONFIG.detection.closeFillRate * elapsedSeconds;
-    } else if (visionResult.visible) {
-      const blend = constrain(
-        (distanceRatio - 0.3) / 0.7,
-        0,
-        1
-      );
-      const proximityFactor = 1 - distanceRatio * 0.5;
-      const distanceFillMultiplier = lerp(
-        CONFIG.detection.nearFillMult,
-        CONFIG.detection.farFillMult,
-        blend
-      );
-      this.detectionLevel +=
-        CONFIG.detection.fillRate * proximityFactor *
-        distanceFillMultiplier * elapsedSeconds;
-    } else {
-      this.detectionLevel -= CONFIG.detection.decayRate * elapsedSeconds;
-    }
-    this.detectionLevel = constrain(this.detectionLevel, 0, 1);
+    DetectionSystem.update(this, visionResult, {
+      fillRate: CONFIG.detection.fillRate,
+      decayRate: CONFIG.detection.decayRate,
+      closeFillRate: CONFIG.detection.closeFillRate,
+      instantRadiusRatio: CONFIG.detection.instantRadiusRatio,
+      nearFillMult: CONFIG.detection.nearFillMult,
+      farFillMult: CONFIG.detection.farFillMult,
+      useInstant: true,
+      useClose: true,
+      useDistanceCurve: true,
+      questionThreshold: CONFIG.detection.questionThreshold,
+      alertThreshold: CONFIG.detection.alertThreshold,
+    });
   }
 
   show() {

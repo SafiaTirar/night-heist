@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **E1 — progression chronométrée terminée**
-- Dernière tâche terminée : timers par niveau, vitesses progressives des gardes et sprint avec X
-- Prochaine tâche suggérée : livrables et captures vidéo ; encerclement/évolution restent non faits
+- Phase en cours : **E2 — caméras de sécurité terminées**
+- Dernière tâche terminée : caméras balayantes aux niveaux 3 à 5, détection, alerte et éclairage
+- Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -44,7 +44,7 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 - [x] Phase 3 — Machine à états + BehaviorManager + bruit
 - [x] Phase 4 — Boucle de jeu complète et progression sur 5 niveaux
 - [x] Phase 4.5 — Progression, équilibrage, sprint et poursuite ajustée
-- [ ] Phase 5 — Chiens, caméras, coordination (`offsetPursue`) — non fait, piste d'amélioration
+- [ ] Phase 5 — Caméras faites ; chiens et coordination (`offsetPursue`) restent à faire
 - [ ] Phase 6 — Évolution des gardes (ADN) — non fait, piste d'amélioration
 - [x] Phase 7 — Finition minimum (son, lumière, menu, animation et particules)
 - [ ] Phase 8 — Livrables (vidéo, README, traces)
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #16 — 2026-11-29 — Codex / GPT-5 — E2
+- **Tâche** : ajouter des caméras murales balayantes aux niveaux 3 à 5 sans nouvelle mécanique annexe.
+- **Fichiers créés** : `entities/securityCamera.js`, `systems/detectionSystem.js`.
+- **Fichiers modifiés** : `config.js`, `index.html`, `entities/guard.js`, `render/propRenderer.js`, `systems/levelManager.js`, `systems/lightingSystem.js`, `systems/audioManager.js`, `systems/adminPanel.js`, `systems/gameState.js`, `sketch.js`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement de `Vehicle` modifié ; le balayage est une oscillation d'angle et la jauge commune conserve les calculs existants du garde.
+- **Paramètres ajoutés dans config.js** : `camera` (remplissage 0,65/s, cooldown 5 s, rayon d'alerte 360 px, saut 0,12, vitesse de balayage 1), données 0/0/1/2/3 caméras et sons dédiés.
+- **Comment tester** : ouvrir N3 à N5, traverser un faisceau avec/sans Shift, se masquer derrière un meuble, observer le garde proche et les vues D/V/A.
+- **Ça marche** : cinq validations géométriques passent sans avertissement ni cas limite ; alerte figée, saut global, garde proche, occlusion et cooldown vérifiés ; N5 à 60,11 FPS.
+- **Ça ne marche pas / limites** : équilibre humain complet des routes N3 à N5 et restitution sonore sur haut-parleurs non testés.
+- **Décisions prises et pourquoi** : le point d'enquête est copié dans l'événement ; la détection est extraite dans un système partagé pour éviter deux jauges divergentes.
+- **Temps passé (estimé)** : 75 min — **Difficulté (1-5)** : 5
+- **Pour le README** : les caméras murales éclairent et surveillent les passages, mais les meubles coupent réellement leur ligne de vue.
+- **Commit** : `feat: security cameras (levels 3-5)`
 
 ### #15 — 2026-11-29 — Codex / GPT-5 — E1
 - **Tâche** : ajouter la pression du temps et une progression de vitesse lisible sans nouvelle mécanique annexe.

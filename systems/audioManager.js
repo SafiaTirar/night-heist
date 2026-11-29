@@ -8,6 +8,8 @@ class AudioManager {
     this.muted = false;
     this.nextStepTime = 0;
     this.lastChaseTime = -Infinity;
+    this.lastCameraSuspiciousTime = -Infinity;
+    this.lastCameraAlertTime = -Infinity;
     this.bind();
   }
 
@@ -32,6 +34,8 @@ class AudioManager {
     this.events.on("timeWarning", () => this.playTone(CONFIG.audio.timeWarning));
     this.events.on("timeCritical", () => this.playTone(CONFIG.audio.timeCritical));
     this.events.on("timeUp", () => this.playTone(CONFIG.audio.timeUp));
+    this.events.on("cameraSuspicious", () => this.playCameraSuspicious());
+    this.events.on("cameraAlert", () => this.playCameraAlert());
   }
 
   async init() {
@@ -133,6 +137,22 @@ class AudioManager {
     if (elapsed < CONFIG.audio.chaseCooldown) return;
     this.lastChaseTime = this.context.currentTime;
     this.playTone(CONFIG.audio.chase);
+  }
+
+  playCameraSuspicious() {
+    if (!this.context) return;
+    if (this.context.currentTime - this.lastCameraSuspiciousTime <
+        CONFIG.audio.cameraAlertCooldown) return;
+    this.lastCameraSuspiciousTime = this.context.currentTime;
+    this.playTone(CONFIG.audio.cameraSuspicious);
+  }
+
+  playCameraAlert() {
+    if (!this.context) return;
+    if (this.context.currentTime - this.lastCameraAlertTime <
+        CONFIG.audio.cameraAlertCooldown) return;
+    this.lastCameraAlertTime = this.context.currentTime;
+    this.playNotes(CONFIG.audio.cameraAlert);
   }
 
   playNotes(sound) {

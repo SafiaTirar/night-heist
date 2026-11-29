@@ -4,6 +4,7 @@ let mouseTarget;
 let adminPanel;
 let patrolPaths = [];
 let guards = [];
+let cameras = [];
 let lootItems = [];
 let exitZone;
 let coins = [];
@@ -90,12 +91,13 @@ function draw() {
   lightingSystem.render({
     thief,
     guards,
+    cameras,
     obstacles,
     lootItems,
     exitZone,
     noisePings,
   });
-  lightingSystem.draw();
+  lightingSystem.draw(cameras);
   drawActors();
   particleSystem.draw();
   pop();
@@ -174,12 +176,19 @@ function updateGame() {
   thief.applyBehaviors(mouseTarget, obstacles);
   thief.update();
   updateGuards();
+  updateCameras();
   updateCoins();
   updateNoisePings();
   collectNearbyLoot();
   updateExit();
   checkGuardContact();
   gameState.update(guards);
+}
+
+function updateCameras() {
+  for (let i = 0; i < cameras.length; i++) {
+    cameras[i].updateCamera(thief, obstacles);
+  }
 }
 
 function updateGuards() {
@@ -260,6 +269,10 @@ function drawWorldBelowLighting() {
 }
 
 function drawActors() {
+  for (let i = 0; i < cameras.length; i++) {
+    cameras[i].show();
+    if (CONFIG.debug.enabled) cameras[i].debugDraw();
+  }
   thief.show();
   if (CONFIG.debug.enabled) thief.debugDraw();
   for (let i = 0; i < guards.length; i++) {
@@ -303,6 +316,17 @@ function configureGameEvents() {
       CONFIG.feedback.caughtShakeDuration
     );
     gameState.lose("capturé");
+  });
+  GAME_EVENTS.on("cameraAlert", ({ camera, position }) => {
+    for (let i = 0; i < guards.length; i++) {
+      const guard = guards[i];
+      if (guard.state !== "CHASE" &&
+          p5.Vector.dist(camera.pos, guard.pos) <= CONFIG.camera.alertRadius) {
+        guard.setInvestigationPoint(position);
+        guard.changeState("INVESTIGATE");
+      }
+    }
+    gameState.addAlert(CONFIG.camera.alertJump);
   });
 }
 

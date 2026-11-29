@@ -64,6 +64,12 @@ class LevelManager {
     patrolPaths = this.buildPaths(level.patrolPaths);
     thief = new Thief(level.thiefStart.x * width, level.thiefStart.y * height);
     guards = level.guards.map((guardData) => this.createGuard(guardData));
+    cameras = level.cameras.map((cameraData) => new SecurityCamera(
+      cameraData.x * width,
+      cameraData.y * height,
+      cameraData,
+      GAME_EVENTS
+    ));
     lootItems = level.loot.map((data, lootIndex) =>
       new Loot(data.x * width, data.y * height, GAME_EVENTS, lootIndex)
     );
@@ -230,12 +236,213 @@ class LevelManager {
       }
     }
 
+    const cameraCases = this.validateCameras(
+      level,
+      scaledObstacles,
+      placements,
+      warn
+    );
     this.validateReachability(level, scaledObstacles, placements, warn);
     for (let i = 0; i < warnings.length; i++) console.warn(warnings[i]);
     if (warnings.length === 0) {
       console.info(`[Niveau ${index + 1}] validation OK`);
     }
-    return { level: index + 1, valid: warnings.length === 0, warnings };
+    return {
+      level: index + 1,
+      valid: warnings.length === 0,
+      warnings,
+      cameraCases,
+    };
+  }
+
+  validateCameras(level, obstaclesData, placements, warn) {
+    const camerasData = level.cameras ?? [];
+    const cases = [];
+    if (camerasData.length === 0) return cases;
+    const thiefStart = placements[0].point;
+
+    for (let cameraIndex = 0; cameraIndex < camerasData.length; cameraIndex++) {
+      const data = camerasData[cameraIndex];
+      const camera = { x: data.x * width, y: data.y * height };
+      for (let obstacleIndex = 0; obstacleIndex < obstaclesData.length; obstacleIndex++) {
+        const obstacle = obstaclesData[obstacleIndex];
+        const distance = Math.hypot(camera.x - obstacle.x, camera.y - obstacle.y);
+        const minimum = obstacle.r + CONFIG.camera.obstacleClearance;
+        if (distance < minimum) {
+          warn(`caméra ${cameraIndex + 1}, obstacle ${obstacleIndex}: ` +
+            `${distance.toFixed(1)}px < ${minimum}px`);
+        }
+      }
+      const startDistance = Math.hypot(
+        camera.x - thiefStart.x,
+        camera.y - thiefStart.y
+      );
+      if (startDistance < CONFIG.camera.startClearance) {
+        warn(`caméra ${cameraIndex + 1} à ${startDistance.toFixed(1)}px du départ`);
+      }
+      if (this.cameraPointVisible(
+        level,
+        data,
+        camera,
+        thiefStart,
+        obstaclesData,
+        radians(data.baseAngle)
+      )) {
+        warn(`départ visible par la caméra ${cameraIndex + 1} à t=0`);
+      }
+    }
+
+    this.validateCameraReachability(
+      level,
+      camerasData,
+      obstaclesData,
+      placements,
+      cases,
+      warn
+    );
+    for (let i = 0; i < cases.length; i++) console.info(cases[i]);
+    return cases;
+  }
+
+  validateCameraReachability(
+    level,
+    camerasData,
+    obstaclesData,
+    placements,
+    cases,
+    warn
+  ) {
+    const size = CONFIG.camera.validationGridSize;
+    const columns = Math.max(1, Math.floor(width / size));
+    const rows = Math.max(1, Math.floor(height / size));
+    const safeCache = new Map();
+    const isSafe = (column, row) => {
+      const key = `${column},${row}`;
+      if (safeCache.has(key)) return safeCache.get(key);
+      const point = {
+        x: column * size + size * 0.5,
+        y: row * size + size * 0.5,
+      };
+      let safe = true;
+      for (let i = 0; i < obstaclesData.length; i++) {
+        if (Math.hypot(point.x - obstaclesData[i].x,
+          point.y - obstaclesData[i].y) <= obstaclesData[i].r) {
+          safe = false;
+          break;
+        }
+      }
+      for (let i = 0; safe && i < camerasData.length; i++) {
+        const camera = {
+          x: camerasData[i].x * width,
+          y: camerasData[i].y * height,
+        };
+        const ratio = this.cameraExposureRatio(
+          level,
+          camerasData[i],
+          camera,
+          point,
+          obstaclesData
+        );
+        if (ratio > 0.5) safe = false;
+      }
+      safeCache.set(key, safe);
+      return safe;
+    };
+
+    const startColumn = constrain(
+      Math.floor(placements[0].point.x / size), 0, columns - 1
+    );
+    const startRow = constrain(
+      Math.floor(placements[0].point.y / size), 0, rows - 1
+    );
+    if (!isSafe(startColumn, startRow)) {
+      warn("départ sans route sûre vis-à-vis des caméras");
+      return;
+    }
+    const visited = new Set([`${startColumn},${startRow}`]);
+    const queue = [[startColumn, startRow]];
+    const neighbors = [
+      [1, 0], [-1, 0], [0, 1], [0, -1],
+      [1, 1], [1, -1], [-1, 1], [-1, -1],
+    ];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      const [column, row] = queue[cursor];
+      for (let i = 0; i < neighbors.length; i++) {
+        const nextColumn = column + neighbors[i][0];
+        const nextRow = row + neighbors[i][1];
+        const key = `${nextColumn},${nextRow}`;
+        if (nextColumn >= 0 && nextColumn < columns && nextRow >= 0 &&
+            nextRow < rows && !visited.has(key) && isSafe(nextColumn, nextRow)) {
+          visited.add(key);
+          queue.push([nextColumn, nextRow]);
+        }
+      }
+    }
+
+    for (let placementIndex = 1; placementIndex < placements.length; placementIndex++) {
+      const placement = placements[placementIndex];
+      const column = constrain(Math.floor(placement.point.x / size), 0, columns - 1);
+      const row = constrain(Math.floor(placement.point.y / size), 0, rows - 1);
+      if (!visited.has(`${column},${row}`)) {
+        warn(`${placement.name} sans route dont l'exposition caméra reste <= 50 %`);
+      }
+      for (let cameraIndex = 0; cameraIndex < camerasData.length; cameraIndex++) {
+        const data = camerasData[cameraIndex];
+        const ratio = this.cameraExposureRatio(
+          level,
+          data,
+          { x: data.x * width, y: data.y * height },
+          placement.point,
+          obstaclesData
+        );
+        if (ratio >= CONFIG.camera.borderlineRatio && ratio <= 0.5) {
+          cases.push(
+            `[Caméras] ${placement.name} / caméra ${cameraIndex + 1}: ` +
+            `cas limite ${(ratio * 100).toFixed(0)} % de la période`
+          );
+        }
+      }
+    }
+  }
+
+  cameraExposureRatio(level, data, camera, point, obstaclesData) {
+    let visibleSamples = 0;
+    const samples = CONFIG.camera.validationSamples;
+    for (let sample = 0; sample < samples; sample++) {
+      const phase = TWO_PI * sample / samples;
+      const heading = radians(data.baseAngle) +
+        radians(data.arc) * 0.5 * Math.sin(phase);
+      if (this.cameraPointVisible(
+        level, data, camera, point, obstaclesData, heading
+      )) visibleSamples++;
+    }
+    return visibleSamples / samples;
+  }
+
+  cameraPointVisible(level, data, camera, point, obstaclesData, heading) {
+    const dx = point.x - camera.x;
+    const dy = point.y - camera.y;
+    const distance = Math.hypot(dx, dy);
+    const radius = CONFIG.detection.visionRadius *
+      (level.difficulty.visionRadiusMult ?? 1);
+    if (distance > radius || distance === 0) return false;
+    const targetHeading = Math.atan2(dy, dx);
+    const angleDelta = Math.abs(Math.atan2(
+      Math.sin(targetHeading - heading),
+      Math.cos(targetHeading - heading)
+    ));
+    const halfAngle = radians(CONFIG.detection.visionAngle *
+      (level.difficulty.visionAngleMult ?? 1) * 0.5);
+    if (angleDelta > halfAngle) return false;
+    for (let i = 0; i < obstaclesData.length; i++) {
+      if (VisionSystem.segmentIntersectsCircle(
+        camera,
+        point,
+        obstaclesData[i],
+        obstaclesData[i].r
+      )) return false;
+    }
+    return true;
   }
 
   validateReachability(level, obstaclesData, placements, warn) {

@@ -110,15 +110,15 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 - [x] Sprint, endurance, réaction du garde et contact ajusté
 - [x] Chronomètres par niveau, progression des vitesses et touche de sprint X
 
-**État** : version sûre jouable ; aucun chien, caméra, encerclement ou évolution ajouté.
+**État** : version sûre jouable avec caméras ; aucun chien, encerclement ou évolution ajouté.
 
 ## Phase 5 — Chiens, caméras, coordination (« wow » 1)
 
-> **Piste d'amélioration non faite** : l'encerclement `offsetPursue`, les chiens et les caméras restent hors de la version sûre actuelle.
+> **Piste d'amélioration non faite** : l'encerclement `offsetPursue` et les chiens restent hors de la version sûre actuelle.
 
 - [ ] `Dog extends Vehicle` : `wander`, suit la trace du voleur (points de `thief.path`), `pursue`, `separate`, `avoid`
-- [ ] `SecurityCamera extends Vehicle` (`maxSpeed = 0`), balayage, cône, alerte
-- [ ] Alerte générale (`alarmRadius`)
+- [x] `SecurityCamera extends Vehicle` (`maxSpeed = 0`), balayage, cône, alerte
+- [x] Alerte caméra vers les gardes proches (`alertRadius`)
 - [ ] **`offsetPursue`** dans `Guard` : encerclement autour de la position prédite du voleur, décalage `360° / n`
 - [ ] Debug : trace de flair, points d'encerclement
 

@@ -274,4 +274,39 @@ class PropRenderer {
     text("SORTIE", 0, r + 2);
     pop();
   }
+
+  drawSecurityCamera(camera) {
+    const r = camera.r_pourDessin;
+    const ledColor = camera.cooldownRemaining > 0 || camera.alertedThisFrame
+      ? CONFIG.camera.ledAlertColor
+      : camera.visionResult.visible && camera.detectionLevel > 0
+        ? CONFIG.camera.ledTrackingColor
+        : CONFIG.camera.ledIdleColor;
+    push();
+    translate(camera.pos.x, camera.pos.y);
+    rotate(camera.currentAngle);
+    if (CONFIG.art.schematic || !CONFIG.art.enabled) {
+      noFill();
+      stroke(CONFIG.camera.lensColor);
+      strokeWeight(2);
+      circle(0, 0, r * 1.5);
+      line(0, 0, r * 1.8, 0);
+      triangle(r * 1.8, 0, r * 1.15, -r * 0.5, r * 1.15, r * 0.5);
+    } else {
+      stroke(CONFIG.camera.bodyDarkColor);
+      strokeWeight(2);
+      fill(CONFIG.camera.bodyColor);
+      rectMode(CENTER);
+      rect(0, 0, r * 1.8, r * 1.15, 3);
+      fill(CONFIG.camera.bodyDarkColor);
+      rect(-r * 1.15, 0, r * 0.55, r * 0.35, 2);
+      fill(CONFIG.camera.lensColor);
+      circle(r * 0.8, 0, r * 0.58);
+      noStroke();
+      fill(ledColor);
+      circle(0, -r * 0.34, r * 0.28);
+      rectMode(CORNER);
+    }
+    pop();
+  }
 }

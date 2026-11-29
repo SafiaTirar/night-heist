@@ -39,6 +39,9 @@ class LightingSystem {
     for (let i = 0; i < scene.guards.length; i++) {
       this.cutGuardLight(scene.guards[i]);
     }
+    for (let i = 0; i < scene.cameras.length; i++) {
+      this.cutCameraLight(scene.cameras[i]);
+    }
     for (let i = 0; i < scene.lootItems.length; i++) {
       if (!scene.lootItems[i].collected) {
         this.cutRadialLight(
@@ -60,9 +63,10 @@ class LightingSystem {
     context.globalCompositeOperation = "source-over";
   }
 
-  draw() {
+  draw(cameras = []) {
     if (!CONFIG.lighting.enabled || !this.layer) return;
     drawingContext.drawImage(this.layer.canvas, 0, 0, width, height);
+    this.drawCameraBeams(cameras);
   }
 
   cutRadialLight(x, y, radius) {
@@ -145,6 +149,90 @@ class LightingSystem {
     context.restore();
   }
 
+  cutCameraLight(camera) {
+    this.cutRadialLight(camera.pos.x, camera.pos.y, CONFIG.camera.haloRadius);
+    const radius = camera.visionResult.effectiveRadius ||
+      levelManager.effective("visionRadius", CONFIG.detection.visionRadius);
+    const halfAngle = radians(levelManager.effective(
+      "visionAngle",
+      CONFIG.detection.visionAngle
+    ) * 0.5);
+    this.cutConeLight(
+      camera.pos.x,
+      camera.pos.y,
+      radius,
+      camera.currentAngle,
+      halfAngle
+    );
+  }
+
+  cutConeLight(x, y, radius, heading, halfAngle) {
+    const context = this.layer.drawingContext;
+    const scaledX = x * this.scale;
+    const scaledY = y * this.scale;
+    const scaledRadius = radius * this.scale;
+    const gradient = context.createRadialGradient(
+      scaledX, scaledY, 0, scaledX, scaledY, scaledRadius
+    );
+    gradient.addColorStop(0, "rgba(0, 0, 0, 1)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.save();
+    context.beginPath();
+    context.moveTo(scaledX, scaledY);
+    context.arc(scaledX, scaledY, scaledRadius,
+      heading - halfAngle, heading + halfAngle);
+    context.closePath();
+    context.clip();
+    context.fillStyle = gradient;
+    context.fillRect(
+      scaledX - scaledRadius,
+      scaledY - scaledRadius,
+      scaledRadius * 2,
+      scaledRadius * 2
+    );
+    context.restore();
+  }
+
+  drawCameraBeams(cameras) {
+    const context = drawingContext;
+    for (let i = 0; i < cameras.length; i++) {
+      const camera = cameras[i];
+      const radius = camera.visionResult.effectiveRadius;
+      const halfAngle = radians(levelManager.effective(
+        "visionAngle",
+        CONFIG.detection.visionAngle
+      ) * 0.5);
+      const color = camera.cooldownRemaining > 0 || camera.alertedThisFrame
+        ? CONFIG.camera.lightAlertColor
+        : CONFIG.camera.lightIdleColor;
+      const gradient = context.createRadialGradient(
+        camera.pos.x, camera.pos.y, 0,
+        camera.pos.x, camera.pos.y, radius
+      );
+      gradient.addColorStop(0,
+        `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3]})`);
+      gradient.addColorStop(CONFIG.camera.lightCore,
+        `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] * 0.75})`);
+      gradient.addColorStop(1,
+        `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
+      context.save();
+      context.beginPath();
+      context.moveTo(camera.pos.x, camera.pos.y);
+      context.arc(camera.pos.x, camera.pos.y, radius,
+        camera.currentAngle - halfAngle, camera.currentAngle + halfAngle);
+      context.closePath();
+      context.clip();
+      context.fillStyle = gradient;
+      context.fillRect(
+        camera.pos.x - radius,
+        camera.pos.y - radius,
+        radius * 2,
+        radius * 2
+      );
+      context.restore();
+    }
+  }
+
   cutRingLight(ping) {
     if (ping.radius <= 0) return;
     const context = this.layer.drawingContext;
@@ -177,6 +265,16 @@ class LightingSystem {
         const obstacle = scene.obstacles[obstacleIndex];
         if (this.obstacleIsLit(guard, obstacle, radius)) {
           this.drawShadowPolygon(guard, obstacle, radius);
+        }
+      }
+    }
+    for (let cameraIndex = 0; cameraIndex < scene.cameras.length; cameraIndex++) {
+      const camera = scene.cameras[cameraIndex];
+      const radius = camera.visionResult.effectiveRadius;
+      for (let obstacleIndex = 0; obstacleIndex < scene.obstacles.length; obstacleIndex++) {
+        const obstacle = scene.obstacles[obstacleIndex];
+        if (this.obstacleIsLit(camera, obstacle, radius)) {
+          this.drawShadowPolygon(camera, obstacle, radius);
         }
       }
     }
