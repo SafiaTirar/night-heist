@@ -3,6 +3,7 @@ class AdminPanel {
     this.visible = false;
     this.collapsed = true;
     this.controls = [];
+    this.toggleControls = [];
     this.container = createDiv();
     this.container.addClass("admin-panel");
 
@@ -313,6 +314,53 @@ class AdminPanel {
     });
     this.refreshMuteButton();
 
+    this.addGroup("Lumière");
+    this.addToggle(
+      "Éclairage",
+      () => CONFIG.lighting.enabled,
+      (value) => { CONFIG.lighting.enabled = value; }
+    );
+    this.addSlider(
+      "Obscurité",
+      ranges.lightingDarkness,
+      () => CONFIG.lighting.darkness,
+      (value) => { CONFIG.lighting.darkness = value; }
+    );
+    this.addSlider(
+      "Rayon lumière voleur",
+      ranges.thiefLightRadius,
+      () => CONFIG.lighting.thiefLightRadius,
+      (value) => { CONFIG.lighting.thiefLightRadius = value; }
+    );
+    this.addSlider(
+      "Lumière ambiante",
+      ranges.lightingAmbient,
+      () => CONFIG.lighting.ambient,
+      (value) => { CONFIG.lighting.ambient = value; }
+    );
+    this.addToggle(
+      "Ombres portées",
+      () => CONFIG.lighting.shadows,
+      (value) => { CONFIG.lighting.shadows = value; }
+    );
+    this.addSlider(
+      "Résolution éclairage",
+      ranges.lightingResolution,
+      () => CONFIG.lighting.resolutionScale,
+      (value) => {
+        CONFIG.lighting.resolutionScale = value;
+        lightingSystem.rebuild();
+      }
+    );
+
+    this.addGroup("Animation");
+    this.addSlider(
+      "Balancement",
+      ranges.animationBob,
+      () => CONFIG.anim.bob,
+      (value) => { CONFIG.anim.bob = value; }
+    );
+
     this.addGroup("Poids par état");
     for (const [stateName, profile] of Object.entries(CONFIG.guard.profiles)) {
       for (const behaviorName of Object.keys(profile)) {
@@ -366,11 +414,31 @@ class AdminPanel {
     this.controls.push({ slider, getValue, updateLabel });
   }
 
+  addToggle(labelText, getValue, setValue) {
+    const row = createDiv();
+    row.addClass("admin-panel__row");
+    row.parent(this.content);
+    const button = createButton();
+    button.parent(row);
+    const updateLabel = () => {
+      button.html(`${labelText} : ${getValue() ? "oui" : "non"}`);
+    };
+    button.mousePressed(() => {
+      setValue(!getValue());
+      updateLabel();
+    });
+    updateLabel();
+    this.toggleControls.push({ updateLabel });
+  }
+
   refresh() {
     for (let i = 0; i < this.controls.length; i++) {
       const control = this.controls[i];
       control.slider.value(control.getValue());
       control.updateLabel();
+    }
+    for (let i = 0; i < this.toggleControls.length; i++) {
+      this.toggleControls[i].updateLabel();
     }
     this.refreshMuteButton();
   }

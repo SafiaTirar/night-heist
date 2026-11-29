@@ -15,6 +15,8 @@ let levelManager;
 let audioManager;
 let menuScreen;
 let screenShake;
+let lightingSystem;
+let particleSystem;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -24,6 +26,8 @@ function setup() {
   audioManager = new AudioManager(GAME_EVENTS);
   screenShake = new ScreenShake();
   menuScreen = new MenuScreen(gameState, audioManager, GAME_EVENTS);
+  lightingSystem = new LightingSystem();
+  particleSystem = new ParticleSystem(GAME_EVENTS, () => thief);
   hud = new Hud();
   configureGameEvents();
   levelManager.validateAllLevels();
@@ -53,6 +57,7 @@ function draw() {
   }
 
   if (gameState.status === "playing") updateGame();
+  if (gameState.status !== "paused") particleSystem.update();
   if (gameState.alertLevel > CONFIG.feedback.alertShakeThreshold) {
     screenShake.shake(
       CONFIG.feedback.alertShakeAmplitude,
@@ -70,7 +75,18 @@ function draw() {
   const shakeOffset = screenShake.getOffset();
   push();
   translate(shakeOffset.x, shakeOffset.y);
-  drawGame();
+  drawWorldBelowLighting();
+  lightingSystem.render({
+    thief,
+    guards,
+    obstacles,
+    lootItems,
+    exitZone,
+    noisePings,
+  });
+  lightingSystem.draw();
+  drawActors();
+  particleSystem.draw();
   pop();
   drawAlertVignette();
   if (CONFIG.debug.enabled) drawLevelDebug();
@@ -178,12 +194,10 @@ function updateExit() {
   if (exitZone.active && exitZone.contains(thief)) gameState.win();
 }
 
-function drawGame() {
+function drawWorldBelowLighting() {
   if (CONFIG.debug.enabled) {
     for (let i = 0; i < patrolPaths.length; i++) patrolPaths[i].debugDraw();
   }
-  exitZone.show();
-  if (CONFIG.debug.enabled) exitZone.debugDraw();
   for (let i = 0; i < obstacles.length; i++) {
     obstacles[i].show();
     if (CONFIG.debug.enabled) obstacles[i].debugDraw();
@@ -192,6 +206,8 @@ function drawGame() {
     lootItems[i].show();
     if (CONFIG.debug.enabled) lootItems[i].debugDraw();
   }
+  exitZone.show();
+  if (CONFIG.debug.enabled) exitZone.debugDraw();
   for (let i = 0; i < coins.length; i++) {
     coins[i].show();
     if (CONFIG.debug.enabled) coins[i].debugDraw();
@@ -200,6 +216,9 @@ function drawGame() {
     noisePings[i].show();
     if (CONFIG.debug.enabled) noisePings[i].debugDraw();
   }
+}
+
+function drawActors() {
   thief.show();
   if (CONFIG.debug.enabled) thief.debugDraw();
   for (let i = 0; i < guards.length; i++) {
@@ -340,6 +359,9 @@ function keyPressed(event) {
     Vehicle.debug = CONFIG.debug.enabled;
   } else if (pressed === "a") {
     adminPanel.toggleVisibility();
+  } else if (pressed === "l") {
+    CONFIG.lighting.enabled = !CONFIG.lighting.enabled;
+    if (adminPanel) adminPanel.refresh();
   } else if (pressed === "r") {
     if (gameState.status === "menu") return;
     if (gameState.status === "paused") gameState.togglePause();
@@ -362,6 +384,7 @@ function keyPressed(event) {
 function windowResized() {
   if (thief) thief.sprintHeld = false;
   resizeCanvas(windowWidth, windowHeight);
+  lightingSystem.rebuild();
   levelManager.validateLevel(levelManager.level, levelManager.currentLevel);
   levelManager.loadLevel(levelManager.currentLevel);
 }

@@ -68,6 +68,7 @@ class LevelManager {
     coinsRemaining = level.coins;
     if (previousStatus === "menu") gameState.showMenu();
     if (previousStatus === "paused") gameState.togglePause();
+    GAME_EVENTS.emit("levelLoaded", { level: this.currentLevel });
     if (adminPanel) adminPanel.refresh();
   }
 

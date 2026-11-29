@@ -309,9 +309,28 @@ class Guard extends Vehicle {
   }
 
   show() {
+    const speedRatio = this.maxSpeed > 0
+      ? constrain(this.vel.mag() / this.maxSpeed, 0, 1)
+      : 0;
+    const stepRate = CONFIG.anim.stepRate * speedRatio;
+    const bobScale = speedRatio > 0
+      ? 1 + CONFIG.anim.bob * Math.sin(frameCount * stepRate)
+      : 1;
+    const reactionDuration = levelManager.effective(
+      "reactionTime",
+      CONFIG.guard.chaseReactionTime,
+      this.guardData
+    ) + CONFIG.guard.reactionAccelerationTime;
+    const reactionProgress = reactionDuration > 0
+      ? constrain(this.chaseReactionElapsed / reactionDuration, 0, 1)
+      : 1;
+    const surpriseScale = this.state === "CHASE" && reactionProgress < 1
+      ? 1 + CONFIG.anim.surprisedScale * (1 - reactionProgress)
+      : 1;
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.facing.heading());
+    scale(bobScale * surpriseScale);
     fill(this.color);
     stroke(CONFIG.guard.outlineColor);
     strokeWeight(CONFIG.guard.outlineWeight);
@@ -439,7 +458,7 @@ class Guard extends Vehicle {
       );
     push();
     translate(this.pos.x, this.pos.y);
-    rotate(this.facing.heading());
+    rotate(this.visualFacingHeading());
     noStroke();
     fill(...coneColor);
     arc(
@@ -452,6 +471,14 @@ class Guard extends Vehicle {
       PIE
     );
     pop();
+  }
+
+  visualFacingHeading() {
+    const searchSwing = this.state === "SEARCH"
+      ? radians(CONFIG.anim.searchConeSwing) *
+        Math.sin(frameCount * CONFIG.anim.searchConeSpeed)
+      : 0;
+    return this.facing.heading() + searchSwing;
   }
 
   drawCloseRadius() {

@@ -103,7 +103,17 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 **Trace à capturer** : un GIF ou une courte vidéo d'une partie.
 **Journal perso** : qu'est-ce qui rend le jeu amusant ou frustrant ? Qu'as-tu changé pour ça ?
 
+## Phase 4.5 — Progression et équilibrage
+
+- [x] Cinq niveaux de données avec difficulté croissante
+- [x] Détection proche, poursuite verrouillée et cible fantôme
+- [x] Sprint, endurance, réaction du garde et contact ajusté
+
+**État** : version sûre jouable ; aucun chien, caméra, encerclement ou évolution ajouté.
+
 ## Phase 5 — Chiens, caméras, coordination (« wow » 1)
+
+> **Piste d'amélioration non faite** : l'encerclement `offsetPursue`, les chiens et les caméras restent hors de la version sûre actuelle.
 
 - [ ] `Dog extends Vehicle` : `wander`, suit la trace du voleur (points de `thief.path`), `pursue`, `separate`, `avoid`
 - [ ] `SecurityCamera extends Vehicle` (`maxSpeed = 0`), balayage, cône, alerte
@@ -117,6 +127,8 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 **Journal perso** : comment as-tu conçu `offsetPursue` ? Peux-tu l'expliquer sans regarder le code ?
 
 ## Phase 6 — Évolution par ADN (« wow » 2)
+
+> **Piste d'amélioration non faite** : l'évolution des gardes n'est pas implémentée dans la version actuelle.
 
 - [ ] `EvolutionManager` : gènes `visionRadius`, `visionAngle`, `hearingRadius`, `chaseSpeedMult` avec budget de points
 - [ ] Fitness : temps de vue du voleur + bonus de capture − pénalité de leurre
@@ -132,8 +144,9 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 ## Phase 7 — Finition
 
 Minimum obligatoire :
-- [ ] Son (`soundEngine.js` de `1-Seek`), menu de démarrage, tutoriel de 10 secondes
-- [ ] Mode Joueur propre : panneau admin masqué par défaut
+- [x] Son procédural Web Audio, menu de démarrage et aide des commandes
+- [x] Mode Joueur propre : panneau admin masqué par défaut
+- [x] Éclairage sombre, animations procédurales et particules (finition D2b)
 
 Bonus si le temps le permet :
 - [ ] Lumière radiale / obscurité autour du voleur

@@ -108,9 +108,18 @@ class Thief extends Vehicle {
   }
 
   show() {
+    const speedRatio = this.maxSpeed > 0
+      ? constrain(this.vel.mag() / this.maxSpeed, 0, 1)
+      : 0;
+    const stepRate = CONFIG.anim.stepRate * speedRatio;
+    const bobScale = speedRatio > 0
+      ? 1 + CONFIG.anim.bob * Math.sin(frameCount * stepRate)
+      : 1;
+    const sprintStretch = this.isSprinting ? CONFIG.anim.sprintStretch : 1;
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.vel.heading());
+    scale(bobScale * sprintStretch, bobScale);
     fill(this.caught ? CONFIG.thief.caughtColor : this.color);
     stroke(CONFIG.thief.outlineColor);
     strokeWeight(CONFIG.thief.outlineWeight);

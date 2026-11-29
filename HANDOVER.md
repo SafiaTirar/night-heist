@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 7 — finition D2a** (menu, audio procédural et retours visuels)
-- Dernière tâche terminée : menu/pause, synthèse Web Audio, tremblement et vignette d'alerte
-- Prochaine tâche suggérée : finition D2b séparée, sans modifier les valeurs de gameplay
+- Phase en cours : **Phase 7 — finition minimum terminée** (D2a + D2b)
+- Dernière tâche terminée : éclairage sombre, animation procédurale et particules événementielles
+- Prochaine tâche suggérée : livrables ; encerclement et évolution restent des pistes non faites
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -43,9 +43,10 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 - [x] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
 - [x] Phase 3 — Machine à états + BehaviorManager + bruit
 - [x] Phase 4 — Boucle de jeu complète et progression sur 5 niveaux
-- [ ] Phase 5 — Chiens, caméras, coordination (`offsetPursue`)
-- [ ] Phase 6 — Évolution des gardes (ADN)
-- [ ] Phase 7 — Finition (son, lumière, menu ; presets annulés)
+- [x] Phase 4.5 — Progression, équilibrage, sprint et poursuite ajustée
+- [ ] Phase 5 — Chiens, caméras, coordination (`offsetPursue`) — non fait, piste d'amélioration
+- [ ] Phase 6 — Évolution des gardes (ADN) — non fait, piste d'amélioration
+- [x] Phase 7 — Finition minimum (son, lumière, menu, animation et particules)
 - [ ] Phase 8 — Livrables (vidéo, README, traces)
 
 ## 4. Journal des modifications (le plus récent en haut)
@@ -67,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #12 — 2026-11-29 — Codex / GPT-5 — Phase 7
+- **Tâche** : ajouter l'éclairage sombre, les animations procédurales et les particules sans modifier le gameplay.
+- **Fichiers créés** : `systems/lightingSystem.js`, `systems/particleSystem.js`, `entities/particle.js`.
+- **Fichiers modifiés** : `config.js`, `entities/thief.js`, `entities/guard.js`, `index.html`, `sketch.js`, `systems/adminPanel.js`, `systems/levelManager.js`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement de `Vehicle` modifié ; `Particle` freine uniquement via `applyForce()` puis `update()`.
+- **Paramètres ajoutés dans config.js** : groupes `lighting`, `anim`, `particles` et plages Admin associées.
+- **Comment tester** : jouer au N5, presser D/L, forcer SEARCH, sprinter, déclencher butin/ping/capture/victoire, redimensionner et ouvrir A.
+- **Ça marche** : buffer 0,5 reconstruit au resize, obscurité debug à 30 %, quatre rafales vérifiées, `facing` inchangé par l'oscillation SEARCH, aucune exception ; N5 à 60,00 FPS avec cinq gardes et ombres.
+- **Ça ne marche pas / limites** : perception visuelle sur l'écran final et parcours manuel complet à valider ; encerclement et évolution non faits.
+- **Décisions prises et pourquoi** : acteurs au-dessus de l'ombre pour l'équité ; ombres activées par défaut après mesure à 60 FPS.
+- **Temps passé (estimé)** : 85 min — **Difficulté (1-5)** : 5
+- **Pour le README** : l'éclairage, les halos, les ombres et toutes les particules sont calculés en temps réel, sans asset externe.
+- **Commit** : `feat: dark lighting + procedural animation + particles`
 
 ### #11 — 2026-11-29 — Codex / GPT-5 — Phase 7
 - **Tâche** : ajouter la finition D2a sans nouvelle mécanique ni modification des valeurs de gameplay.

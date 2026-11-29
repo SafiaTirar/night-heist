@@ -1,0 +1,229 @@
+class LightingSystem {
+  constructor() {
+    this.layer = null;
+    this.scale = 0;
+    this.rebuild();
+  }
+
+  rebuild() {
+    if (this.layer) this.layer.remove();
+    this.scale = CONFIG.lighting.resolutionScale;
+    const layerWidth = Math.max(1, Math.floor(width * this.scale));
+    const layerHeight = Math.max(1, Math.floor(height * this.scale));
+    this.layer = createGraphics(layerWidth, layerHeight);
+    this.layer.pixelDensity(1);
+  }
+
+  render(scene) {
+    if (!CONFIG.lighting.enabled || !this.layer) return;
+    if (this.scale !== CONFIG.lighting.resolutionScale) this.rebuild();
+    const context = this.layer.drawingContext;
+    const darkness = CONFIG.lighting.darkness *
+      (CONFIG.debug.enabled ? 0.3 : 1);
+    const opacity = Math.min(darkness, 1 - CONFIG.lighting.ambient);
+    context.clearRect(0, 0, this.layer.width, this.layer.height);
+    context.globalCompositeOperation = "source-over";
+    context.fillStyle = `rgba(0, 0, 0, ${opacity})`;
+    context.fillRect(0, 0, this.layer.width, this.layer.height);
+    context.globalCompositeOperation = "destination-out";
+
+    this.cutRadialLight(
+      scene.thief.pos.x,
+      scene.thief.pos.y,
+      CONFIG.lighting.thiefLightRadius
+    );
+    for (let i = 0; i < scene.guards.length; i++) {
+      this.cutGuardLight(scene.guards[i]);
+    }
+    for (let i = 0; i < scene.lootItems.length; i++) {
+      if (!scene.lootItems[i].collected) {
+        this.cutRadialLight(
+          scene.lootItems[i].pos.x,
+          scene.lootItems[i].pos.y,
+          CONFIG.lighting.lootHaloRadius
+        );
+      }
+    }
+    this.cutRadialLight(
+      scene.exitZone.pos.x,
+      scene.exitZone.pos.y,
+      CONFIG.lighting.exitHaloRadius
+    );
+    for (let i = 0; i < scene.noisePings.length; i++) {
+      this.cutRingLight(scene.noisePings[i]);
+    }
+    if (CONFIG.lighting.shadows) this.drawObstacleShadows(scene);
+    context.globalCompositeOperation = "source-over";
+  }
+
+  draw() {
+    if (!CONFIG.lighting.enabled || !this.layer) return;
+    drawingContext.drawImage(this.layer.canvas, 0, 0, width, height);
+  }
+
+  cutRadialLight(x, y, radius) {
+    const context = this.layer.drawingContext;
+    const scaledX = x * this.scale;
+    const scaledY = y * this.scale;
+    const scaledRadius = radius * this.scale;
+    const gradient = context.createRadialGradient(
+      scaledX,
+      scaledY,
+      0,
+      scaledX,
+      scaledY,
+      scaledRadius
+    );
+    gradient.addColorStop(0, "rgba(0, 0, 0, 1)");
+    gradient.addColorStop(CONFIG.lighting.lightCore, "rgba(0, 0, 0, 0.95)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(scaledX, scaledY, scaledRadius, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  cutGuardLight(guard) {
+    this.cutRadialLight(
+      guard.pos.x,
+      guard.pos.y,
+      CONFIG.lighting.guardHaloRadius
+    );
+    const radius = guard.visionResult.effectiveRadius ||
+      levelManager.effective(
+        "visionRadius",
+        CONFIG.detection.visionRadius,
+        guard.guardData
+      );
+    if (guard.state === "CHASE") {
+      this.cutRadialLight(guard.pos.x, guard.pos.y, radius);
+      return;
+    }
+    const halfAngle = radians(levelManager.effective(
+      "visionAngle",
+      CONFIG.detection.visionAngle,
+      guard.guardData
+    ) * 0.5);
+    const heading = guard.visualFacingHeading();
+    const context = this.layer.drawingContext;
+    const scaledX = guard.pos.x * this.scale;
+    const scaledY = guard.pos.y * this.scale;
+    const scaledRadius = radius * this.scale;
+    const gradient = context.createRadialGradient(
+      scaledX,
+      scaledY,
+      0,
+      scaledX,
+      scaledY,
+      scaledRadius
+    );
+    gradient.addColorStop(0, "rgba(0, 0, 0, 1)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.beginPath();
+    context.moveTo(scaledX, scaledY);
+    context.arc(
+      scaledX,
+      scaledY,
+      scaledRadius,
+      heading - halfAngle,
+      heading + halfAngle
+    );
+    context.closePath();
+    context.save();
+    context.clip();
+    context.fillStyle = gradient;
+    context.fillRect(
+      scaledX - scaledRadius,
+      scaledY - scaledRadius,
+      scaledRadius * 2,
+      scaledRadius * 2
+    );
+    context.restore();
+  }
+
+  cutRingLight(ping) {
+    if (ping.radius <= 0) return;
+    const context = this.layer.drawingContext;
+    const x = ping.pos.x * this.scale;
+    const y = ping.pos.y * this.scale;
+    const radius = ping.radius * this.scale;
+    const width = CONFIG.lighting.pingHaloWidth * this.scale;
+    const outerRadius = radius + width;
+    const innerRatio = Math.max(0, (radius - width) / outerRadius);
+    const centerRatio = radius / outerRadius;
+    const gradient = context.createRadialGradient(x, y, 0, x, y, outerRadius);
+    gradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+    gradient.addColorStop(innerRatio, "rgba(0, 0, 0, 0)");
+    gradient.addColorStop(centerRatio, "rgba(0, 0, 0, 0.9)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(x, y, outerRadius, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  drawObstacleShadows(scene) {
+    const context = this.layer.drawingContext;
+    context.globalCompositeOperation = "source-over";
+    context.fillStyle = `rgba(0, 0, 0, ${CONFIG.lighting.darkness})`;
+    for (let guardIndex = 0; guardIndex < scene.guards.length; guardIndex++) {
+      const guard = scene.guards[guardIndex];
+      const radius = guard.visionResult.effectiveRadius;
+      for (let obstacleIndex = 0; obstacleIndex < scene.obstacles.length; obstacleIndex++) {
+        const obstacle = scene.obstacles[obstacleIndex];
+        if (this.obstacleIsLit(guard, obstacle, radius)) {
+          this.drawShadowPolygon(guard, obstacle, radius);
+        }
+      }
+    }
+    context.globalCompositeOperation = "destination-out";
+  }
+
+  obstacleIsLit(guard, obstacle, radius) {
+    const dx = obstacle.pos.x - guard.pos.x;
+    const dy = obstacle.pos.y - guard.pos.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance > radius + obstacle.r_pourDessin) return false;
+    if (guard.state === "CHASE" || distance === 0) return true;
+    const direction = Math.atan2(dy, dx);
+    const delta = Math.atan2(
+      Math.sin(direction - guard.visualFacingHeading()),
+      Math.cos(direction - guard.visualFacingHeading())
+    );
+    const halfAngle = radians(levelManager.effective(
+      "visionAngle",
+      CONFIG.detection.visionAngle,
+      guard.guardData
+    ) * 0.5);
+    return Math.abs(delta) <= halfAngle;
+  }
+
+  drawShadowPolygon(guard, obstacle, lightRadius) {
+    const dx = obstacle.pos.x - guard.pos.x;
+    const dy = obstacle.pos.y - guard.pos.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance <= obstacle.r_pourDessin) return;
+    const baseAngle = Math.atan2(dy, dx);
+    const tangentOffset = Math.asin(obstacle.r_pourDessin / distance);
+    const angles = [baseAngle - tangentOffset, baseAngle + tangentOffset];
+    const tangentDistance = Math.sqrt(
+      distance * distance - obstacle.r_pourDessin * obstacle.r_pourDessin
+    );
+    const near = angles.map((angle) => ({
+      x: guard.pos.x + Math.cos(angle) * tangentDistance,
+      y: guard.pos.y + Math.sin(angle) * tangentDistance,
+    }));
+    const far = angles.map((angle) => ({
+      x: guard.pos.x + Math.cos(angle) * lightRadius,
+      y: guard.pos.y + Math.sin(angle) * lightRadius,
+    }));
+    const context = this.layer.drawingContext;
+    context.beginPath();
+    context.moveTo(near[0].x * this.scale, near[0].y * this.scale);
+    context.lineTo(near[1].x * this.scale, near[1].y * this.scale);
+    context.lineTo(far[1].x * this.scale, far[1].y * this.scale);
+    context.lineTo(far[0].x * this.scale, far[0].y * this.scale);
+    context.closePath();
+    context.fill();
+  }
+}
