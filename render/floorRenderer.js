@@ -7,7 +7,7 @@ class FloorRenderer {
 
   rebuild(level, levelIndex) {
     if (this.cache) this.cache.remove();
-    this.theme = level.theme;
+    this.theme = level.theme.name;
     this.levelIndex = levelIndex;
     const palette = CONFIG.art.palettes[this.theme];
     this.cache = createGraphics(width, height);
@@ -86,20 +86,38 @@ class FloorRenderer {
 
   drawRugs(palette) {
     const g = this.cache;
-    const rugs = [
-      { x: width * 0.5, y: height * 0.34, w: width * 0.28, h: height * 0.16 },
-      { x: width * 0.5, y: height * 0.72, w: width * 0.22, h: height * 0.13 },
-    ];
+    const rug = {
+      x: width * 0.5, y: height * 0.34,
+      w: width * 0.28, h: height * 0.16,
+    };
     g.rectMode(CENTER);
-    for (let i = 0; i < rugs.length; i++) {
-      const rug = rugs[i];
-      g.fill(palette.rug);
-      g.stroke(palette.rugBorder);
-      g.strokeWeight(5);
-      g.rect(rug.x, rug.y, rug.w, rug.h, 14);
-      g.strokeWeight(1);
-      g.rect(rug.x, rug.y, rug.w - 16, rug.h - 16, 10);
+    g.fill(palette.rug);
+    g.stroke(palette.rugBorder);
+    g.strokeWeight(5);
+    g.rect(rug.x, rug.y, rug.w, rug.h, 14);
+    g.strokeWeight(1.5);
+    g.rect(rug.x, rug.y, rug.w - 16, rug.h - 16, 10);
+    for (let x = rug.x - rug.w * 0.36; x <= rug.x + rug.w * 0.36; x += 18) {
+      g.line(x, rug.y - rug.h * 0.5 - 5, x, rug.y - rug.h * 0.5 + 4);
+      g.line(x, rug.y + rug.h * 0.5 - 4, x, rug.y + rug.h * 0.5 + 5);
     }
+
+    const display = {
+      x: width * 0.5, y: height * 0.72,
+      w: width * 0.24, h: height * 0.14,
+    };
+    g.fill(40, 92, 118, 150);
+    g.stroke(palette.metal);
+    g.strokeWeight(5);
+    g.rect(display.x, display.y, display.w, display.h, 10);
+    g.stroke(210, 240, 255, 150);
+    g.strokeWeight(1.5);
+    g.line(display.x - display.w * 0.42, display.y - display.h * 0.35,
+      display.x + display.w * 0.42, display.y + display.h * 0.35);
+    g.fill(palette.accent);
+    g.noStroke();
+    g.quad(display.x, display.y - 13, display.x + 12, display.y,
+      display.x, display.y + 13, display.x - 12, display.y);
     g.rectMode(CORNER);
   }
 
@@ -122,6 +140,17 @@ class FloorRenderer {
     g.rect(0, height - wall, width, wall);
     g.rect(0, wall, wall, height - wall * 2);
     g.rect(width - wall, wall, wall, height - wall * 2);
+    g.stroke(255, 255, 255, 28);
+    g.strokeWeight(1);
+    for (let x = 0; x < width; x += 42) {
+      g.line(x, wall * 0.5, x + 28, wall * 0.5);
+      g.line(x, height - wall * 0.5, x + 28, height - wall * 0.5);
+    }
+    for (let y = wall; y < height - wall; y += 32) {
+      g.line(wall * 0.5 - 8, y, wall * 0.5 + 8, y + 10);
+      g.line(width - wall * 0.5 - 8, y, width - wall * 0.5 + 8, y + 10);
+    }
+    g.noStroke();
     g.fill(palette.baseboard);
     const base = CONFIG.art.wallBaseThickness;
     g.rect(wall, wall - base, width - wall * 2, base);

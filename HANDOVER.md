@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 7 — direction artistique D3 terminée**
-- Dernière tâche terminée : rendu illustré du musée, mobilier, personnages, objets et HUD
+- Phase en cours : **Phase 7 — retouche de lisibilité D4 terminée**
+- Dernière tâche terminée : éclairage ambiant, mobilier contrasté, personnages agrandis et porte lisible
 - Prochaine tâche suggérée : livrables et captures vidéo ; encerclement/évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #14 — 2026-11-29 — Codex / GPT-5 — Phase 7
+- **Tâche** : rendre immédiatement lisibles le musée, les meubles, les personnages et la sortie hors des faisceaux.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js`, `systems/lightingSystem.js`, `render/floorRenderer.js`, `render/propRenderer.js`, `render/characterRenderer.js`, `entities/exitZone.js`, `systems/adminPanel.js`, `HANDOVER.md`.
+- **Comportements touchés** : aucun ; détection, collisions, forces et rayons logiques inchangés.
+- **Paramètres modifiés dans config.js** : obscurité globale 0,62, ambiance 0,35 bleu nuit, niveaux 0,55→0,75, murs 28 px, personnages ×1,5, ombres projetées 0,42.
+- **Comment tester** : comparer les captures N1/N3/N5, observer chaque meuble hors lumière, basculer V/D/L, ouvrir la sortie et vérifier A > Rendu.
+- **Ça marche** : trois captures PNG inspectées, thèmes et meubles lisibles, cadenas/porte ouverte distincts, détails automatiques conservés ; N5 à 60,11 FPS sans debug, aucune exception.
+- **Ça ne marche pas / limites** : toutes les transitions visuelles n'ont pas été jouées manuellement du début à la fin sur chaque niveau.
+- **Décisions prises et pourquoi** : teinte ambiante séparée de l'opacité d'ombre ; agrandissement limité au renderer des personnages.
+- **Temps passé (estimé)** : 55 min — **Difficulté (1-5)** : 4
+- **Pour le README** : une passe de lisibilité conserve l'atmosphère nocturne tout en rendant meubles, personnages et sortie identifiables hors des faisceaux.
+- **Commit** : `art: readability pass (lighting, props, characters, door)`
 
 ### #13 — 2026-11-29 — Codex / GPT-5 — Phase 7
 - **Tâche** : remplacer les symboles par un musée nocturne illustré entièrement en primitives p5.js.

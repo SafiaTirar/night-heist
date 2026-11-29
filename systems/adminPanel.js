@@ -360,6 +360,24 @@ class AdminPanel {
       (value) => { CONFIG.art.enabled = value; }
     );
     this.addSlider(
+      "Obscurité globale",
+      ranges.lightingDarkness,
+      () => CONFIG.lighting.darkness,
+      (value) => { CONFIG.lighting.darkness = value; }
+    );
+    this.addSlider(
+      "Lumière ambiante",
+      ranges.lightingAmbient,
+      () => CONFIG.lighting.ambient,
+      (value) => { CONFIG.lighting.ambient = value; }
+    );
+    this.addSlider(
+      "Échelle personnages",
+      ranges.characterScale,
+      () => CONFIG.art.characterScale,
+      (value) => { CONFIG.art.characterScale = value; }
+    );
+    this.addSlider(
       "Épaisseur des murs",
       ranges.wallThickness,
       () => CONFIG.art.wallThickness,

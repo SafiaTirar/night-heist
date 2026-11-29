@@ -32,7 +32,10 @@ class ExitZone extends Vehicle {
     fill(this.active ? CONFIG.exit.activeColor : CONFIG.exit.inactiveColor);
     textAlign(CENTER, CENTER);
     textSize(13);
-    text(this.active ? "SORTIE" : "VERROUILLÉE", this.pos.x, this.pos.y);
+    const label = this.active
+      ? "SORTIE"
+      : CONFIG.debug.enabled ? "VERROUILLÉE" : "";
+    text(label, this.pos.x, this.pos.y);
     pop();
   }
 

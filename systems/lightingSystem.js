@@ -18,12 +18,16 @@ class LightingSystem {
     if (!CONFIG.lighting.enabled || !this.layer) return;
     if (this.scale !== CONFIG.lighting.resolutionScale) this.rebuild();
     const context = this.layer.drawingContext;
-    const darkness = CONFIG.lighting.darkness *
+    const levelDarkness = levelManager.level.theme.darkness +
+      CONFIG.lighting.darkness - CONFIG.lighting.baseDarkness;
+    const opacity = constrain(levelDarkness, 0, 1) *
       (CONFIG.debug.enabled ? 0.3 : 1);
-    const opacity = Math.min(darkness, 1 - CONFIG.lighting.ambient);
+    const tint = CONFIG.lighting.ambientTint.map((channel) =>
+      Math.round(channel * CONFIG.lighting.ambient)
+    );
     context.clearRect(0, 0, this.layer.width, this.layer.height);
     context.globalCompositeOperation = "source-over";
-    context.fillStyle = `rgba(0, 0, 0, ${opacity})`;
+    context.fillStyle = `rgba(${tint[0]}, ${tint[1]}, ${tint[2]}, ${opacity})`;
     context.fillRect(0, 0, this.layer.width, this.layer.height);
     context.globalCompositeOperation = "destination-out";
 
@@ -165,7 +169,7 @@ class LightingSystem {
   drawObstacleShadows(scene) {
     const context = this.layer.drawingContext;
     context.globalCompositeOperation = "source-over";
-    context.fillStyle = `rgba(0, 0, 0, ${CONFIG.lighting.darkness})`;
+    context.fillStyle = `rgba(0, 0, 0, ${CONFIG.lighting.shadowOpacity})`;
     for (let guardIndex = 0; guardIndex < scene.guards.length; guardIndex++) {
       const guard = scene.guards[guardIndex];
       const radius = guard.visionResult.effectiveRadius;

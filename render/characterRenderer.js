@@ -11,6 +11,11 @@ class CharacterRenderer {
     push();
     translate(thief.pos.x, thief.pos.y);
     rotate(thief.vel.magSq() > 0 ? thief.vel.heading() : 0);
+    scale(CONFIG.art.characterScale);
+    noFill();
+    stroke("#7dd3fc");
+    strokeWeight(1.5);
+    circle(0, 0, r * 1.72);
     noStroke();
     fill(0, 0, 0, 70);
     ellipse(CONFIG.art.shadowOffset, CONFIG.art.shadowOffset, r * 1.65, r * 1.05);
@@ -58,11 +63,15 @@ class CharacterRenderer {
     const surprise = guard.chaseReactionFactor < 1
       ? 1 + CONFIG.anim.surprisedScale * (1 - guard.chaseReactionFactor)
       : 1;
-    const palette = CONFIG.art.palettes[levelManager.level.theme];
+    const palette = CONFIG.art.palettes[levelManager.level.theme.name];
     push();
     translate(guard.pos.x, guard.pos.y);
     rotate(guard.facing.heading());
-    scale(surprise);
+    scale(CONFIG.art.characterScale * surprise);
+    noFill();
+    stroke(guard.state === "CHASE" ? "#ef4444" : "#fb923c");
+    strokeWeight(1.5);
+    circle(0, 0, r * 1.76);
     noStroke();
     fill(0, 0, 0, 70);
     ellipse(CONFIG.art.shadowOffset, CONFIG.art.shadowOffset, r * 1.7, r * 1.05);

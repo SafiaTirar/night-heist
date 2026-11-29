@@ -35,13 +35,15 @@ class PropRenderer {
     const center = size * 0.5;
     const palette = CONFIG.art.palettes[this.theme];
     g.noStroke();
-    g.fill(0, 0, 0, 65);
-    g.ellipse(
-      center + CONFIG.art.shadowOffset,
-      center + CONFIG.art.shadowOffset,
-      radius * 1.55,
-      radius * 1.25
-    );
+    for (let layer = 4; layer >= 1; layer--) {
+      g.fill(0, 0, 0, 11 + layer * 7);
+      g.ellipse(
+        center + CONFIG.art.shadowOffset,
+        center + CONFIG.art.shadowOffset,
+        radius * (1.35 + layer * 0.08),
+        radius * (1.05 + layer * 0.06)
+      );
+    }
     this.drawFurnitureGraphic(g, kind, center, radius, palette);
     this.cache.set(key, g);
     return g;
@@ -56,23 +58,28 @@ class PropRenderer {
     else this.drawVase(g, c, r, palette);
   }
 
-  drawPlant(g, c, r) {
-    g.fill("#6b3f2a");
+  drawPlant(g, c, r, palette) {
+    g.stroke(palette.outline);
+    g.strokeWeight(2);
+    g.fill(palette.terracotta);
     g.circle(c, c, r * 0.75);
-    g.fill("#263f32");
+    g.fill(palette.plant);
     for (let i = 0; i < 8; i++) {
       const angle = TWO_PI * i / 8;
       g.ellipse(c + Math.cos(angle) * r * 0.34, c + Math.sin(angle) * r * 0.34,
         r * 0.72, r * 0.22);
     }
-    g.fill("#4f7c52");
+    g.fill("#8bd17e");
     g.circle(c, c, r * 0.34);
+    g.noStroke();
   }
 
   drawTable(g, c, r, palette) {
-    g.fill(palette.furniture);
+    g.stroke(palette.outline);
+    g.strokeWeight(2);
+    g.fill(palette.wood);
     g.circle(c, c, r * 1.65);
-    g.fill(palette.accent);
+    g.fill(palette.cloth);
     g.circle(c, c, r * 1.42);
     g.stroke("rgba(255,255,255,0.28)");
     g.strokeWeight(2);
@@ -84,18 +91,23 @@ class PropRenderer {
 
   drawStatue(g, c, r, palette) {
     g.rectMode(CENTER);
-    g.fill(palette.furniture);
+    g.stroke(palette.outline);
+    g.strokeWeight(2);
+    g.fill(palette.stoneLight);
     g.rect(c, c + r * 0.25, r * 1.25, r * 0.85, 4);
-    g.fill("#c5cbd1");
+    g.fill(palette.stoneDark);
     g.ellipse(c, c - r * 0.15, r * 0.65, r * 1.15);
     g.circle(c, c - r * 0.62, r * 0.38);
+    g.noStroke();
     g.rectMode(CORNER);
   }
 
   drawPillar(g, c, r, palette) {
-    g.fill(palette.furniture);
+    g.stroke(palette.outline);
+    g.strokeWeight(2);
+    g.fill(palette.stoneDark);
     g.circle(c, c, r * 1.7);
-    g.fill("#aeb8c2");
+    g.fill(palette.stoneLight);
     g.circle(c, c, r * 1.38);
     g.noFill();
     g.stroke("#d7dde3");
@@ -106,18 +118,23 @@ class PropRenderer {
   }
 
   drawFountain(g, c, r, palette) {
-    g.fill("#677481");
+    g.stroke(palette.outline);
+    g.strokeWeight(2);
+    g.fill(palette.stoneLight);
     g.circle(c, c, r * 1.75);
     g.fill(palette.water);
     g.circle(c, c, r * 1.42);
     g.fill("#94a3b8");
     g.circle(c, c, r * 0.34);
+    g.noStroke();
   }
 
   drawVase(g, c, r, palette) {
-    g.fill(palette.accent);
+    g.stroke(palette.outline);
+    g.strokeWeight(2);
+    g.fill(palette.ceramic);
     g.ellipse(c, c + r * 0.08, r * 1.05, r * 1.55);
-    g.fill(palette.furniture);
+    g.fill(palette.stoneDark);
     g.rect(c - r * 0.24, c - r * 0.76, r * 0.48, r * 0.35, 3);
     g.noFill();
     g.stroke("rgba(255,255,255,0.55)");
@@ -204,24 +221,36 @@ class PropRenderer {
 
   drawExit(exitZone) {
     const r = exitZone.r_pourDessin;
+    const palette = CONFIG.art.palettes[this.theme];
     push();
     translate(exitZone.pos.x, exitZone.pos.y);
     rectMode(CENTER);
-    stroke("#cbd5e1");
+    stroke(palette.outline);
     strokeWeight(2);
-    fill("#334155");
-    rect(0, 0, r * 1.35, r * 1.55, 4);
+    fill(palette.stoneLight);
+    rect(0, 0, r * 1.28, r * 1.5, 4);
+    fill("#3f2b25");
+    rect(0, 0, r * 1.08, r * 1.32, 2);
     const opening = exitZone.active ? 0.22 : 0;
-    fill(exitZone.active ? "#315b46" : "#4b2d35");
+    fill(exitZone.active ? "#526f55" : "#72452e");
     push();
-    translate(-r * 0.34, 0);
+    translate(-r * 0.27, 0);
     rotate(-opening);
-    rect(0, 0, r * 0.61, r * 1.35, 2);
+    rect(0, 0, r * 0.49, r * 1.23, 2);
+    fill("#e3b65b");
+    noStroke();
+    circle(r * 0.16, 0, 4);
     pop();
     push();
-    translate(r * 0.34, 0);
+    translate(r * 0.27, 0);
     rotate(opening);
-    rect(0, 0, r * 0.61, r * 1.35, 2);
+    stroke(palette.outline);
+    strokeWeight(2);
+    fill(exitZone.active ? "#526f55" : "#72452e");
+    rect(0, 0, r * 0.49, r * 1.23, 2);
+    fill("#e3b65b");
+    noStroke();
+    circle(-r * 0.16, 0, 4);
     pop();
     noStroke();
     fill(exitZone.active ? "#4ade80" : "#ef4444");

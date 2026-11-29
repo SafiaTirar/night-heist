@@ -69,7 +69,7 @@ class LevelManager {
     coins = [];
     noisePings = [];
     coinsRemaining = level.coins;
-    propRenderer.setTheme(level.theme);
+    propRenderer.setTheme(level.theme.name);
     floorRenderer.rebuild(level, this.currentLevel);
     if (previousStatus === "menu") gameState.showMenu();
     if (previousStatus === "paused") gameState.togglePause();

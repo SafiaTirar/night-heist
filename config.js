@@ -184,7 +184,7 @@ const CONFIG = {
   levels: [
     {
       name: "Premiers pas",
-      theme: "museum",
+      theme: { name: "museum", darkness: 0.55 },
       obstacles: [
         { x: 0.22, y: 0.25, r: 38 }, { x: 0.45, y: 0.18, r: 46 },
         { x: 0.72, y: 0.24, r: 34 }, { x: 0.34, y: 0.52, r: 52 },
@@ -222,7 +222,7 @@ const CONFIG = {
     },
     {
       name: "Galeries serrées",
-      theme: "museum",
+      theme: { name: "museum", darkness: 0.6 },
       obstacles: [
         { x: 0.2, y: 0.2, r: 32 }, { x: 0.36, y: 0.2, r: 30 },
         { x: 0.55, y: 0.2, r: 34 }, { x: 0.74, y: 0.2, r: 30 },
@@ -248,7 +248,7 @@ const CONFIG = {
     },
     {
       name: "Salles piégées",
-      theme: "manor",
+      theme: { name: "manor", darkness: 0.65 },
       obstacles: [
         { x: 0.26, y: 0.24, r: 28 }, { x: 0.36, y: 0.24, r: 28 },
         { x: 0.46, y: 0.24, r: 28 }, { x: 0.26, y: 0.36, r: 28 },
@@ -274,7 +274,7 @@ const CONFIG = {
     },
     {
       name: "Cœur du musée",
-      theme: "manor",
+      theme: { name: "manor", darkness: 0.7 },
       obstacles: [
         { x: 0.18, y: 0.18, r: 28 }, { x: 0.32, y: 0.18, r: 30 },
         { x: 0.5, y: 0.18, r: 28 }, { x: 0.68, y: 0.18, r: 30 },
@@ -302,7 +302,7 @@ const CONFIG = {
     },
     {
       name: "Dernière ronde",
-      theme: "vault",
+      theme: { name: "vault", darkness: 0.75 },
       obstacles: [
         { x: 0.16, y: 0.18, r: 26 }, { x: 0.3, y: 0.18, r: 26 },
         { x: 0.44, y: 0.18, r: 26 }, { x: 0.58, y: 0.18, r: 26 },
@@ -408,8 +408,11 @@ const CONFIG = {
   lighting: {
     enabled: true,
     resolutionScale: 0.5,
-    darkness: 0.88,
-    ambient: 0.12,
+    darkness: 0.62,
+    baseDarkness: 0.62,
+    ambient: 0.35,
+    ambientTint: [42, 64, 96],
+    shadowOpacity: 0.42,
     thiefLightRadius: 140,
     guardHaloRadius: 40,
     lootHaloRadius: 42,
@@ -448,9 +451,10 @@ const CONFIG = {
     schematic: false,
     tileSize: 80,
     plankWidth: 24,
-    wallThickness: 24,
+    wallThickness: 28,
     wallBaseThickness: 5,
     shadowOffset: 4,
+    characterScale: 1.5,
     grainSpacing: 12,
     grainAlpha: 18,
     windows: true,
@@ -472,21 +476,33 @@ const CONFIG = {
         floorA: "#aab6c4", floorB: "#98a8ba", joint: "#718096",
         wall: "#3e4c5f", baseboard: "#c4d4e8", rug: "#364f6b",
         rugBorder: "#8fb7d9", moon: [125, 190, 255, 28],
-        furniture: "#7b5b45", accent: "#d8b4fe", water: "#60a5fa",
+        furniture: "#9a603f", accent: "#eadcf8", water: "#52b7e8",
+        outline: "#dbeafe", plant: "#58a865", terracotta: "#b65f3c",
+        wood: "#a9683e", cloth: "#e7d7c5", stoneLight: "#d4d9df",
+        stoneDark: "#59616b", ceramic: "#9b75cc", glass: "#78b9d8",
+        metal: "#aab8c8",
         guard: "#e89b55",
       },
       manor: {
         floorA: "#4a3028", floorB: "#58382c", joint: "#2b1a18",
         wall: "#30212a", baseboard: "#a27b5c", rug: "#681f2c",
         rugBorder: "#d0a85c", moon: [115, 150, 210, 22],
-        furniture: "#6f442d", accent: "#d9a441", water: "#417ca6",
+        furniture: "#985a33", accent: "#e7c56a", water: "#438fbd",
+        outline: "#f1d8a5", plant: "#62a85c", terracotta: "#bd6840",
+        wood: "#a96035", cloth: "#dbc79a", stoneLight: "#c9c0b2",
+        stoneDark: "#51473f", ceramic: "#b96d52", glass: "#669db8",
+        metal: "#ad9d88",
         guard: "#c87941",
       },
       vault: {
         floorA: "#39434d", floorB: "#46515c", joint: "#202830",
         wall: "#252d35", baseboard: "#82909d", rug: "#303a43",
         rugBorder: "#677784", moon: [100, 180, 230, 18],
-        furniture: "#697783", accent: "#f0c75e", water: "#4ea5c8",
+        furniture: "#7e8d99", accent: "#f0c75e", water: "#4eb5d8",
+        outline: "#d8e6ef", plant: "#55a66b", terracotta: "#a85b42",
+        wood: "#936244", cloth: "#d7dee5", stoneLight: "#cbd5dc",
+        stoneDark: "#4b5964", ceramic: "#7298ad", glass: "#6eb8d8",
+        metal: "#c1ccd4",
         guard: "#dc7c3f",
       },
     },
@@ -567,6 +583,7 @@ const CONFIG = {
       wallThickness: { min: 8, max: 36, step: 1, decimals: 0 },
       artShadowOffset: { min: 0, max: 10, step: 1, decimals: 0 },
       artSwing: { min: 0, max: 45, step: 1, decimals: 0 },
+      characterScale: { min: 1, max: 2, step: 0.05, decimals: 2 },
     },
   },
 };
