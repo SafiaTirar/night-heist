@@ -58,6 +58,18 @@ class AdminPanel {
       () => CONFIG.thief.sneakMultiplier,
       (value) => { CONFIG.thief.sneakMultiplier = value; }
     );
+    this.addSlider("Multiplicateur sprint", ranges.sprintMultiplier,
+      () => CONFIG.thief.sprintMultiplier,
+      (value) => { CONFIG.thief.sprintMultiplier = value; });
+    this.addSlider("Force sprint", ranges.sprintForceMult,
+      () => CONFIG.thief.sprintForceMult,
+      (value) => { CONFIG.thief.sprintForceMult = value; });
+    this.addSlider("Endurance max", ranges.staminaMax,
+      () => CONFIG.thief.staminaMax,
+      (value) => { CONFIG.thief.staminaMax = value; });
+    this.addSlider("Régénération endurance", ranges.staminaRegen,
+      () => CONFIG.thief.staminaRegen,
+      (value) => { CONFIG.thief.staminaRegen = value; });
     this.addSlider(
       "Poids avoid",
       ranges.avoidWeight,
@@ -166,6 +178,9 @@ class AdminPanel {
       () => CONFIG.noise.maxRadius,
       (value) => { CONFIG.noise.maxRadius = value; }
     );
+    this.addSlider("Bruit du sprint", ranges.sprintNoiseMult,
+      () => CONFIG.noise.sprintMult,
+      (value) => { CONFIG.noise.sprintMult = value; });
 
     this.addGroup("États");
     this.addSlider(
@@ -186,6 +201,15 @@ class AdminPanel {
       () => CONFIG.guard.chaseTurnMult,
       (value) => { CONFIG.guard.chaseTurnMult = value; }
     );
+    this.addSlider("Réaction poursuite", ranges.chaseReactionTime,
+      () => CONFIG.guard.chaseReactionTime,
+      (value) => { CONFIG.guard.chaseReactionTime = value; });
+    this.addSlider("Vitesse de réaction", ranges.reactionSpeedFactor,
+      () => CONFIG.guard.reactionSpeedFactor,
+      (value) => { CONFIG.guard.reactionSpeedFactor = value; });
+    this.addSlider("Ratio de capture", ranges.captureRatio,
+      () => CONFIG.guard.captureRatio,
+      (value) => { CONFIG.guard.captureRatio = value; });
     this.addSlider(
       "Temps enquête",
       ranges.investigateTime,

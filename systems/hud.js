@@ -1,10 +1,10 @@
 class Hud {
-  draw(gameState, levelManager, collectedLoot, totalLoot, coinsRemaining) {
+  draw(gameState, levelManager, thief, collectedLoot, totalLoot, coinsRemaining) {
     const hud = CONFIG.hud;
     push();
     noStroke();
     fill(...hud.panelColor);
-    rect(hud.x - 8, hud.y - 10, hud.width, hud.lineHeight * 5 + 18, 8);
+    rect(hud.x - 8, hud.y - 10, hud.width, hud.lineHeight * 6 + 18, 8);
     fill(hud.textColor);
     textAlign(LEFT, TOP);
     textSize(hud.textSize);
@@ -35,6 +35,14 @@ class Hud {
       hud.alertHeight,
       4
     );
+    const staminaY = barY + hud.lineHeight;
+    fill("#334155");
+    rect(hud.x, staminaY, hud.width - 24, hud.alertHeight, 4);
+    fill("#38bdf8");
+    const staminaRatio = CONFIG.thief.staminaMax > 0
+      ? constrain(thief.stamina / CONFIG.thief.staminaMax, 0, 1)
+      : 0;
+    rect(hud.x, staminaY, (hud.width - 24) * staminaRatio, hud.alertHeight, 4);
     pop();
 
     if (CONFIG.debug.enabled) {
@@ -45,7 +53,7 @@ class Hud {
       text(
         `Alerte ${gameState.alertLevel.toFixed(2)} · CHASE ${gameState.chasingGuards}`,
         hud.x,
-        barY + hud.alertHeight + 5
+        staminaY + hud.alertHeight + 5
       );
       pop();
     }

@@ -19,6 +19,7 @@ class LevelManager {
       searchTime: "searchTimeMult",
       alarmRadius: "alarmRadiusMult",
       noise: "noiseMult",
+      reactionTime: "reactionMult",
     }[name];
     let multiplier = difficultyKey
       ? this.level.difficulty[difficultyKey] ?? 1

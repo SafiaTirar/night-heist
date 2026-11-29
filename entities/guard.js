@@ -16,6 +16,8 @@ class Guard extends Vehicle {
     this.detectionLevel = 0;
     this.state = "PATROL";
     this.stateTime = 0;
+    this.chaseReactionElapsed = 0;
+    this.chaseReactionFactor = 1;
     this.timeSinceSeen = 0;
     this.noisePoint = createVector(x, y);
     this.lastSeenPos = createVector(x, y);
@@ -52,7 +54,10 @@ class Guard extends Vehicle {
     const previousState = this.state;
     this.state = newState;
     this.stateTime = 0;
-    if (newState === "CHASE") this.timeSinceSeen = 0;
+    if (newState === "CHASE") {
+      this.timeSinceSeen = 0;
+      this.chaseReactionElapsed = 0;
+    }
     this.events.emit("guardStateChanged", {
       guard: this,
       from: previousState,
@@ -81,6 +86,7 @@ class Guard extends Vehicle {
   updateState(ctx) {
     const elapsedSeconds = deltaTime / 1000;
     this.stateTime += elapsedSeconds;
+    if (this.state === "CHASE") this.chaseReactionElapsed += elapsedSeconds;
 
     if (ctx.vision.visible) {
       this.lastSeenPos.set(ctx.thief.pos);
@@ -204,6 +210,27 @@ class Guard extends Vehicle {
 
   applyBehaviors(ctx) {
     this.maxSpeed = levelManager.guardSpeed(this.guardData, this.state);
+    this.chaseReactionFactor = 1;
+    if (this.state === "CHASE") {
+      const reactionTime = levelManager.effective(
+        "reactionTime",
+        CONFIG.guard.chaseReactionTime,
+        this.guardData
+      );
+      if (this.chaseReactionElapsed < reactionTime) {
+        this.chaseReactionFactor = CONFIG.guard.reactionSpeedFactor;
+      } else if (this.chaseReactionElapsed <
+          reactionTime + CONFIG.guard.reactionAccelerationTime) {
+        const progress = (this.chaseReactionElapsed - reactionTime) /
+          CONFIG.guard.reactionAccelerationTime;
+        this.chaseReactionFactor = lerp(
+          CONFIG.guard.reactionSpeedFactor,
+          1,
+          progress
+        );
+      }
+      this.maxSpeed *= this.chaseReactionFactor;
+    }
     this.maxForce = CONFIG.guard.maxForce;
     this.separationDistance = CONFIG.guard.separationDistance;
     this.largeurZoneEvitementDevantVaisseau = CONFIG.guard.avoidanceWidth;
@@ -333,6 +360,7 @@ class Guard extends Vehicle {
     this.drawVisionCone();
     this.drawCloseRadius();
     if (this.state === "CHASE") this.drawChaseRadius();
+    this.drawCaptureRadius();
     const colorByBehavior = {
       follow: CONFIG.debug.followColor,
       separate: CONFIG.debug.separateColor,
@@ -382,7 +410,9 @@ class Guard extends Vehicle {
       textAlign(CENTER, BOTTOM);
       textSize(CONFIG.debug.smallTextSize);
       text(
-        this.chaseUsesGhost ? "fantôme" : "chase verrouillée",
+        this.chaseReactionFactor < 1
+          ? "surpris"
+          : this.chaseUsesGhost ? "fantôme" : "chase verrouillée",
         this.pos.x,
         this.pos.y - CONFIG.detection.gaugeOffsetY -
           CONFIG.debug.stateTextOffset - 18
@@ -449,6 +479,17 @@ class Guard extends Vehicle {
       this.pos.y,
       this.visionResult.effectiveRadius * 2
     );
+    pop();
+  }
+
+  drawCaptureRadius() {
+    const captureRadius = (this.r_pourDessin + CONFIG.thief.size) *
+      CONFIG.guard.captureRatio;
+    push();
+    noFill();
+    stroke(CONFIG.debug.stateColors.CHASE);
+    strokeWeight(1);
+    circle(this.pos.x, this.pos.y, captureRadius * 2);
     pop();
   }
 

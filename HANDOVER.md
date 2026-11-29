@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Phase 4** (boucle complète avec progression sur cinq niveaux)
-- Dernière tâche terminée : détection proche accélérée et poursuite verrouillée avec cible fantôme
-- Prochaine tâche suggérée : valider manuellement les cachettes derrière chaque meuble avant la phase 5
+- Phase en cours : **Phase 5** (réglage de l'évasion, sans chiens ni caméras)
+- Dernière tâche terminée : sprint/endurance, réaction du garde et contact moins strict
+- Prochaine tâche suggérée : valider manuellement l'équilibrage du sprint sur les cinq niveaux
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -67,6 +67,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #10 — 2026-11-29 — Codex / GPT-5 — Phase 5
+- **Tâche** : donner au voleur une fenêtre d'évasion sans affaiblir durablement la poursuite.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js`, `entities/thief.js`, `entities/guard.js`, `sketch.js`, `systems/adminPanel.js`, `systems/hud.js`, `systems/levelManager.js`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement de `Vehicle` modifié ; `arrive`, `avoid` et `pursuePerfect` restent inchangés.
+- **Paramètres ajoutés dans config.js** : sprint ×1,5, force ×1,3, endurance 2,5 s, régénération 0,6/s, délai 1 s, bruit ×1,5 ; réaction 0,7 s à ×0,35 puis 0,4 s d'accélération ; capture ×0,8 ; `reactionMult` N1→N5 = 1/0,9/0,8/0,7/0,6.
+- **Comment tester** : maintenir le clic gauche commencé sur le canvas, épuiser/recharger la barre, entrer en CHASE, se cacher derrière un meuble et vérifier avec `D` « surpris » et le cercle de capture ; cliquer un curseur avec `A`.
+- **Ça marche** : endurance épuisée en 2,52 s, déverrouillée 1,62 s plus tard, clic admin ignoré, réactions 0,70→0,42 s, seuil de capture 23,2 px et aucune erreur console Chromium.
+- **Ça ne marche pas / limites** : équilibrage humain complet et cachettes de chaque niveau à confirmer manuellement.
+- **Décisions prises et pourquoi** : le plafond de poursuite reste calculé sur les 4 px/frame de marche, afin que le sprint à 6 px/frame crée seul l'écart temporaire.
+- **Temps passé (estimé)** : 50 min — **Difficulté (1-5)** : 4
+- **Pour le README** : le sprint consomme une endurance visible et exploite le bref temps de surprise du garde pour créer une vraie fenêtre de fuite.
+- **Commit** : `feat: sprint + stamina + guard reaction time`
 
 ### #9 — 2026-11-28 — Codex / GPT-5 — Phase 4
 - **Tâche** : accélérer la détection proche et empêcher la poursuite de perdre le voleur à cause de l'angle.

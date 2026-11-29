@@ -6,6 +6,11 @@ class Thief extends Vehicle {
     this.color = CONFIG.thief.color;
     this.pathMaxLength = CONFIG.thief.pathMaxLength;
     this.isSneaking = false;
+    this.sprintHeld = false;
+    this.isSprinting = false;
+    this.sprintLocked = false;
+    this.stamina = CONFIG.thief.staminaMax;
+    this.timeSinceSprint = 0;
     this.caught = false;
     this.noiseRadius = 0;
     this.debugTarget = createVector(x, y);
@@ -25,13 +30,18 @@ class Thief extends Vehicle {
 
   applyBehaviors(target, obstacles) {
     this.isSneaking = keyIsDown(SHIFT);
+    this.updateSprint();
     const speedMultiplier = this.isSneaking
       ? CONFIG.thief.sneakMultiplier
-      : 1;
+      : this.isSprinting
+        ? CONFIG.thief.sprintMultiplier
+        : 1;
 
     // Les valeurs sont relues à chaque frame pour que l'admin agisse sans délai.
     this.maxSpeed = CONFIG.thief.maxSpeed * speedMultiplier;
-    this.maxForce = CONFIG.thief.maxForce;
+    this.maxForce = CONFIG.thief.maxForce * (
+      this.isSprinting ? CONFIG.thief.sprintForceMult : 1
+    );
     this.rayonZoneDeFreinage = CONFIG.thief.slowingRadius;
     this.largeurZoneEvitementDevantVaisseau = CONFIG.avoid.detectionWidth;
     this.debugTarget.set(target.x, target.y);
@@ -51,6 +61,41 @@ class Thief extends Vehicle {
     this.applyForce(steeringForce);
   }
 
+  updateSprint() {
+    const elapsedSeconds = deltaTime / 1000;
+    const staminaMax = Math.max(0.01, CONFIG.thief.staminaMax);
+    this.stamina = constrain(this.stamina, 0, staminaMax);
+    const wantsSprint = this.sprintHeld && !this.isSneaking;
+    const wasSprinting = this.isSprinting;
+    this.isSprinting = wantsSprint && !this.sprintLocked && this.stamina > 0;
+
+    if (this.isSprinting) {
+      this.timeSinceSprint = 0;
+      this.stamina = Math.max(0, this.stamina - elapsedSeconds);
+      if (!wasSprinting) GAME_EVENTS.emit("sprintStart", { thief: this });
+      if (this.stamina === 0) {
+        this.isSprinting = false;
+        this.sprintLocked = true;
+        GAME_EVENTS.emit("staminaEmpty", { thief: this });
+      }
+    } else {
+      this.timeSinceSprint += elapsedSeconds;
+      if (this.timeSinceSprint >= CONFIG.thief.staminaDelay) {
+        this.stamina = Math.min(
+          staminaMax,
+          this.stamina + CONFIG.thief.staminaRegen * elapsedSeconds
+        );
+      }
+      if (this.sprintLocked &&
+          this.stamina >= staminaMax * CONFIG.thief.staminaResumeRatio) {
+        this.sprintLocked = false;
+      }
+    }
+    if (wasSprinting && !this.isSprinting) {
+      GAME_EVENTS.emit("sprintEnd", { thief: this });
+    }
+  }
+
   update() {
     super.update();
     const speedRatio = CONFIG.thief.maxSpeed > 0
@@ -58,7 +103,8 @@ class Thief extends Vehicle {
       : 0;
     this.noiseRadius =
       levelManager.effective("noise", CONFIG.noise.maxRadius) *
-      CONFIG.noise.radiusFactor * speedRatio;
+      CONFIG.noise.radiusFactor * speedRatio *
+      (this.isSprinting ? CONFIG.noise.sprintMult : 1);
   }
 
   show() {
@@ -114,6 +160,13 @@ class Thief extends Vehicle {
       `${CONFIG.debug.fpsLabel} : ${frameRate().toFixed(1)}`,
       CONFIG.debug.fpsX,
       CONFIG.debug.fpsY
+    );
+    text(
+      `vitesse ×${this.isSprinting ? CONFIG.thief.sprintMultiplier :
+        this.isSneaking ? CONFIG.thief.sneakMultiplier : 1} · ` +
+        `endurance ${this.stamina.toFixed(2)}/${CONFIG.thief.staminaMax.toFixed(2)}`,
+      CONFIG.debug.fpsX,
+      CONFIG.debug.fpsY + 16
     );
     pop();
   }

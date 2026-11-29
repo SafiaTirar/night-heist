@@ -43,6 +43,7 @@ function draw() {
   hud.draw(
     gameState,
     levelManager,
+    thief,
     collectedLootCount(),
     lootItems.length,
     coinsRemaining
@@ -196,13 +197,24 @@ function checkGuardContact() {
   if (thief.caught) return;
   for (let i = 0; i < guards.length; i++) {
     const guard = guards[i];
-    const contactRadius = guard.r_pourDessin + thief.r_pourDessin;
+    const contactRadius = (guard.r_pourDessin + thief.r_pourDessin) *
+      CONFIG.guard.captureRatio;
     if (p5.Vector.dist(guard.pos, thief.pos) < contactRadius) {
       thief.caught = true;
       GAME_EVENTS.emit("thiefCaught", { guard, thief });
       return;
     }
   }
+}
+
+function mousePressed(event) {
+  const startedOnCanvas = event?.button === 0 &&
+    event.target instanceof HTMLCanvasElement;
+  if (thief) thief.sprintHeld = startedOnCanvas;
+}
+
+function mouseReleased() {
+  if (thief) thief.sprintHeld = false;
 }
 
 function throwCoin() {
@@ -250,6 +262,7 @@ function keyPressed(event) {
 }
 
 function windowResized() {
+  if (thief) thief.sprintHeld = false;
   resizeCanvas(windowWidth, windowHeight);
   levelManager.validateLevel(levelManager.level, levelManager.currentLevel);
   levelManager.loadLevel(levelManager.currentLevel);
