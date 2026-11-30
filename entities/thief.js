@@ -26,6 +26,7 @@ class Thief extends Vehicle {
       ctx.height,
       CONFIG.thief.boundaryMargin
     ));
+    this.behaviorManager.add("topWall", () => levelManager.topBoundaryForce(this));
     this.debugForces = this.behaviorManager.weightedForces;
   }
 
@@ -51,6 +52,7 @@ class Thief extends Vehicle {
       arrive: CONFIG.thief.arriveWeight,
       avoid: CONFIG.avoid.weight,
       boundaries: CONFIG.thief.boundariesWeight,
+      topWall: CONFIG.thief.boundariesWeight,
     });
     const steeringForce = this.behaviorManager.getSteeringForce({
       target,

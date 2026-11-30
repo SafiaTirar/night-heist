@@ -1,0 +1,16 @@
+[
+  {"name":"column","background":"auto","kind":"prop","baseWRatio":1.0,"tolerance":95},
+  {"name":"display_full","background":"auto","kind":"display","baseWRatio":1.0,"tolerance":110},
+  {"name":"display_empty","background":"auto","kind":"display","baseWRatio":1.0,"tolerance":110},
+  {"name":"plant","background":"auto","kind":"prop","baseWRatio":0.64,"tolerance":100},
+  {"name":"urn","background":"auto","kind":"prop","tolerance":95},
+  {"name":"statue_bust","background":"auto","kind":"prop","baseWRatio":1.0,"tolerance":95},
+  {"name":"round_table","background":"auto","kind":"prop","tolerance":95},
+  {"name":"fountain","background":"auto","kind":"prop","tolerance":100},
+  {"name":"exit_closed","background":"auto","kind":"exit","tolerance":100},
+  {"name":"exit_open","background":"auto","kind":"exit","tolerance":110},
+  {"name":"diamond","background":"auto","kind":"hud","maxHeight":256,"tolerance":100},
+  {"name":"carpet_navy_gold","background":"alpha","kind":"carpet","maxWidth":512},
+  {"name":"floor_marble","background":"none","kind":"floor"},
+  {"name":"wall_strip","background":"none","kind":"wall"}
+]

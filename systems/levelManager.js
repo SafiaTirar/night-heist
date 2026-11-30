@@ -8,6 +8,16 @@ class LevelManager {
     return CONFIG.levels[this.currentLevel];
   }
 
+  wallHeight() {
+    return Math.min(CONFIG.art.wallHeight, height * CONFIG.art.wallMaxHeightRatio);
+  }
+
+  topBoundaryForce(vehicle) {
+    if (vehicle.pos.y >= this.wallHeight()) return createVector(0, 0);
+    const desired = createVector(vehicle.vel.x, vehicle.maxSpeed).setMag(vehicle.maxSpeed);
+    return p5.Vector.sub(desired, vehicle.vel).limit(vehicle.maxForce);
+  }
+
   effective(name, baseValue, guardData = {}) {
     if (name === "timeLimit") return baseValue * CONFIG.time.scale;
     const difficultyKey = {
@@ -73,6 +83,19 @@ class LevelManager {
     lootItems = level.loot.map((data, lootIndex) =>
       new Loot(data.x * width, data.y * height, GAME_EVENTS, lootIndex)
     );
+    for (let lootIndex = 0; lootIndex < lootItems.length; lootIndex++) {
+      const loot = lootItems[lootIndex];
+      loot.inDisplay = true;
+      const display = new Obstacle(
+        loot.pos.x,
+        loot.pos.y,
+        32,
+        CONFIG.level.obstacleColors[lootIndex % CONFIG.level.obstacleColors.length],
+        "display"
+      );
+      display.loot = loot;
+      obstacles.push(display);
+    }
     exitZone = new ExitZone(
       level.exit.x * width,
       level.exit.y * height,

@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **F1 — relief 2.5D et identité musée terminés**
-- Dernière tâche terminée : relief borné des obstacles, sols plats, silhouettes et animations visuelles lissées
+- Phase en cours : **G1 — rendu par sprites terminé**
+- Dernière tâche terminée : sprites de décor, sol en dalles, mur illustré, vitrines et tri en profondeur
 - Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #18 — 2026-11-30 — Codex / GPT-5 — G1
+- **Tâche** : intégrer le pack de sprites à la direction artistique validée, avec fallback procédural et gameplay inchangé hors exceptions autorisées.
+- **Fichiers créés** : `tools/prepare_sprites.py`, `tools/sprites.json`, `render/spriteLibrary.js`, `assets/sprites/`, `docs/ai-assets/CREDITS.md`, `docs/traces/compare-n1.png`, `docs/traces/g1-n3.png`, `docs/traces/g1-n5.png`.
+- **Fichiers modifiés** : `AGENTS.md`, `README.md`, `config.js`, `index.html`, `sketch.js`, renderers, `entities/thief.js`, `entities/guard.js`, `entities/loot.js`, systèmes de niveau/admin/lumière, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : ajout d'une force de marge haute pour voleur/gardes ; steering et collisions existants inchangés.
+- **Paramètres ajoutés dans config.js** : dalles 160 px, luminosité 1,35, joints 0,14, mur 88 px plafonné à 11 %, baseOffset 0,30, plafond ×2,2, `displayReach=34`.
+- **Comment tester** : N1/N3/N5, passer devant/derrière un meuble, voler chaque diamant, basculer V/D/L/A et retirer temporairement un PNG pour vérifier le fallback.
+- **Ça marche** : 14 sources préparées, franges 0 %, pack 5,74 Mo, cinq niveaux validés, mur raccordable à 0,80 %, captures inspectées sans exception.
+- **Ça ne marche pas / limites** : 52,58 FPS headless N5 ; ondulations et reflets dynamiques désactivés, personnages encore procéduraux.
+- **Décisions prises et pourquoi** : collision/occultation sur l'emprise ronde, hauteur seulement visuelle ; tri par y ; vitrines = obstacles ; sol composé en cache ; sprites autorisés et crédités.
+- **Temps passé (estimé)** : 130 min — **Difficulté (1-5)** : 5
+- **Pour le README** : le décor emploie des sprites documentés tandis que collisions, lumière et modes V/D restent pilotés par le code.
+- **Commit** : `art: sprite-based rendering (props, floor, wall, displays)`
 
 ### #17 — 2026-11-29 — Codex / GPT-5 — F1
 - **Tâche** : renforcer l'identité musée et la lisibilité avec un relief 2.5D strictement aligné sur les obstacles réels.
@@ -136,7 +150,7 @@ Format d'entrée :
 - **Ça ne marche pas / limites** : toutes les animations n'ont pas été parcourues manuellement pendant une partie complète sur chacun des cinq niveaux.
 - **Décisions prises et pourquoi** : murs limités à 24 px dans la marge boundaries de 36 px ; D force le schéma, V conserve l'ancien rendu à la demande.
 - **Temps passé (estimé)** : 110 min — **Difficulté (1-5)** : 5
-- **Pour le README** : Tout le rendu est dessiné par code (aucun asset externe) ; touche V pour passer en vue schématique.
+- **Pour le README** : À cette étape, tout le rendu était dessiné par code ; G1 ajoute ensuite des sprites documentés et conserve V pour le schéma procédural.
 - **Commit** : `feat: illustrated rendering (floor, props, characters, HUD)`
 
 ### #12 — 2026-11-29 — Codex / GPT-5 — Phase 7
@@ -150,7 +164,7 @@ Format d'entrée :
 - **Ça ne marche pas / limites** : perception visuelle sur l'écran final et parcours manuel complet à valider ; encerclement et évolution non faits.
 - **Décisions prises et pourquoi** : acteurs au-dessus de l'ombre pour l'équité ; ombres activées par défaut après mesure à 60 FPS.
 - **Temps passé (estimé)** : 85 min — **Difficulté (1-5)** : 5
-- **Pour le README** : l'éclairage, les halos, les ombres et toutes les particules sont calculés en temps réel, sans asset externe.
+- **Pour le README** : l'éclairage, les halos, les ombres et toutes les particules restent calculés en temps réel, indépendamment des sprites décoratifs ajoutés en G1.
 - **Commit** : `feat: dark lighting + procedural animation + particles`
 
 ### #11 — 2026-11-29 — Codex / GPT-5 — Phase 7

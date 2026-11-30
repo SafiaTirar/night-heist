@@ -395,6 +395,24 @@ class AdminPanel {
     this.addSlider("Inclinaison voleur", ranges.leanAmount,
       () => CONFIG.art.leanAmount,
       (value) => { CONFIG.art.leanAmount = value; });
+    this.addSlider("Taille dalles", ranges.floorTileSize,
+      () => CONFIG.art.floorTileSize,
+      (value) => { CONFIG.art.floorTileSize = value; floorRenderer.rebuild(levelManager.level, levelManager.currentLevel); });
+    this.addSlider("Luminosité sol", ranges.floorBrightness,
+      () => CONFIG.art.floorBrightness,
+      (value) => { CONFIG.art.floorBrightness = value; floorRenderer.rebuild(levelManager.level, levelManager.currentLevel); });
+    this.addSlider("Opacité joints", ranges.jointOpacity,
+      () => CONFIG.art.jointOpacity,
+      (value) => { CONFIG.art.jointOpacity = value; floorRenderer.rebuild(levelManager.level, levelManager.currentLevel); });
+    this.addSlider("Hauteur mur", ranges.wallHeight,
+      () => CONFIG.art.wallHeight,
+      (value) => { CONFIG.art.wallHeight = value; floorRenderer.rebuild(levelManager.level, levelManager.currentLevel); });
+    this.addSlider("Décalage base", ranges.baseOffset,
+      () => CONFIG.art.baseOffset,
+      (value) => { CONFIG.art.baseOffset = value; });
+    this.addSlider("Plafond sprites", ranges.maxSpriteHeightRatio,
+      () => CONFIG.art.maxSpriteHeightRatio,
+      (value) => { CONFIG.art.maxSpriteHeightRatio = value; });
     this.addSlider(
       "Épaisseur des murs",
       ranges.wallThickness,

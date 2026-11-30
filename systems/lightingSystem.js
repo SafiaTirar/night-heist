@@ -67,7 +67,20 @@ class LightingSystem {
   draw(cameras = []) {
     if (!CONFIG.lighting.enabled || !this.layer) return;
     drawingContext.drawImage(this.layer.canvas, 0, 0, width, height);
+    this.drawGuardBeams();
     this.drawCameraBeams(cameras);
+  }
+
+  drawGuardBeams() {
+    for (let i = 0; i < guards.length; i++) {
+      const guard = guards[i];
+      const radius = guard.visionResult.effectiveRadius;
+      const halfAngle = guard.state === "CHASE" ? PI : radians(levelManager.effective(
+        "visionAngle", CONFIG.detection.visionAngle, guard.guardData) * 0.5);
+      push(); translate(guard.pos.x, guard.pos.y); rotate(guard.visualFacingHeading());
+      noStroke(); fill(...CONFIG.art.guardBeamColor);
+      arc(0, 0, radius * 2, radius * 2, -halfAngle, halfAngle, PIE); pop();
+    }
   }
 
   drawDust(scene, active) {

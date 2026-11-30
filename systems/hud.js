@@ -18,7 +18,7 @@ class Hud {
     textAlign(LEFT, TOP);
     textSize(CONFIG.art.hudTitleSize);
     text(
-      `Niveau ${levelManager.currentLevel + 1}/${CONFIG.levels.length} · ` +
+      `NIGHT HEIST · Niveau ${levelManager.currentLevel + 1}/${CONFIG.levels.length} · ` +
       levelManager.level.name,
       hud.x,
       hud.y
@@ -77,6 +77,11 @@ class Hud {
   }
 
   drawGemIcon(x, y) {
+    const diamond = spriteLibrary?.get("diamond");
+    if (diamond) {
+      push(); imageMode(CENTER); image(diamond, x, y, 16, 16); imageMode(CORNER); pop();
+      return;
+    }
     fill("#c084fc");
     stroke("#f5d0fe");
     strokeWeight(1);

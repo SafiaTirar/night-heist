@@ -1,0 +1,22 @@
+NIGHT HEIST — generated asset set 01–12
+
+These are the generated originals, with no post-generation resizing or chroma cleanup.
+Square PNGs are 1254x1254, including diamond.png. Requested 1024x1024 and 512x512 exports have not been produced.
+Green/magenta backgrounds are approximate, not exact uniform #00FF00/#FF00FF; chroma cleanup is needed for strict color-key use.
+carpet_navy_gold.png has a genuine alpha channel and transparent outside pixels.
+wall_strip.png is 3:1 with black padding above/below the wall band; it has not been exported as an 8:1 crop.
+Perfect texture-edge repetition for floor_marble.png and wall_strip.png has not been validated in the game.
+
+CONTENTS:
+01. column_short.png: 1254x1254, RGB
+02. display_empty.png: 1254x1254, RGB
+03. urn.png: 1254x1254, RGB
+04. statue_bust.png: 1254x1254, RGB
+05. round_table.png: 1254x1254, RGB
+06. fountain.png: 1254x1254, RGB
+07. exit_closed.png: 1254x1254, RGB
+08. exit_open.png: 1254x1254, RGB
+09. diamond.png: 1254x1254, RGB
+10. floor_marble.png: 1254x1254, RGB
+11. carpet_navy_gold.png: 2172x724, RGBA
+12. wall_strip.png: 2172x724, RGB

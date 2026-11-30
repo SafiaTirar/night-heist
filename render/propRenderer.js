@@ -1,6 +1,8 @@
 class PropRenderer {
   constructor() {
     this.cache = new Map();
+    this.spriteCache = new Map();
+    this.spriteWarnings = new Set();
     this.theme = "museum";
     this.validateReliefBounds();
   }
@@ -14,9 +16,20 @@ class PropRenderer {
   clearCache() {
     for (const graphic of this.cache.values()) graphic.remove();
     this.cache.clear();
+    for (const graphic of this.spriteCache.values()) graphic.remove();
+    this.spriteCache.clear();
   }
 
   drawObstacle(obstacle) {
+    const spriteName = obstacle.kind === "pillar" || obstacle.kind === "column" ? "column"
+      : obstacle.kind === "statue" ? "statue_bust"
+      : obstacle.kind === "roundTable" ? "round_table"
+      : obstacle.kind === "display" || obstacle.kind === "displayCase"
+        ? (obstacle.loot?.collected ? "display_empty" : "display_full")
+      : obstacle.kind === "plant" ? "plant"
+      : obstacle.kind === "fountain" ? "fountain"
+      : obstacle.kind === "vase" || obstacle.kind === "urn" ? "urn" : null;
+    if (spriteName && this.drawObstacleSprite(obstacle, spriteName)) return;
     const radius = obstacle.r_pourDessin;
     const graphic = this.getObstacleGraphic(obstacle.kind, radius);
     push();
@@ -26,6 +39,49 @@ class PropRenderer {
     if (obstacle.kind === "fountain") this.drawFountainWater(obstacle);
     if (obstacle.kind === "displayCase") this.drawDisplayReflection(obstacle);
     pop();
+  }
+
+  drawObstacleSprite(obstacle, name) {
+    const spriteImage = spriteLibrary.get(name);
+    const info = spriteLibrary.info(name);
+    if (!spriteImage || !info) return false;
+    const r = obstacle.r_pourDessin;
+    let scale = (2 * r) / info.baseW;
+    const maximumHeight = CONFIG.art.maxSpriteHeightRatio * 2 * r;
+    if (info.h * scale > maximumHeight) {
+      scale = maximumHeight / info.h;
+      if (!this.spriteWarnings.has(name)) {
+        this.spriteWarnings.add(name);
+        console.warn(`[Sprites] ${name} réduit par plafond de hauteur.`);
+      }
+    }
+    const key = `${name}:${scale.toFixed(4)}`;
+    let graphic = this.spriteCache.get(key);
+    if (!graphic) {
+      graphic = createGraphics(Math.max(1, Math.ceil(info.w * scale)),
+        Math.max(1, Math.ceil(info.h * scale)));
+      graphic.pixelDensity(1);
+      graphic.image(spriteImage, 0, 0, graphic.width, graphic.height);
+      this.spriteCache.set(key, graphic);
+    }
+    const baseY = obstacle.pos.y + CONFIG.art.baseOffset * r;
+    push();
+    noStroke(); fill(0, 0, 0, 65);
+    ellipse(obstacle.pos.x, baseY, r * 1.75, r * 0.72);
+    imageMode(CENTER);
+    image(graphic, obstacle.pos.x, baseY - graphic.height * 0.5);
+    imageMode(CORNER);
+    if (CONFIG.art.spriteReflections &&
+        (obstacle.kind === "display" || obstacle.kind === "displayCase") &&
+        !obstacle.loot?.collected) {
+      noFill(); stroke(216, 180, 254, 180 + 70 * Math.sin(frameCount * 0.08));
+      circle(obstacle.pos.x, baseY - graphic.height * 0.55, 8);
+    }
+    if (obstacle.kind === "fountain" && CONFIG.art.spriteWaves) {
+      this.drawFountainWater(obstacle);
+    }
+    pop();
+    return true;
   }
 
   validateReliefBounds() {
@@ -290,6 +346,22 @@ class PropRenderer {
   }
 
   drawExit(exitZone) {
+    const closedSprite = spriteLibrary.get("exit_closed");
+    const openSprite = spriteLibrary.get("exit_open");
+    if (closedSprite && openSprite) {
+      const r = exitZone.r_pourDessin;
+      exitZone.openBlend = lerp(exitZone.openBlend ?? 0, exitZone.active ? 1 : 0,
+        constrain(deltaTime / 400, 0, 1));
+      const pulse = exitZone.active ? 1 + Math.sin(frameCount * 0.06) * 0.08 : 1;
+      push(); imageMode(CENTER); tint(255, 255 * (1 - exitZone.openBlend));
+      image(closedSprite, exitZone.pos.x, exitZone.pos.y - r * 0.45, r * 2.4, r * 2.0);
+      tint(255, 255 * exitZone.openBlend);
+      image(openSprite, exitZone.pos.x, exitZone.pos.y - r * 0.45, r * 2.4, r * 2.0);
+      noFill(); stroke(74, 222, 128, exitZone.active ? 180 * pulse : 70);
+      circle(exitZone.pos.x, exitZone.pos.y, r * 2.1 * pulse);
+      noStroke(); fill("#86efac"); textAlign(CENTER, TOP); text("SORTIE", exitZone.pos.x, exitZone.pos.y + r);
+      noTint(); imageMode(CORNER); pop(); return;
+    }
     const r = exitZone.r_pourDessin;
     const palette = CONFIG.art.palettes[this.theme];
     push();

@@ -16,7 +16,9 @@ class FloorRenderer {
     this.drawFloor(palette);
     if (CONFIG.art.rugs) this.drawRugs(palette);
     this.drawWalls(palette);
-    if (CONFIG.art.windows) this.drawMuseumIdentity(palette);
+    if (CONFIG.art.windows && !spriteLibrary.ok("wall_strip")) {
+      this.drawMuseumIdentity(palette);
+    }
   }
 
   draw() {
@@ -25,6 +27,10 @@ class FloorRenderer {
 
   drawFloor(palette) {
     const g = this.cache;
+    if (spriteLibrary.images.floorTiles?.length) {
+      this.drawSpriteFloor(palette);
+      return;
+    }
     g.background(palette.floorA);
     if (this.theme === "manor") this.drawParquet(palette);
     else this.drawTiles(palette, this.theme === "vault");
@@ -38,6 +44,48 @@ class FloorRenderer {
         g.circle(x + random(-2, 2), y + random(-2, 2), 1.1);
       }
     }
+  }
+
+  drawSpriteFloor(palette) {
+    const g = this.cache;
+    const size = CONFIG.art.floorTileSize;
+    const tiles = spriteLibrary.images.floorTiles;
+    const columns = Math.ceil(width / size);
+    const rows = Math.ceil(height / size);
+    const selected = [];
+    g.push();
+    g.imageMode(CENTER);
+    g.drawingContext.filter = `brightness(${CONFIG.art.floorBrightness})`;
+    for (let row = 0; row < rows; row++) {
+      selected[row] = [];
+      for (let column = 0; column < columns; column++) {
+        let index = (row * 7 + column * 11 + this.levelIndex * 3) % tiles.length;
+        if (selected[row][column - 1] === index || selected[row - 1]?.[column] === index) {
+          index = (index + 5) % tiles.length;
+        }
+        selected[row][column] = index;
+        g.push();
+        g.translate(column * size + size * 0.5, row * size + size * 0.5);
+        g.rotate(HALF_PI * ((row * 3 + column + this.levelIndex) % 4));
+        g.image(tiles[index], 0, 0, size + 1, size + 1);
+        g.pop();
+      }
+    }
+    g.drawingContext.filter = "none";
+    g.pop();
+    const tintByTheme = this.theme === "manor" ? [92, 46, 30, 42]
+      : this.theme === "vault" ? [76, 92, 108, 38] : [20, 48, 82, 38];
+    g.noStroke(); g.fill(...tintByTheme); g.rect(0, 0, width, height);
+    g.stroke(12, 24, 40, 255 * CONFIG.art.jointOpacity);
+    g.strokeWeight(1.5);
+    for (let x = size; x < width; x += size) g.line(x, 0, x, height);
+    for (let y = size; y < height; y += size) g.line(0, y, width, y);
+    g.stroke(255, 255, 255, 255 * 0.05);
+    g.strokeWeight(0.5);
+    for (let y = size; y < height; y += size) g.line(0, y + 1, width, y + 1);
+    const gradient = g.drawingContext.createRadialGradient(width/2,height/2,0,width/2,height/2,Math.hypot(width,height)*0.6);
+    gradient.addColorStop(0,"rgba(0,0,0,0)"); gradient.addColorStop(1,"rgba(0,0,0,0.35)");
+    g.drawingContext.fillStyle = gradient; g.drawingContext.fillRect(0,0,width,height);
   }
 
   jointColor(palette) {
@@ -122,6 +170,16 @@ class FloorRenderer {
   }
 
   drawRugs(palette) {
+    const carpet = spriteLibrary.get("carpet_navy_gold");
+    if (carpet) {
+      const g = this.cache;
+      for (const rug of levelManager.level.decor.carpets) {
+        const rugWidth = width * rug.w;
+        g.image(carpet, width * rug.x - rugWidth / 2,
+          height * rug.y - rugWidth / 6, rugWidth, rugWidth / 3);
+      }
+      return;
+    }
     const rugs = [
       {
         x: width * (0.38 + (this.levelIndex % 2) * 0.12),
@@ -161,7 +219,20 @@ class FloorRenderer {
 
   drawWalls(palette) {
     const g = this.cache;
-    const wall = Math.min(CONFIG.art.wallThickness, CONFIG.thief.boundaryMargin);
+    const wall = Math.min(CONFIG.art.wallHeight, height * CONFIG.art.wallMaxHeightRatio);
+    const wallSprite = spriteLibrary.get("wall_strip");
+    if (wallSprite) {
+      const tileWidth = wallSprite.width * wall / wallSprite.height;
+      for (let x = 0, index = 0; x < width; x += tileWidth - CONFIG.art.wallSeamFade, index++) {
+        g.push();
+        if (spriteLibrary.manifest?.wall?.mirrorAlternate && index % 2) {
+          g.translate(x + tileWidth, 0); g.scale(-1, 1); g.image(wallSprite, 0, 0, tileWidth, wall);
+        } else g.image(wallSprite, x, 0, tileWidth, wall);
+        g.pop();
+      }
+      this.drawSideRopes(palette, wall);
+      return;
+    }
     g.noStroke();
     g.fill(palette.wall);
     g.rect(0, 0, width, wall);
@@ -176,9 +247,20 @@ class FloorRenderer {
     g.rect(width - wall, wall, base, height - wall * 2);
   }
 
+  drawSideRopes(palette, wall) {
+    const g = this.cache;
+    g.stroke("#8f1f36"); g.strokeWeight(3);
+    for (let y = wall + 35; y < height - 30; y += 95) {
+      g.line(13, y, 13, Math.min(y + 70, height - 10));
+      g.line(width - 13, y, width - 13, Math.min(y + 70, height - 10));
+      g.noStroke(); g.fill("#d5a54c"); g.circle(13, y, 7); g.circle(width - 13, y, 7);
+      g.stroke("#8f1f36");
+    }
+  }
+
   drawMuseumIdentity(palette) {
     const g = this.cache;
-    const wall = Math.min(CONFIG.art.wallThickness, CONFIG.thief.boundaryMargin);
+    const wall = Math.min(CONFIG.art.wallHeight, height * CONFIG.art.wallMaxHeightRatio);
     g.rectMode(CENTER);
     for (let x = 86; x < width - 60; x += CONFIG.art.paintingSpacing) {
       const frameWidth = 48 + (x % 3) * 4;

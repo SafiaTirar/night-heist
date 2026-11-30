@@ -98,4 +98,4 @@ Extension Live Server de VS Code ou `python3 -m http.server 8000` à la racine, 
 
 ## 14. Crédits
 
-Craig Reynolds (steering behaviors), Daniel Shiffman / *The Nature of Code*, le cours de Michel Buffa, assets : <sources et licences>.
+Craig Reynolds (steering behaviors), Daniel Shiffman / *The Nature of Code*, le cours de Michel Buffa. Les sprites PNG préparés depuis les générations documentées dans [`docs/ai-assets/CREDITS.md`](docs/ai-assets/CREDITS.md) sont autorisés ; aucun asset n'intervient dans les collisions ou les steering behaviors.

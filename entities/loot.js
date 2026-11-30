@@ -18,7 +18,7 @@ class Loot extends Vehicle {
   }
 
   show() {
-    if (this.collected) return;
+    if (this.collected || this.inDisplay) return;
     if (isIllustratedView()) {
       propRenderer.drawLoot(this);
       return;

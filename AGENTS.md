@@ -16,7 +16,7 @@ Lire dans l'ordre : AGENTS.md, GAME_SPEC.md, HANDOVER.md, core/vehicle.js. Résu
 8. Commentaires en français qui expliquent POURQUOI une force est appliquée.
 9. push()/pop() dans chaque show(), peu d'allocations dans draw(), magSq() dans les boucles critiques.
 10. Ne jamais modifier reference/ (lecture seule) ni core/vehicle.js sans accord écrit de ma part.
-11. Pas de bibliothèque supplémentaire sans demander.
+11. Les sprites PNG sont autorisés dans `assets/sprites/` ; leur source (outil, date, prompts) est documentée dans `docs/ai-assets/CREDITS.md` ; les scripts d'outillage (Python, Pillow) vivent dans `tools/` ; aucune nouvelle bibliothèque n'est ajoutée au JEU.
 12. Obstacle : r vaut 2 × le rayon visuel (convention de core/vehicle.js). Pour TOUTE géométrie (collision, vision, placement), utiliser r_pourDessin ; r ne sert qu'à avoid.
 13. À la fin de chaque tâche, après le commit, exécuter `git push` (branche courante). Si le push échoue, afficher l'erreur exacte, ne PAS modifier la configuration git ni les identifiants, et continuer le rapport.
 ## À la fin de chaque tâche

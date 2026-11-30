@@ -121,6 +121,7 @@ const CONFIG = {
   },
   loot: {
     pickupRadius: 18,
+    displayReach: 34,
     visualRadius: 9,
     pulseAmount: 0.18,
     pulseSpeed: 0.08,
@@ -225,28 +226,28 @@ const CONFIG = {
       theme: { name: "museum", darkness: 0.55 },
       timeLimit: 180,
       obstacles: [
-        { x: 0.22, y: 0.25, r: 38 }, { x: 0.45, y: 0.18, r: 46 },
+        { x: 0.22, y: 0.25, r: 38 }, { x: 0.45, y: 0.263, r: 46 },
         { x: 0.72, y: 0.24, r: 34 }, { x: 0.34, y: 0.52, r: 52 },
         { x: 0.64, y: 0.5, r: 44 }, { x: 0.82, y: 0.62, r: 36 },
         { x: 0.24, y: 0.78, r: 42 }, { x: 0.56, y: 0.8, r: 58 },
       ],
       patrolPaths: [
         [
-          { x: 0.08, y: 0.04 }, { x: 0.5, y: 0.03 },
-          { x: 0.92, y: 0.07 }, { x: 0.96, y: 0.5 },
+          { x: 0.08, y: 0.104 }, { x: 0.5, y: 0.094 },
+          { x: 0.92, y: 0.104 }, { x: 0.96, y: 0.5 },
           { x: 0.9, y: 0.96 }, { x: 0.5, y: 0.97 },
           { x: 0.08, y: 0.92 },
         ],
         [
-          { x: 0.08, y: 0.04 }, { x: 0.5, y: 0.03 },
-          { x: 0.92, y: 0.07 }, { x: 0.96, y: 0.5 },
+          { x: 0.08, y: 0.104 }, { x: 0.5, y: 0.094 },
+          { x: 0.92, y: 0.104 }, { x: 0.96, y: 0.5 },
           { x: 0.9, y: 0.96 }, { x: 0.5, y: 0.97 },
           { x: 0.08, y: 0.92 },
         ],
       ],
       thiefStart: { x: 0.5, y: 0.5 },
       loot: [
-        { x: 0.35, y: 0.08 }, { x: 0.57, y: 0.31 },
+        { x: 0.35, y: 0.15 }, { x: 0.57, y: 0.31 },
         { x: 0.42, y: 0.68 }, { x: 0.75, y: 0.45 },
       ],
       exit: { x: 0.92, y: 0.88, r: 34 },
@@ -272,8 +273,8 @@ const CONFIG = {
         { x: 0.48, y: 0.76, r: 34 }, { x: 0.72, y: 0.72, r: 32 },
       ],
       patrolPaths: [
-        [{ x: 0.07, y: 0.05 }, { x: 0.93, y: 0.05 }, { x: 0.94, y: 0.94 }, { x: 0.07, y: 0.94 }],
-        [{ x: 0.07, y: 0.05 }, { x: 0.93, y: 0.05 }, { x: 0.94, y: 0.94 }, { x: 0.07, y: 0.94 }],
+        [{ x: 0.07, y: 0.112 }, { x: 0.93, y: 0.112 }, { x: 0.94, y: 0.94 }, { x: 0.07, y: 0.94 }],
+        [{ x: 0.07, y: 0.112 }, { x: 0.93, y: 0.112 }, { x: 0.94, y: 0.94 }, { x: 0.07, y: 0.94 }],
       ],
       thiefStart: { x: 0.5, y: 0.5 },
       loot: [{ x: 0.12, y: 0.32 }, { x: 0.47, y: 0.34 }, { x: 0.86, y: 0.68 }, { x: 0.56, y: 0.88 }],
@@ -300,8 +301,8 @@ const CONFIG = {
         { x: 0.58, y: 0.7, r: 28 }, { x: 0.78, y: 0.7, r: 28 },
       ],
       patrolPaths: [
-        [{ x: 0.06, y: 0.04 }, { x: 0.94, y: 0.04 }, { x: 0.95, y: 0.95 }, { x: 0.06, y: 0.95 }],
-        [{ x: 0.75, y: 0.08 }, { x: 0.94, y: 0.08 }, { x: 0.94, y: 0.34 }, { x: 0.75, y: 0.34 }],
+        [{ x: 0.06, y: 0.104 }, { x: 0.94, y: 0.104 }, { x: 0.95, y: 0.95 }, { x: 0.06, y: 0.95 }],
+        [{ x: 0.75, y: 0.14 }, { x: 0.94, y: 0.14 }, { x: 0.94, y: 0.34 }, { x: 0.75, y: 0.34 }],
       ],
       thiefStart: { x: 0.5, y: 0.5 },
       loot: [{ x: 0.36, y: 0.44 }, { x: 0.15, y: 0.6 }, { x: 0.68, y: 0.84 }, { x: 0.88, y: 0.45 }],
@@ -323,17 +324,17 @@ const CONFIG = {
       theme: { name: "manor", darkness: 0.7 },
       timeLimit: 135,
       obstacles: [
-        { x: 0.18, y: 0.18, r: 28 }, { x: 0.32, y: 0.18, r: 30 },
-        { x: 0.5, y: 0.18, r: 28 }, { x: 0.68, y: 0.18, r: 30 },
-        { x: 0.82, y: 0.18, r: 28 }, { x: 0.2, y: 0.4, r: 32 },
+        { x: 0.18, y: 0.263, r: 28 }, { x: 0.32, y: 0.263, r: 30 },
+        { x: 0.5, y: 0.263, r: 28 }, { x: 0.68, y: 0.263, r: 30 },
+        { x: 0.82, y: 0.263, r: 28 }, { x: 0.2, y: 0.4, r: 32 },
         { x: 0.8, y: 0.4, r: 32 }, { x: 0.2, y: 0.65, r: 32 },
         { x: 0.8, y: 0.65, r: 32 }, { x: 0.18, y: 0.84, r: 28 },
         { x: 0.34, y: 0.82, r: 30 }, { x: 0.66, y: 0.82, r: 30 },
         { x: 0.82, y: 0.84, r: 28 }, { x: 0.5, y: 0.7, r: 28 },
       ],
       patrolPaths: [
-        [{ x: 0.06, y: 0.04 }, { x: 0.94, y: 0.04 }, { x: 0.95, y: 0.96 }, { x: 0.06, y: 0.96 }],
-        [{ x: 0.06, y: 0.04 }, { x: 0.94, y: 0.04 }, { x: 0.95, y: 0.96 }, { x: 0.06, y: 0.96 }],
+        [{ x: 0.06, y: 0.104 }, { x: 0.94, y: 0.104 }, { x: 0.95, y: 0.96 }, { x: 0.06, y: 0.96 }],
+        [{ x: 0.06, y: 0.104 }, { x: 0.94, y: 0.104 }, { x: 0.95, y: 0.96 }, { x: 0.06, y: 0.96 }],
       ],
       thiefStart: { x: 0.5, y: 0.5 },
       loot: [{ x: 0.5, y: 0.57 }, { x: 0.12, y: 0.3 }, { x: 0.88, y: 0.3 }, { x: 0.5, y: 0.9 }],
@@ -356,9 +357,9 @@ const CONFIG = {
       theme: { name: "vault", darkness: 0.75 },
       timeLimit: 120,
       obstacles: [
-        { x: 0.16, y: 0.18, r: 26 }, { x: 0.3, y: 0.18, r: 26 },
-        { x: 0.44, y: 0.18, r: 26 }, { x: 0.58, y: 0.18, r: 26 },
-        { x: 0.72, y: 0.18, r: 26 }, { x: 0.84, y: 0.3, r: 26 },
+        { x: 0.16, y: 0.263, r: 26 }, { x: 0.3, y: 0.263, r: 26 },
+        { x: 0.44, y: 0.263, r: 26 }, { x: 0.58, y: 0.263, r: 26 },
+        { x: 0.72, y: 0.263, r: 26 }, { x: 0.84, y: 0.3, r: 26 },
         { x: 0.16, y: 0.38, r: 26 }, { x: 0.36, y: 0.38, r: 26 },
         { x: 0.64, y: 0.38, r: 26 }, { x: 0.84, y: 0.5, r: 26 },
         { x: 0.16, y: 0.62, r: 26 }, { x: 0.36, y: 0.62, r: 26 },
@@ -366,8 +367,8 @@ const CONFIG = {
         { x: 0.3, y: 0.82, r: 26 }, { x: 0.68, y: 0.82, r: 26 },
       ],
       patrolPaths: [
-        [{ x: 0.05, y: 0.04 }, { x: 0.95, y: 0.04 }, { x: 0.96, y: 0.96 }, { x: 0.05, y: 0.96 }],
-        [{ x: 0.05, y: 0.04 }, { x: 0.95, y: 0.04 }, { x: 0.96, y: 0.96 }, { x: 0.05, y: 0.96 }],
+        [{ x: 0.05, y: 0.104 }, { x: 0.95, y: 0.104 }, { x: 0.96, y: 0.96 }, { x: 0.05, y: 0.96 }],
+        [{ x: 0.05, y: 0.104 }, { x: 0.95, y: 0.104 }, { x: 0.96, y: 0.96 }, { x: 0.05, y: 0.96 }],
       ],
       thiefStart: { x: 0.5, y: 0.5 },
       loot: [{ x: 0.24, y: 0.28 }, { x: 0.5, y: 0.3 }, { x: 0.76, y: 0.48 }, { x: 0.5, y: 0.72 }],
@@ -513,6 +514,17 @@ const CONFIG = {
     enabled: true,
     schematic: false,
     reliefHeight: 0.2,
+    floorTileSize: 160,
+    floorBrightness: 1.35,
+    jointOpacity: 0.14,
+    wallHeight: 88,
+    wallMaxHeightRatio: 0.11,
+    wallSeamFade: 24,
+    baseOffset: 0.3,
+    maxSpriteHeightRatio: 2.2,
+    guardBeamColor: [255, 196, 107, 42],
+    spriteWaves: false,
+    spriteReflections: false,
     reliefBaseRatio: 0.8,
     reliefTopRatio: 0.71,
     gridOpacity: 0.3,
@@ -677,6 +689,12 @@ const CONFIG = {
       gridOpacity: { min: 0, max: 1, step: 0.05, decimals: 2 },
       dustAmount: { min: 0, max: 60, step: 1, decimals: 0 },
       leanAmount: { min: 0, max: 2, step: 0.05, decimals: 2 },
+      floorTileSize: { min: 80, max: 240, step: 10, decimals: 0 },
+      floorBrightness: { min: 1.1, max: 1.8, step: 0.05, decimals: 2 },
+      jointOpacity: { min: 0, max: 0.4, step: 0.01, decimals: 2 },
+      wallHeight: { min: 48, max: 120, step: 2, decimals: 0 },
+      baseOffset: { min: 0, max: 0.6, step: 0.02, decimals: 2 },
+      maxSpriteHeightRatio: { min: 1.2, max: 3, step: 0.1, decimals: 1 },
     },
   },
 };
@@ -690,4 +708,10 @@ for (let levelIndex = 0; levelIndex < CONFIG.levels.length; levelIndex++) {
         obstacleIndex % CONFIG.art.defaultObstacleKinds.length
       ];
   }
+  CONFIG.levels[levelIndex].decor = {
+    carpets: [
+      { x: 0.38 + (levelIndex % 2) * 0.12, y: 0.34, w: 0.3 },
+      { x: 0.58 - (levelIndex % 3) * 0.04, y: 0.73, w: 0.22 },
+    ],
+  };
 }

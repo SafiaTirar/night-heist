@@ -144,6 +144,8 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 
 ## Phase 7 — Finition
 
+- [x] Rendu par sprites documentés : sol en dalles, mur, mobilier, vitrines, sortie et fallback procédural
+
 Minimum obligatoire :
 - [x] Son procédural Web Audio, menu de démarrage et aide des commandes
 - [x] Mode Joueur propre : panneau admin masqué par défaut

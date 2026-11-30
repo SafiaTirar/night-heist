@@ -1,0 +1,137 @@
+{
+  "sprites": {
+    "column": {
+      "w": 381,
+      "h": 512,
+      "baseW": 381,
+      "anchorX": 190.5,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "display_full": {
+      "w": 285,
+      "h": 512,
+      "baseW": 285,
+      "anchorX": 142.5,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "display_empty": {
+      "w": 285,
+      "h": 512,
+      "baseW": 285,
+      "anchorX": 142.5,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "plant": {
+      "w": 429,
+      "h": 512,
+      "baseW": 275,
+      "anchorX": 214.5,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "urn": {
+      "w": 291,
+      "h": 512,
+      "baseW": 273,
+      "anchorX": 145.5,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "statue_bust": {
+      "w": 208,
+      "h": 512,
+      "baseW": 208,
+      "anchorX": 104.0,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "round_table": {
+      "w": 565,
+      "h": 512,
+      "baseW": 456,
+      "anchorX": 282.5,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "fountain": {
+      "w": 556,
+      "h": 512,
+      "baseW": 508,
+      "anchorX": 278.0,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "exit_closed": {
+      "w": 612,
+      "h": 512,
+      "baseW": 602,
+      "anchorX": 306.0,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "exit_open": {
+      "w": 612,
+      "h": 512,
+      "baseW": 602,
+      "anchorX": 306.0,
+      "anchorY": 512,
+      "fringePercent": 0.0
+    },
+    "diamond": {
+      "w": 317,
+      "h": 256,
+      "baseW": 103,
+      "anchorX": 158.5,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "carpet_navy_gold": {
+      "w": 512,
+      "h": 189,
+      "baseW": 508,
+      "anchorX": 256.0,
+      "anchorY": 189,
+      "fringePercent": 0.0
+    }
+  },
+  "floorTiles": [
+    "floor_tiles/tile_00.png",
+    "floor_tiles/tile_01.png",
+    "floor_tiles/tile_02.png",
+    "floor_tiles/tile_03.png",
+    "floor_tiles/tile_04.png",
+    "floor_tiles/tile_05.png",
+    "floor_tiles/tile_06.png",
+    "floor_tiles/tile_07.png",
+    "floor_tiles/tile_08.png",
+    "floor_tiles/tile_09.png",
+    "floor_tiles/tile_10.png",
+    "floor_tiles/tile_11.png",
+    "floor_tiles/tile_12.png",
+    "floor_tiles/tile_13.png",
+    "floor_tiles/tile_14.png",
+    "floor_tiles/tile_15.png"
+  ],
+  "wall": {
+    "w": 2172,
+    "h": 402,
+    "seamDifference": 0.008041491886970377,
+    "mirrorAlternate": false,
+    "cropTop": 141,
+    "cropBottom": 181
+  },
+  "displayAlignment": {
+    "display_full": {
+      "x": 0,
+      "y": 0
+    },
+    "display_empty": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "failures": []
+}

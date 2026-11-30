@@ -42,6 +42,7 @@ class Guard extends Vehicle {
     this.behaviorManager.add("avoid", (ctx) => this.avoid(ctx.obstacles));
     this.behaviorManager.add("arrive", (ctx) => this.arrive(ctx.target));
     this.behaviorManager.add("wander", () => this.wander());
+    this.behaviorManager.add("topWall", () => levelManager.topBoundaryForce(this));
     this.behaviorManager.add(
       "pursuePerfect",
       (ctx) => this.pursuePerfect(ctx.pursuitTarget)
@@ -239,6 +240,7 @@ class Guard extends Vehicle {
     this.updateFacing(ctx.thief);
 
     const profile = { ...CONFIG.guard.profiles[this.state] };
+    profile.topWall = CONFIG.thief.boundariesWeight;
     let target = this.pos;
     if (this.state === "INVESTIGATE") {
       target = this.hasNoisePoint ? this.noisePoint : this.lastSeenPos;

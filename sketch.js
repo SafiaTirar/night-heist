@@ -21,9 +21,15 @@ let particleSystem;
 let floorRenderer;
 let propRenderer;
 let characterRenderer;
+let spriteLibrary;
 let artPerformanceFrames = 0;
 let artPerformanceMilliseconds = 0;
 let artPerformanceEvaluated = false;
+
+function preload() {
+  spriteLibrary = new SpriteLibrary();
+  spriteLibrary.preload();
+}
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -233,7 +239,10 @@ function updateNoisePings() {
 function collectNearbyLoot() {
   for (let i = 0; i < lootItems.length; i++) {
     const loot = lootItems[i];
-    const pickupDistance = CONFIG.loot.pickupRadius + thief.r_pourDessin;
+    const display = obstacles.find((obstacle) => obstacle.loot === loot);
+    const pickupDistance = display
+      ? display.r_pourDessin + CONFIG.loot.displayReach
+      : CONFIG.loot.pickupRadius + thief.r_pourDessin;
     if (!loot.collected && p5.Vector.dist(loot.pos, thief.pos) < pickupDistance) {
       loot.collect();
     }
@@ -251,16 +260,6 @@ function drawWorldBelowLighting() {
   if (CONFIG.debug.enabled) {
     for (let i = 0; i < patrolPaths.length; i++) patrolPaths[i].debugDraw();
   }
-  for (let i = 0; i < obstacles.length; i++) {
-    obstacles[i].show();
-    if (CONFIG.debug.enabled) obstacles[i].debugDraw();
-  }
-  for (let i = 0; i < lootItems.length; i++) {
-    lootItems[i].show();
-    if (CONFIG.debug.enabled) lootItems[i].debugDraw();
-  }
-  exitZone.show();
-  if (CONFIG.debug.enabled) exitZone.debugDraw();
   for (let i = 0; i < coins.length; i++) {
     coins[i].show();
     if (CONFIG.debug.enabled) coins[i].debugDraw();
@@ -272,15 +271,13 @@ function drawWorldBelowLighting() {
 }
 
 function drawActors() {
-  for (let i = 0; i < cameras.length; i++) {
-    cameras[i].show();
-    if (CONFIG.debug.enabled) cameras[i].debugDraw();
-  }
-  thief.show();
-  if (CONFIG.debug.enabled) thief.debugDraw();
-  for (let i = 0; i < guards.length; i++) {
-    guards[i].show();
-    if (CONFIG.debug.enabled) guards[i].debugDraw();
+  const renderables = [...obstacles, ...lootItems, exitZone, ...cameras, thief, ...guards];
+  renderables.sort((a, b) =>
+    (a.pos.y + (a.r_pourDessin || 0) * CONFIG.art.baseOffset) -
+    (b.pos.y + (b.r_pourDessin || 0) * CONFIG.art.baseOffset));
+  for (const item of renderables) item.show();
+  if (CONFIG.debug.enabled) {
+    for (const item of renderables) item.debugDraw?.();
   }
 }
 
