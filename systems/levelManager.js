@@ -22,6 +22,31 @@ class LevelManager {
     return p5.Vector.sub(desired, vehicle.vel).limit(vehicle.maxForce);
   }
 
+  projectGuardTarget(point, guardPosition, obstacleList = obstacles) {
+    // Une cible hors obstacle évite qu'arrive et avoid demandent deux directions opposées.
+    const projectedTarget = point.copy();
+    for (let i = 0; i < obstacleList.length; i++) {
+      const obstacle = obstacleList[i];
+      const minimum = obstacle.r_pourDessin + CONFIG.guard.avoidanceWidth;
+      const dx = projectedTarget.x - obstacle.pos.x;
+      const dy = projectedTarget.y - obstacle.pos.y;
+      if (dx * dx + dy * dy >= minimum * minimum) continue;
+
+      let directionPoint = projectedTarget;
+      if (dx * dx + dy * dy < 1e-6) directionPoint = guardPosition;
+      let direction = findProjection(
+        obstacle.pos,
+        directionPoint,
+        p5.Vector.add(obstacle.pos, p5.Vector.sub(directionPoint, obstacle.pos))
+      );
+      direction = p5.Vector.sub(direction, obstacle.pos);
+      if (direction.magSq() < 1e-6) direction.set(1, 0);
+      direction.setMag(minimum + CONFIG.guard.targetObstacleClearance);
+      projectedTarget.set(obstacle.pos).add(direction);
+    }
+    return projectedTarget;
+  }
+
   effective(name, baseValue, guardData = {}) {
     if (name === "timeLimit") return baseValue * CONFIG.time.scale;
     const difficultyKey = {
@@ -177,11 +202,21 @@ class LevelManager {
   validateLevel(level, index) {
     const warnings = [];
     const warn = (message) => warnings.push(`[Niveau ${index + 1}] ${message}`);
-    const scaledObstacles = level.obstacles.map((obstacle) => ({
+    const scaledObstacles = level.obstacles.map((obstacle, obstacleIndex) => ({
       x: obstacle.x * width,
       y: obstacle.y * height,
       r: obstacle.r,
+      index: obstacleIndex,
+      display: false,
     }));
+    const displayObstacles = level.loot.map((loot, lootIndex) => ({
+      x: loot.x * width,
+      y: loot.y * height,
+      r: CONFIG.loot.displayRadius,
+      index: lootIndex,
+      display: true,
+    }));
+    const pathObstacles = scaledObstacles.concat(displayObstacles);
     const sampledPaths = level.patrolPaths.map((path) => this.samplePath(path));
 
     for (let pathIndex = 0; pathIndex < sampledPaths.length; pathIndex++) {
@@ -189,13 +224,18 @@ class LevelManager {
       for (let pointIndex = 0; pointIndex < path.length; pointIndex++) {
         const start = path[pointIndex];
         const end = path[(pointIndex + 1) % path.length];
-        for (let obstacleIndex = 0; obstacleIndex < scaledObstacles.length; obstacleIndex++) {
-          const obstacle = scaledObstacles[obstacleIndex];
+        for (let obstacleIndex = 0; obstacleIndex < pathObstacles.length; obstacleIndex++) {
+          const obstacle = pathObstacles[obstacleIndex];
           const minimum = obstacle.r + CONFIG.avoid.detectionWidth +
-            CONFIG.level.pathSafetyMargin;
+            (obstacle.display
+              ? CONFIG.level.displayPathSafetyMargin
+              : CONFIG.level.pathSafetyMargin);
           const distance = this.distancePointToSegment(obstacle, start, end);
           if (distance < minimum) {
-            warn(`chemin ${pathIndex}, segment ${pointIndex}, obstacle ${obstacleIndex}: ` +
+            const label = obstacle.display
+              ? `vitrine ${obstacle.index + 1}`
+              : `obstacle ${obstacle.index}`;
+            warn(`chemin ${pathIndex}, segment ${pointIndex}, ${label}: ` +
               `${distance.toFixed(1)}px < ${minimum}px`);
           }
         }
@@ -277,6 +317,7 @@ class LevelManager {
     }
 
     const displayAudit = this.validateDisplays(level, warn);
+    this.validateDisplayVisibility(level, warn);
     const cameraCases = this.validateCameras(
       level,
       scaledObstacles,
@@ -320,6 +361,30 @@ class LevelManager {
       lootCount: level.loot.length,
       decorative,
     };
+  }
+
+  validateDisplayVisibility(level, warn) {
+    const info = spriteLibrary.info("display_full");
+    if (!info) {
+      warn("dimensions du sprite display_full indisponibles");
+      return;
+    }
+    const radius = CONFIG.loot.displayRadius;
+    const scale = Math.min(
+      (2 * radius) / info.baseW,
+      (CONFIG.art.maxSpriteHeightRatio * 2 * radius) / info.h
+    );
+    const spriteHeight = info.h * scale;
+    const minimumTop = CONFIG.ui.hudHeight + CONFIG.level.displayHudGap;
+    for (let lootIndex = 0; lootIndex < level.loot.length; lootIndex++) {
+      const centerY = level.loot[lootIndex].y * height;
+      const baseY = centerY + CONFIG.art.baseOffset * radius;
+      const spriteTop = baseY - spriteHeight;
+      if (spriteTop < minimumTop) {
+        warn(`vitrine ${lootIndex + 1} masquée par le HUD: ` +
+          `${spriteTop.toFixed(1)}px < ${minimumTop}px`);
+      }
+    }
   }
 
   validateCameras(level, obstaclesData, placements, warn) {

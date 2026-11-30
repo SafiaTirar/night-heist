@@ -91,6 +91,27 @@ class Path {
     return p5.Vector.dist(pos, this.getNearestPoint(pos));
   }
 
+  getNearestPointIndex(pos) {
+    let nearestIndex = 0;
+    let nearestDistanceSq = Infinity;
+    for (let i = 0; i < this.points.length; i++) {
+      const dx = pos.x - this.points[i].x;
+      const dy = pos.y - this.points[i].y;
+      const distanceSq = dx * dx + dy * dy;
+      if (distanceSq < nearestDistanceSq) {
+        nearestDistanceSq = distanceSq;
+        nearestIndex = i;
+      }
+    }
+    return nearestIndex;
+  }
+
+  getPointAhead(pos, offset) {
+    if (this.points.length === 0) return pos.copy();
+    const index = (this.getNearestPointIndex(pos) + offset) % this.points.length;
+    return this.points[index].copy();
+  }
+
   distancePointToSegment(point, start, end) {
     const segmentX = end.x - start.x;
     const segmentY = end.y - start.y;

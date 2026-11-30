@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **Livrables — publication GitHub Pages préparée**
-- Dernière tâche terminée : publication statique depuis `main` et `/(root)`, avec validation sous `/night-heist/`
+- Phase en cours : **J1 — gardes débloqués et vitrines visibles**
+- Dernière tâche terminée : correction des impasses `follow`/`avoid`, cibles sûres et vitrine haute du niveau 1
 - Prochaine tâche suggérée : activer Pages dans les réglages GitHub puis vérifier l'URL publique ; captures vidéo ensuite
 - Lien du jeu prévu : `https://safiatirar.github.io/night-heist/` (pas encore confirmé en production)
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #24 — 2026-11-30 — Codex / GPT-5 — J1
+- **Tâche** : empêcher les gardes de rester collés aux vitrines et rendre entièrement visible la vitrine haute du niveau 1.
+- **Fichiers créés** : `tools/guard_stuck_test.mjs`, captures `docs/traces/j1-{before,after}-top-display*.png`.
+- **Fichiers modifiés** : `config.js`, `core/path.js`, `entities/guard.js`, `systems/levelManager.js`, `systems/hud.js`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun comportement de `Vehicle` réécrit ; profils existants pilotés par `BehaviorManager.setProfile/changeWeight` pendant le déblocage.
+- **Paramètres ajoutés dans config.js** : cibles +6 px hors zone d'évitement ; blocage 25 %/1,5 s, avoid ×0,5 et wander 0,6 pendant 1 s, saut à 3 s ; marges chemin 10 px/vitrine 40 px et HUD 8 px.
+- **Comment tester** : serveur sur le port 8000, puis `node tools/guard_stuck_test.mjs` et `node tools/smoke_test.mjs` avant chaque push.
+- **Ça marche** : cinq niveaux valides ; 180 s/niveau, lenteur maximale 1,917 s ; 20 scénarios vitrines, immobilité maximale 2 s ; collecte N1 4/4 ; sommet du sprite à 109,17 px pour un minimum de 72 aux largeurs 900/1288/1920 ; 133,71 FPS au test J1, 130,21 FPS au smoke test et aucune erreur console.
+- **Ça ne marche pas / limites** : à 1288×941, le déplacement N1 requis pour cumuler visibilité et 96 px de séparation est 73,4 px ; 60 px laisseraient 12,5 px de déficit, donc cette seule correction dépasse la borne demandée.
+- **Décisions prises et pourquoi** : toutes les cibles d'enquête, dernière vue et retour sont reprojetées avec `findProjection`; une enquête arrivée n'est plus prolongée indéfiniment par le même bruit ; le validateur inclut vitrines, sprite et flood fill.
+- **Temps passé (estimé)** : 120 min — **Difficulté (1-5)** : 5
+- **Pour le README** : les gardes détectent maintenant une impasse de steering et se dégagent sans nouveau comportement ni modification du noyau du cours.
+- **Commit** : `fix: guards no longer stick to display cases + visible top display + stuck test`
 
 ### #23 — 2026-11-30 — Codex / GPT-5 — Livrables
 - **Tâche** : préparer le dépôt pour une publication GitHub Pages depuis la racine sans modifier le jeu.

@@ -286,7 +286,7 @@ class Hud {
       lines.push(`${name}: ${value}`);
     }
     for (let i = 0; i < guards.length; i++) {
-      lines.push(`G${i + 1} ${guards[i].state} · v ${guards[i].vel.mag().toFixed(2)}`);
+      lines.push(`G${i + 1} ${guards[i].state} · v ${guards[i].vel.mag().toFixed(2)} · déblocages ${guards[i].unstuckCount}`);
     }
     return lines;
   }
