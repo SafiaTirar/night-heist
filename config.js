@@ -121,6 +121,7 @@ const CONFIG = {
   },
   loot: {
     pickupRadius: 18,
+    displayRadius: 32,
     displayReach: 34,
     visualRadius: 9,
     pulseAmount: 0.18,
@@ -184,11 +185,38 @@ const CONFIG = {
   },
   camera: {
     size: 12,
-    fillRate: 0.65,
+    fillRate: 0.7,
+    nearFillMult: 3,
+    farFillMult: 0.8,
+    instantRadiusRatio: 0.3,
     cooldown: 5,
-    alertRadius: 360,
-    alertJump: 0.12,
+    alertRadius: 504,
+    alertJump: 0.15,
     sweepSpeedMult: 1,
+    suspiciousThreshold: 0.3,
+    linkDuration: 1.5,
+    hudDuration: 2.5,
+    markerDuration: 3,
+    alertPulseSpeed: 0.14,
+    alertPulseMin: 0.72,
+    alertPulseMax: 1,
+    linkDashLength: 8,
+    linkDashGap: 7,
+    linkDashSpeed: 1.6,
+    markerRadius: 24,
+    markerPulseAmount: 0.18,
+    markerStrokeWeight: 3,
+    statusOffsetY: 27,
+    statusGaugeWidth: 34,
+    statusGaugeHeight: 5,
+    statusBubbleScale: 1.2,
+    statusStrokeWeight: 1.2,
+    bannerText: "Caméra : intrus repéré !",
+    bannerWidth: 310,
+    bannerHeight: 42,
+    bannerY: 24,
+    bannerColor: [127, 29, 29, 225],
+    bannerTextColor: "#fff7ed",
     gaugeOffsetY: 24,
     debugArcRadius: 54,
     debugTextOffset: 18,
@@ -201,7 +229,7 @@ const CONFIG = {
     ledTrackingColor: "#fb923c",
     ledAlertColor: "#ef4444",
     lightIdleColor: [180, 220, 255, 0.12],
-    lightAlertColor: [255, 85, 85, 0.2],
+    lightAlertColor: [255, 32, 32, 0.48],
     lightCore: 0.16,
     haloRadius: 28,
     validationSamples: 36,
@@ -522,6 +550,17 @@ const CONFIG = {
     wallSeamFade: 24,
     baseOffset: 0.3,
     maxSpriteHeightRatio: 2.2,
+    lootAuraColor: [168, 85, 247],
+    lootAuraMinAlpha: 0.25,
+    lootAuraMaxAlpha: 0.5,
+    lootAuraPulseSpeed: 0.08,
+    lootAuraRadiusRatio: 1.4,
+    lootAuraVerticalRatio: 0.48,
+    lootSparkleSize: 9,
+    lootSparkleMinimum: 0.45,
+    lootSparklePulseSpeed: 0.13,
+    lootSparkleStrokeWeight: 1.5,
+    lootSparkleHeightRatio: 0.55,
     guardBeamColor: [255, 196, 107],
     guardBeamIntensity: 1,
     spriteWaves: false,
@@ -574,6 +613,9 @@ const CONFIG = {
     defaultObstacleKinds: [
       "plant", "roundTable", "statue", "pillar", "displayCase",
       "fountain", "vase",
+    ],
+    decorativeDisplayReplacements: [
+      "urn", "statue", "column", "roundTable", "plant",
     ],
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     hudTitleSize: 15,
@@ -701,6 +743,7 @@ const CONFIG = {
       guardBeamIntensity: { min: 0, max: 2, step: 0.05, decimals: 2 },
       timeScale: { min: 0.5, max: 3, step: 0.1, decimals: 1 },
       cameraFillRate: { min: 0.05, max: 3, step: 0.05, decimals: 2 },
+      cameraInstantRadiusRatio: { min: 0.05, max: 0.6, step: 0.05, decimals: 2 },
       cameraCooldown: { min: 0, max: 15, step: 0.5, decimals: 1 },
       cameraAlertRadius: { min: 50, max: 800, step: 10, decimals: 0 },
       cameraAlertJump: { min: 0, max: 0.5, step: 0.01, decimals: 2 },
@@ -723,10 +766,17 @@ const CONFIG = {
 for (let levelIndex = 0; levelIndex < CONFIG.levels.length; levelIndex++) {
   const levelObstacles = CONFIG.levels[levelIndex].obstacles;
   for (let obstacleIndex = 0; obstacleIndex < levelObstacles.length; obstacleIndex++) {
-    levelObstacles[obstacleIndex].kind = levelObstacles[obstacleIndex].kind ??
+    let kind = levelObstacles[obstacleIndex].kind ??
       CONFIG.art.defaultObstacleKinds[
         obstacleIndex % CONFIG.art.defaultObstacleKinds.length
       ];
+    if (kind === "displayCase" || kind === "display") {
+      kind = CONFIG.art.decorativeDisplayReplacements[
+        (levelIndex + obstacleIndex) %
+          CONFIG.art.decorativeDisplayReplacements.length
+      ];
+    }
+    levelObstacles[obstacleIndex].kind = kind;
   }
   CONFIG.levels[levelIndex].decor = {
     carpets: [

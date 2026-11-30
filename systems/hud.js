@@ -2,6 +2,10 @@ class Hud {
   constructor() {
     this.debugScroll = 0;
     this.debugContentHeight = 0;
+    this.cameraBannerUntil = 0;
+    GAME_EVENTS.on("cameraAlert", () => {
+      this.cameraBannerUntil = millis() + CONFIG.camera.hudDuration * 1000;
+    });
   }
 
   draw(gameState, levelManager, thief, collectedLoot, totalLoot, coinsRemaining) {
@@ -71,9 +75,38 @@ class Hud {
     text("Sprint : clic maintenu ou X", barX, staminaY + hud.alertHeight + 5);
     pop();
 
+    this.drawCameraBanner();
+
     if (gameState.status === "won" || gameState.status === "lost") {
       this.drawEndScreen(gameState, levelManager);
     }
+  }
+
+  drawCameraBanner() {
+    if (millis() >= this.cameraBannerUntil) return;
+    const x = width * 0.5 - CONFIG.camera.bannerWidth * 0.5;
+    push();
+    noStroke();
+    fill(...CONFIG.camera.bannerColor);
+    rect(
+      x,
+      CONFIG.camera.bannerY,
+      CONFIG.camera.bannerWidth,
+      CONFIG.camera.bannerHeight,
+      8
+    );
+    fill(CONFIG.camera.bannerTextColor);
+    textFont(CONFIG.art.fontFamily);
+    textStyle(BOLD);
+    textAlign(CENTER, CENTER);
+    textSize(CONFIG.art.hudTextSize);
+    text(
+      CONFIG.camera.bannerText,
+      width * 0.5,
+      CONFIG.camera.bannerY + CONFIG.camera.bannerHeight * 0.5
+    );
+    textStyle(NORMAL);
+    pop();
   }
 
   drawGemIcon(x, y) {

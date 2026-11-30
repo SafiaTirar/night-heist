@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **G2 — personnages en sprites et faisceaux ambrés terminé**
-- Dernière tâche terminée : sprites directionnels/animés du voleur et des gardes, lampes alignées et cônes ambrés
+- Phase en cours : **H1 — vitrines lisibles et conséquences caméra terminé**
+- Dernière tâche terminée : suppression des vitrines leurres, aura de butin, détection caméra renforcée et garde dépêché
 - Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #20 — 2026-11-30 — Codex / GPT-5 — H1
+- **Tâche** : supprimer les vitrines décoratives trompeuses et donner aux alertes caméra des conséquences mesurables et lisibles.
+- **Fichiers créés** : `tools/audit_h1.mjs`, `tools/smoke_test.mjs`, `docs/traces/h1-n1-loot.png`, `docs/traces/h1-n3-camera-alert.png`.
+- **Fichiers modifiés** : `config.js`, `systems/levelManager.js`, `render/propRenderer.js`, `entities/securityCamera.js`, `systems/lightingSystem.js`, `systems/hud.js`, `systems/adminPanel.js`, `sketch.js`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun steering behavior ; gameplay modifié seulement pour la détection, la propagation et le saut d'alerte des caméras.
+- **Paramètres ajoutés dans config.js** : aura/éclat du butin, rayon de vitrine, courbe et seuil caméra, rayon 504, saut 0,15, durées/couleurs des feedbacks.
+- **Comment tester** : N1 doit afficher quatre vitrines auréolées ; N3 traverser une caméra en marche/Shift/sprint, puis observer le garde, le bandeau, le marqueur et D/A.
+- **Ça marche** : cinq niveaux valides, 20 butins atteignables et vitrines vidées, marche 0,983 s → alarme, Shift → aucune, sprint 0,017 s → alarme, garde 278→20 px, N5 59,96 FPS, aucune erreur.
+- **Ça ne marche pas / limites** : restitution sonore à confirmer sur haut-parleurs réels ; le test headless vérifie les événements, pas la perception du volume.
+- **Décisions prises et pourquoi** : les meubles décoratifs gardent leur rayon mais changent de kind ; la caméra copie la position et ne pilote jamais directement le mouvement du garde.
+- **Temps passé (estimé)** : 120 min — **Difficulté (1-5)** : 5
+- **Pour le README** : une caméra déclenche désormais une enquête réelle vers une position figée, avec feedback complet, tandis que chaque vitrine signale un vrai butin.
+- **Commit** : `fix: remove decoy display cases + loot aura + camera alert propagation and feedback`
 
 ### #19 — 2026-11-30 — Codex / GPT-5 — G2
 - **Tâche** : intégrer les sprites directionnels des personnages, leurs états visuels et les faisceaux ambrés sans changer le gameplay.

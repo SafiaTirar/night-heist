@@ -472,6 +472,9 @@ class AdminPanel {
     this.addSlider("Vitesse remplissage", ranges.cameraFillRate,
       () => CONFIG.camera.fillRate,
       (value) => { CONFIG.camera.fillRate = value; });
+    this.addSlider("Détection instantanée", ranges.cameraInstantRadiusRatio,
+      () => CONFIG.camera.instantRadiusRatio,
+      (value) => { CONFIG.camera.instantRadiusRatio = value; });
     this.addSlider("Cooldown", ranges.cameraCooldown,
       () => CONFIG.camera.cooldown,
       (value) => { CONFIG.camera.cooldown = value; });

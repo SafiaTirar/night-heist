@@ -311,17 +311,25 @@ class LightingSystem {
         "visionAngle",
         CONFIG.detection.visionAngle
       ) * 0.5);
-      const color = camera.cooldownRemaining > 0 || camera.alertedThisFrame
+      const alerting = camera.cooldownRemaining > 0 || camera.alertedThisFrame;
+      const color = alerting
         ? CONFIG.camera.lightAlertColor
         : CONFIG.camera.lightIdleColor;
+      const pulse = alerting
+        ? lerp(
+          CONFIG.camera.alertPulseMin,
+          CONFIG.camera.alertPulseMax,
+          (Math.sin(frameCount * CONFIG.camera.alertPulseSpeed) + 1) * 0.5
+        )
+        : 1;
       const gradient = context.createRadialGradient(
         camera.pos.x, camera.pos.y, 0,
         camera.pos.x, camera.pos.y, radius
       );
       gradient.addColorStop(0,
-        `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3]})`);
+        `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] * pulse})`);
       gradient.addColorStop(CONFIG.camera.lightCore,
-        `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] * 0.75})`);
+        `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3] * 0.75 * pulse})`);
       gradient.addColorStop(1,
         `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
       context.save();

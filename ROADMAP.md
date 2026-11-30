@@ -90,6 +90,9 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 **Journal perso** : quel est le point le plus délicat entre deux états, et comment l'as-tu réglé ?
 
 ## Phase 4 — Boucle de jeu complète
+
+- [x] Une vitrine par butin, aura violette et bascule vers `display_empty`
+- [x] Atteignabilité des vingt butins validée par flood fill à portée réelle
 **Objectif** : une vraie partie, du début à la fin.
 
 - [ ] `Loot`, `ExitZone`, jauge d'alerte globale
@@ -118,7 +121,8 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 
 - [ ] `Dog extends Vehicle` : `wander`, suit la trace du voleur (points de `thief.path`), `pursue`, `separate`, `avoid`
 - [x] `SecurityCamera extends Vehicle` (`maxSpeed = 0`), balayage, cône, alerte
-- [x] Alerte caméra vers les gardes proches (`alertRadius`)
+- [x] Alerte caméra vers le garde le plus proche et les gardes dans `alertRadius`
+- [x] Feedback caméra : cône rouge, LED/jauge, lien, marqueur, HUD et sons événementiels
 - [ ] **`offsetPursue`** dans `Guard` : encerclement autour de la position prédite du voleur, décalage `360° / n`
 - [ ] Debug : trace de flair, points d'encerclement
 

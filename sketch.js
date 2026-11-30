@@ -322,14 +322,38 @@ function configureGameEvents() {
     gameState.lose("capturé");
   });
   GAME_EVENTS.on("cameraAlert", ({ camera, position }) => {
+    const frozenPosition = position.copy();
+    let dispatchedGuard = null;
+    let closestDistanceSq = Infinity;
     for (let i = 0; i < guards.length; i++) {
       const guard = guards[i];
-      if (guard.state !== "CHASE" &&
-          p5.Vector.dist(camera.pos, guard.pos) <= CONFIG.camera.alertRadius) {
-        guard.setInvestigationPoint(position);
-        guard.changeState("INVESTIGATE");
+      if (guard.state === "CHASE") continue;
+      const dx = guard.pos.x - frozenPosition.x;
+      const dy = guard.pos.y - frozenPosition.y;
+      const distanceSq = dx * dx + dy * dy;
+      if (distanceSq < closestDistanceSq) {
+        closestDistanceSq = distanceSq;
+        dispatchedGuard = guard;
       }
     }
+    const alertedGuards = [];
+    for (let i = 0; i < guards.length; i++) {
+      const guard = guards[i];
+      const inCameraRadius = guard.state !== "CHASE" &&
+        p5.Vector.dist(camera.pos, guard.pos) <= CONFIG.camera.alertRadius;
+      if (guard !== dispatchedGuard && !inCameraRadius) continue;
+      guard.setInvestigationPoint(frozenPosition);
+      guard.changeState("INVESTIGATE");
+      alertedGuards.push(guard);
+    }
+    const dispatchedGuardId = dispatchedGuard
+      ? guards.indexOf(dispatchedGuard) + 1
+      : null;
+    camera.setAlertFeedback(
+      frozenPosition,
+      alertedGuards,
+      dispatchedGuardId
+    );
     gameState.addAlert(CONFIG.camera.alertJump);
   });
 }

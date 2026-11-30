@@ -32,10 +32,20 @@ class PropRenderer {
     if (spriteName && this.drawObstacleSprite(obstacle, spriteName)) return;
     const radius = obstacle.r_pourDessin;
     const graphic = this.getObstacleGraphic(obstacle.kind, radius);
+    const hasLoot = (obstacle.kind === "display" || obstacle.kind === "displayCase") &&
+      obstacle.loot && !obstacle.loot.collected;
     push();
+    if (hasLoot) this.drawLootDisplayAura(obstacle, obstacle.pos.y);
     imageMode(CENTER);
     image(graphic, obstacle.pos.x, obstacle.pos.y);
     imageMode(CORNER);
+    if (hasLoot) {
+      this.drawLootDisplaySparkle(
+        obstacle.pos.x,
+        obstacle.pos.y - radius * CONFIG.art.reliefHeight,
+        obstacle.loot.lootIndex
+      );
+    }
     if (obstacle.kind === "fountain") this.drawFountainWater(obstacle);
     if (obstacle.kind === "displayCase") this.drawDisplayReflection(obstacle);
     pop();
@@ -65,12 +75,22 @@ class PropRenderer {
       this.spriteCache.set(key, graphic);
     }
     const baseY = obstacle.pos.y + CONFIG.art.baseOffset * r;
+    const hasLoot = (obstacle.kind === "display" || obstacle.kind === "displayCase") &&
+      obstacle.loot && !obstacle.loot.collected;
     push();
+    if (hasLoot) this.drawLootDisplayAura(obstacle, baseY);
     noStroke(); fill(0, 0, 0, 65);
     ellipse(obstacle.pos.x, baseY, r * 1.75, r * 0.72);
     imageMode(CENTER);
     image(graphic, obstacle.pos.x, baseY - graphic.height * 0.5);
     imageMode(CORNER);
+    if (hasLoot) {
+      this.drawLootDisplaySparkle(
+        obstacle.pos.x,
+        baseY - graphic.height * CONFIG.art.lootSparkleHeightRatio,
+        obstacle.loot.lootIndex
+      );
+    }
     if (CONFIG.art.spriteReflections &&
         (obstacle.kind === "display" || obstacle.kind === "displayCase") &&
         !obstacle.loot?.collected) {
@@ -82,6 +102,46 @@ class PropRenderer {
     }
     pop();
     return true;
+  }
+
+  drawLootDisplayAura(obstacle, baseY) {
+    const pulse = (Math.sin(
+      frameCount * CONFIG.art.lootAuraPulseSpeed + obstacle.loot.lootIndex
+    ) + 1) * 0.5;
+    const opacity = lerp(
+      CONFIG.art.lootAuraMinAlpha,
+      CONFIG.art.lootAuraMaxAlpha,
+      pulse
+    );
+    const diameter = obstacle.r_pourDessin *
+      CONFIG.art.lootAuraRadiusRatio * 2;
+    const color = CONFIG.art.lootAuraColor;
+    drawingContext.save();
+    drawingContext.globalCompositeOperation = "lighter";
+    noStroke();
+    fill(color[0], color[1], color[2], opacity * 255);
+    ellipse(
+      obstacle.pos.x,
+      baseY,
+      diameter,
+      diameter * CONFIG.art.lootAuraVerticalRatio
+    );
+    drawingContext.restore();
+  }
+
+  drawLootDisplaySparkle(x, y, index) {
+    const pulse = CONFIG.art.lootSparkleMinimum +
+      (1 - CONFIG.art.lootSparkleMinimum) * Math.abs(Math.sin(
+      frameCount * CONFIG.art.lootSparklePulseSpeed + index
+      ));
+    const size = CONFIG.art.lootSparkleSize * pulse;
+    push();
+    drawingContext.globalCompositeOperation = "lighter";
+    stroke(250, 230, 255, 235 * pulse);
+    strokeWeight(CONFIG.art.lootSparkleStrokeWeight);
+    line(x - size, y, x + size, y);
+    line(x, y - size, x, y + size);
+    pop();
   }
 
   validateReliefBounds() {

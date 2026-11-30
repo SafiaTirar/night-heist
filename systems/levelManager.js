@@ -89,7 +89,7 @@ class LevelManager {
       const display = new Obstacle(
         loot.pos.x,
         loot.pos.y,
-        32,
+        CONFIG.loot.displayRadius,
         CONFIG.level.obstacleColors[lootIndex % CONFIG.level.obstacleColors.length],
         "display"
       );
@@ -259,6 +259,7 @@ class LevelManager {
       }
     }
 
+    const displayAudit = this.validateDisplays(level, warn);
     const cameraCases = this.validateCameras(
       level,
       scaledObstacles,
@@ -274,7 +275,33 @@ class LevelManager {
       level: index + 1,
       valid: warnings.length === 0,
       warnings,
+      displayAudit,
       cameraCases,
+    };
+  }
+
+  validateDisplays(level, warn) {
+    const decorative = [];
+    for (let index = 0; index < level.obstacles.length; index++) {
+      const obstacle = level.obstacles[index];
+      if (obstacle.kind === "display" || obstacle.kind === "displayCase") {
+        decorative.push({
+          index: index + 1,
+          x: obstacle.x,
+          y: obstacle.y,
+          kind: obstacle.kind,
+        });
+      }
+    }
+    const displayCount = level.loot.length + decorative.length;
+    if (displayCount !== level.loot.length) {
+      warn(`vitrines ${displayCount} != butins ${level.loot.length}; ` +
+        `décoratives=${JSON.stringify(decorative)}`);
+    }
+    return {
+      displayCount,
+      lootCount: level.loot.length,
+      decorative,
     };
   }
 
@@ -472,13 +499,20 @@ class LevelManager {
     const size = CONFIG.level.pathGridSize;
     const columns = Math.floor(width / size);
     const rows = Math.floor(height / size);
+    const displayObstacles = level.loot.map((loot) => ({
+      x: loot.x * width,
+      y: loot.y * height,
+      r: CONFIG.loot.displayRadius,
+    }));
+    const allObstacles = obstaclesData.concat(displayObstacles);
     const isFree = (column, row) => {
       const x = column * size + size * 0.5;
       const y = row * size + size * 0.5;
-      for (let i = 0; i < obstaclesData.length; i++) {
-        const obstacle = obstaclesData[i];
+      if (y < this.wallHeight() + CONFIG.thief.size) return false;
+      for (let i = 0; i < allObstacles.length; i++) {
+        const obstacle = allObstacles[i];
         if (Math.hypot(x - obstacle.x, y - obstacle.y) <=
-            obstacle.r + CONFIG.avoid.detectionWidth) return false;
+            obstacle.r + CONFIG.thief.size) return false;
       }
       return true;
     };
@@ -506,12 +540,27 @@ class LevelManager {
         }
       }
     }
-    for (let i = 1; i < placements.length; i++) {
-      const column = constrain(Math.floor(placements[i].point.x / size), 0, columns - 1);
-      const row = constrain(Math.floor(placements[i].point.y / size), 0, rows - 1);
-      if (!visited.has(`${column},${row}`)) {
-        warn(`${placements[i].name} inaccessible par flood fill`);
+    for (let i = 0; i < level.loot.length; i++) {
+      const target = placements[i + 1].point;
+      const pickupDistance = CONFIG.loot.displayRadius + CONFIG.loot.displayReach;
+      let reachable = false;
+      for (let cursor = 0; cursor < queue.length && !reachable; cursor++) {
+        const [column, row] = queue[cursor];
+        const x = column * size + size * 0.5;
+        const y = row * size + size * 0.5;
+        reachable = Math.hypot(x - target.x, y - target.y) <= pickupDistance;
       }
+      if (!reachable) warn(`butin ${i + 1} inaccessible par flood fill à portée`);
+    }
+    const exitPlacement = placements[placements.length - 1];
+    const exitColumn = constrain(
+      Math.floor(exitPlacement.point.x / size), 0, columns - 1
+    );
+    const exitRow = constrain(
+      Math.floor(exitPlacement.point.y / size), 0, rows - 1
+    );
+    if (!visited.has(`${exitColumn},${exitRow}`)) {
+      warn(`${exitPlacement.name} inaccessible par flood fill`);
     }
   }
 
