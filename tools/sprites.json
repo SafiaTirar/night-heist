@@ -13,6 +13,7 @@
   {"name":"carpet_navy_gold","background":"alpha","kind":"carpet","maxWidth":512},
   {"name":"floor_marble","background":"none","kind":"floor"},
   {"name":"wall_strip","background":"none","kind":"wall"},
+  {"name":"menu_bg","background":"none","kind":"background","maxWidth":1920,"maxHeight":1080},
   {"name":"thief_down","background":"auto","kind":"character","character":"thief","direction":"down","maxHeight":256,"tolerance":95},
   {"name":"thief_up","background":"auto","kind":"character","character":"thief","direction":"up","maxHeight":256,"tolerance":95},
   {"name":"thief_right","background":"auto","kind":"character","character":"thief","direction":"right","maxHeight":256,"tolerance":95},

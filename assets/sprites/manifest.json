@@ -96,6 +96,14 @@
       "anchorY": 189,
       "fringePercent": 0.0
     },
+    "menu_bg": {
+      "w": 1672,
+      "h": 941,
+      "baseW": 1672,
+      "anchorX": 836.0,
+      "anchorY": 941,
+      "fringePercent": 0.0
+    },
     "thief_down": {
       "w": 128,
       "h": 256,

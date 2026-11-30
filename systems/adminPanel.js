@@ -354,6 +354,23 @@ class AdminPanel {
     );
 
     this.addGroup("Rendu");
+    this.addGroup("Interface");
+    this.addSlider("Hauteur HUD", ranges.hudHeight,
+      () => CONFIG.ui.hudHeight,
+      (value) => {
+        CONFIG.ui.hudHeight = value;
+        hud.rebuild();
+        floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+      });
+    this.addSlider("Opacité HUD", ranges.hudOpacity,
+      () => CONFIG.ui.hudOpacity,
+      (value) => { CONFIG.ui.hudOpacity = value; hud.rebuild(); });
+    this.addSlider("Durée aide", ranges.helpDuration,
+      () => CONFIG.ui.helpDuration,
+      (value) => { CONFIG.ui.helpDuration = value; });
+    this.addSlider("Flou panneau", ranges.panelBlur,
+      () => CONFIG.ui.panelBlur,
+      (value) => { CONFIG.ui.panelBlur = value; });
     this.addToggle(
       "Vue illustrée",
       () => CONFIG.art.enabled,

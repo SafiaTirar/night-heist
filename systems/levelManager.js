@@ -12,8 +12,12 @@ class LevelManager {
     return Math.min(CONFIG.art.wallHeight, height * CONFIG.art.wallMaxHeightRatio);
   }
 
+  playableTop() {
+    return CONFIG.ui.hudHeight + this.wallHeight();
+  }
+
   topBoundaryForce(vehicle) {
-    if (vehicle.pos.y >= this.wallHeight()) return createVector(0, 0);
+    if (vehicle.pos.y >= this.playableTop()) return createVector(0, 0);
     const desired = createVector(vehicle.vel.x, vehicle.maxSpeed).setMag(vehicle.maxSpeed);
     return p5.Vector.sub(desired, vehicle.vel).limit(vehicle.maxForce);
   }
@@ -213,6 +217,19 @@ class LevelManager {
         point: { x: level.exit.x * width, y: level.exit.y * height },
       },
     ];
+    for (let pathIndex = 0; pathIndex < sampledPaths.length; pathIndex++) {
+      const topPoint = sampledPaths[pathIndex].reduce(
+        (minimum, point) => Math.min(minimum, point.y), Infinity);
+      if (topPoint < this.playableTop()) {
+        warn(`chemin ${pathIndex} au-dessus de la marge jouable: ` +
+          `${topPoint.toFixed(1)}px < ${this.playableTop().toFixed(1)}px`);
+      }
+    }
+    for (let placementIndex = 0; placementIndex < placements.length; placementIndex++) {
+      if (placements[placementIndex].point.y < this.playableTop()) {
+        warn(`${placements[placementIndex].name} au-dessus de la marge jouable`);
+      }
+    }
     for (let placementIndex = 0; placementIndex < placements.length; placementIndex++) {
       const placement = placements[placementIndex];
       for (let obstacleIndex = 0; obstacleIndex < scaledObstacles.length; obstacleIndex++) {
@@ -508,7 +525,7 @@ class LevelManager {
     const isFree = (column, row) => {
       const x = column * size + size * 0.5;
       const y = row * size + size * 0.5;
-      if (y < this.wallHeight() + CONFIG.thief.size) return false;
+      if (y < this.playableTop() + CONFIG.thief.size) return false;
       for (let i = 0; i < allObstacles.length; i++) {
         const obstacle = allObstacles[i];
         if (Math.hypot(x - obstacle.x, y - obstacle.y) <=

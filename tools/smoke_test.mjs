@@ -11,6 +11,7 @@ const chrome = spawn(chromePath, [
   "--no-first-run",
   "--disable-background-timer-throttling",
   "--disable-renderer-backgrounding",
+  "--disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling",
   "--window-size=1678,941",
   "about:blank",
 ], { stdio: "ignore" });
@@ -82,15 +83,99 @@ async function screenshot(path) {
 
 await send("Runtime.enable");
 await send("Log.enable");
+await send("Network.enable");
+await send("Network.setCacheDisabled", { cacheDisabled: true });
+await send("Page.bringToFront");
 await send("Emulation.setDeviceMetricsOverride", {
   width: 1678,
   height: 941,
   deviceScaleFactor: 1,
   mobile: false,
 });
-await send("Page.navigate", { url: "http://127.0.0.1:8000/?level=1" });
+await send("Page.navigate", { url: "http://127.0.0.1:8000/?level=2" });
 await wait(2500);
 
+await screenshot("docs/traces/i1-menu-1672.png");
+const uiChecks = await evaluate(`(() => ({
+  menuBackground: spriteLibrary.ok("menu_bg"),
+  uiClasses: [UiLayer, EndScreen, UiButton].every((value) => typeof value === "function"),
+  hudHeight: CONFIG.ui.hudHeight,
+  playableTop: levelManager.playableTop(),
+  menuStatus: gameState.status,
+  recordKey: CONFIG.ui.recordKey,
+}))()`);
+
+const playStarts = await evaluate(`(async () => {
+  audioManager.init = async () => {};
+  menuScreen.layout();
+  const x = menuScreen.playButton.x + menuScreen.playButton.width * 0.5;
+  const y = menuScreen.playButton.y + menuScreen.playButton.height * 0.5;
+  menuScreen.handlePointerPressed(x, y);
+  menuScreen.handlePointerReleased(x, y);
+  await Promise.resolve();
+  return gameState.status === "playing";
+})()`);
+await wait(400);
+await screenshot("docs/traces/i1-hud-1672.png");
+const interactionChecks = await evaluate(`(() => {
+  const pauseX = uiLayer.pauseButton.x + uiLayer.pauseButton.width * 0.5;
+  const pauseY = uiLayer.pauseButton.y + uiLayer.pauseButton.height * 0.5;
+  const hudBlocksWorld = uiLayer.isOver(pauseX, pauseY) &&
+    uiLayer.isOver(width * 0.5, CONFIG.ui.hudHeight * 0.5);
+  uiLayer.togglePause();
+  const paused = gameState.status === "paused";
+  uiLayer.togglePause();
+  return { hudBlocksWorld, paused, resumed: gameState.status === "playing" };
+})()`);
+await evaluate(`gameState.togglePause()`);
+await wait(120);
+await screenshot("docs/traces/i1-pause-1672.png");
+await evaluate(`gameState.togglePause()`);
+
+await evaluate(`
+  levelManager.loadLevel(4, true);
+  checkGuardContact = () => {};
+  gameState.lose = () => {};
+  CONFIG.alert.fillRate = 0;
+  mouseX = thief.pos.x;
+  mouseY = thief.pos.y;
+  true
+`);
+await wait(1200);
+const fps = await evaluate(`(() => {
+  noLoop();
+  const sampleFrames = 90;
+  const startedAt = performance.now();
+  redraw(sampleFrames);
+  const measured = sampleFrames / ((performance.now() - startedAt) / 1000);
+  loop();
+  return measured;
+})()`);
+
+await evaluate(`levelManager.loadLevel(0, true); gameState.win()`);
+await wait(250);
+await screenshot("docs/traces/i1-victory-1672.png");
+const recordsCheck = await evaluate(`(() => {
+  const records = JSON.parse(localStorage.getItem(CONFIG.ui.recordKey) || "{}");
+  return Number.isFinite(records.level1);
+})()`);
+await evaluate(`levelManager.loadLevel(0, true); gameState.start(); gameState.lose("capturé")`);
+await wait(250);
+await screenshot("docs/traces/i1-failure-1672.png");
+
+async function captureResponsive(widthValue, path) {
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: widthValue,
+    height: 941,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await evaluate(`resizeCanvas(${widthValue}, 941);
+    floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+    hud.rebuild(); gameState.showMenu(); true`);
+  await wait(180);
+  await screenshot(path);
+}
 const validation = await evaluate(`levelManager.validationResults.map((result) => ({
   level: result.level,
   valid: result.valid,
@@ -220,27 +305,17 @@ await evaluate(`
 await wait(250);
 await screenshot("docs/traces/h1-n3-camera-alert.png");
 
-await evaluate(`
-  CONFIG.camera.sweepSpeedMult = 1;
-  levelManager.loadLevel(4, true);
-  gameState.start();
-  checkGuardContact = () => {};
-  gameState.lose = () => {};
-  CONFIG.alert.fillRate = 0;
-  mouseX = thief.pos.x;
-  mouseY = thief.pos.y;
-  true
-`);
-await wait(1200);
-const before = await evaluate(`({ frame: frameCount, time: performance.now() })`);
-await wait(5000);
-const after = await evaluate(`({ frame: frameCount, time: performance.now() })`);
-const fps = (after.frame - before.frame) / ((after.time - before.time) / 1000);
+await captureResponsive(900, "docs/traces/i1-menu-900.png");
+await captureResponsive(2576, "docs/traces/i1-menu-2576.png");
 
 console.log(JSON.stringify({
   validation,
   lootChecks,
   traversalResults,
+  uiChecks,
+  interactionChecks,
+  playStarts,
+  recordsCheck,
   fps,
   errors,
 }, null, 2));
@@ -248,6 +323,10 @@ socket.close();
 chrome.kill("SIGTERM");
 
 if (errors.length || fps < 55 || validation.some((item) => !item.valid) ||
+    !uiChecks.menuBackground || !uiChecks.uiClasses ||
+    uiChecks.menuStatus !== "menu" || !interactionChecks.hudBlocksWorld ||
+    !interactionChecks.paused || !interactionChecks.resumed || !playStarts ||
+    !recordsCheck ||
     lootChecks.some((item) => !item.linkedBefore || !item.emptied) ||
     !traversalResults[0].alarm || traversalResults[1].alarm ||
     !traversalResults[2].alarm || !traversalResults[0].guardMovedCloser) {

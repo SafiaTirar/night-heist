@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **H1 — vitrines lisibles et conséquences caméra terminé**
-- Dernière tâche terminée : suppression des vitrines leurres, aura de butin, détection caméra renforcée et garde dépêché
+- Phase en cours : **I1 — interface validée terminée**
+- Dernière tâche terminée : HUD horizontal, menu illustré, écrans pause/victoire/échec et marge haute jouable
 - Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -371,6 +371,20 @@ Format :
 - **Trace** : docs/traces/<fichier>.png (ou .mp4)
 - **Leçon** : ...
 ```
+
+### #21 — 2026-11-30 — Codex / GPT-5 — I1
+- **Tâche** : refaire toute l'interface d'après les quatre maquettes validées sans toucher aux règles de jeu.
+- **Fichiers créés** : `ui/uiButton.js`, `ui/endScreen.js`, `ui/uiLayer.js`, `assets/sprites/menu_bg.png`, captures `docs/traces/i1-*.png` et `docs/traces/compare-ui.png`.
+- **Fichiers modifiés** : `config.js`, `index.html`, `sketch.js`, HUD/menu/niveau/admin/audio, renderer du sol, pipeline sprites, smoke test, crédits, roadmap et présent journal.
+- **Comportements touchés** : aucun comportement de steering réécrit ; seule la limite haute appelle désormais la même force avec `hudHeight + wallHeight`.
+- **Paramètres ajoutés dans config.js** : groupe `CONFIG.ui` et plages Admin `hudHeight`, `hudOpacity`, `helpDuration`, `panelBlur`; mur 88 → 64 px.
+- **Comment tester** : menu puis JOUER/COMMANDES/SON ; en jeu cliquer PAUSE/SON et vérifier l'absence de sprint ; forcer victoire/échec ; tester Entrée, R, P, M, V, D, L, A ; exécuter `node tools/smoke_test.mjs`.
+- **Ça marche** : cinq niveaux valides sans avertissement, clic JOUER testé, panneaux et records testés, aucune erreur console, capacité N5 mesurée à 153,35 FPS par `redraw()` synchrone.
+- **Ça ne marche pas / limites** : les emblèmes et ornements restent plus simples que les maquettes ; le flou est simulé par couche sombre et ombre douce.
+- **Décisions prises et pourquoi** : UI en coordonnées écran ; `UiLayer` centralise les clics ; records isolés dans `localStorage`; marge haute partagée par tous les véhicules.
+- **Temps passé (estimé)** : 170 min — **Difficulté (1-5)** : 5
+- **Pour le README** : l'interface p5 reprend une direction artistique bleu nuit/or et protège le gameplay grâce à un hit-test central.
+- **Commit** : `ui: HUD bar, menu, end screens per validated mockups`
 
 ### 2026-11-28 — Poursuite perdue à la limite du cône — Phase 4
 - **Ce qu'on voulait** : une poursuite persistante tant que le voleur reste visible.

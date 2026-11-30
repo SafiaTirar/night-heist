@@ -3,115 +3,135 @@ class MenuScreen {
     this.gameState = gameState;
     this.audioManager = audioManager;
     this.events = events;
+    this.commandsOpen = false;
+    this.playButton = new UiButton("COMMENCER LE CASSE", () => this.startGame());
+    this.commandsButton = new UiButton("COMMANDES", () => {
+      this.commandsOpen = !this.commandsOpen;
+      this.events.emit("uiClick");
+    }, "secondary");
+    this.soundButton = new UiButton("SON", () => {
+      this.audioManager.toggleMute();
+      this.events.emit("uiClick");
+    }, "secondary");
+  }
+
+  layout() {
+    const buttonWidth = Math.min(270, width - 48);
+    const y = height * 0.61;
+    this.playButton.setBounds(width * 0.5 - buttonWidth * 0.5, y,
+      buttonWidth, 52);
+    this.commandsButton.setBounds(width * 0.5 - buttonWidth * 0.5,
+      y + 66, buttonWidth, 42);
+    this.soundButton.setBounds(width - 74, 18, 48, 38);
   }
 
   draw() {
-    const menu = CONFIG.menu;
-    background(CONFIG.window.backgroundColor);
-    this.drawDemo();
+    this.layout();
+    background(CONFIG.ui.navy);
+    const backdrop = spriteLibrary.get("menu_bg");
+    if (backdrop) this.drawCover(backdrop);
     push();
     noStroke();
-    fill(...menu.overlayColor);
+    fill(2, 8, 19, 142);
     rect(0, 0, width, height);
+    const gradient = drawingContext.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, "rgba(4,13,29,0.15)");
+    gradient.addColorStop(0.65, "rgba(4,13,29,0.35)");
+    gradient.addColorStop(1, "rgba(4,13,29,0.94)");
+    drawingContext.fillStyle = gradient;
+    drawingContext.fillRect(0, 0, width, height);
     textAlign(CENTER, CENTER);
-    fill(menu.titleColor);
-    textSize(menu.titleSize);
+    fill(CONFIG.ui.goldLight);
+    textFont("Georgia, 'Times New Roman', serif");
     textStyle(BOLD);
-    text(CONFIG.title, width * 0.5, height * 0.26);
-    textStyle(NORMAL);
-    textSize(menu.subtitleSize);
-    fill(menu.helpColor);
-    text(menu.subtitle, width * 0.5, height * 0.35);
-    this.drawButton();
-    textSize(menu.helpSize);
-    textLeading(menu.helpSize * 1.55);
-    text(
-      "Souris : se déplacer   ·   Shift : furtif   ·   Clic maintenu ou X : sprint\n" +
-      "Espace : pièce   ·   P : pause   ·   M : muet   ·   R : rejouer\n" +
-      "D : debug   ·   A : admin",
-      width * 0.5,
-      height * 0.7
-    );
-    pop();
-  }
-
-  drawDemo() {
-    const menu = CONFIG.menu;
-    const time = millis() * menu.demoSpeed;
-    const centerX = width * 0.5;
-    const centerY = height * 0.5;
-    push();
-    noFill();
-    stroke(menu.accentColor);
-    strokeWeight(2);
-    ellipse(centerX, centerY, menu.demoRadius * 2, menu.demoRadius);
+    textSize(Math.min(74, width * 0.075));
+    text(CONFIG.title, width * 0.5, height * 0.24);
+    stroke(CONFIG.ui.gold);
+    strokeWeight(1);
+    line(width * 0.5 - 170, height * 0.31, width * 0.5 + 170, height * 0.31);
     noStroke();
-    fill(menu.titleColor);
-    circle(
-      centerX + Math.cos(time) * menu.demoRadius,
-      centerY + Math.sin(time) * menu.demoRadius * 0.5,
-      CONFIG.thief.size * 2
-    );
-    fill(menu.guardColor);
-    for (let i = 0; i < 3; i++) {
-      const angle = time + TWO_PI * i / 3 + PI;
-      circle(
-        centerX + Math.cos(angle) * menu.demoRadius,
-        centerY + Math.sin(angle) * menu.demoRadius * 0.5,
-        CONFIG.guard.size * 2
-      );
-    }
+    fill(CONFIG.ui.ivory);
+    textStyle(NORMAL);
+    textSize(Math.min(18, width * 0.025));
+    text("LE MUSÉE FERME. VOTRE NUIT COMMENCE.", width * 0.5, height * 0.36);
+    fill(CONFIG.ui.muted);
+    textSize(14);
+    text("Infiltrez les galeries, déjouez la sécurité et repartez avec le butin.",
+      width * 0.5, height * 0.41);
+    pop();
+    this.playButton.draw();
+    this.commandsButton.draw();
+    this.soundButton.label = this.audioManager.muted ? "×" : "♪";
+    this.soundButton.draw();
+    this.drawBottomBar();
+    if (this.commandsOpen) this.drawCommands();
+  }
+
+  drawCover(imageValue) {
+    const scale = Math.max(width / imageValue.width, height / imageValue.height);
+    const imageWidth = imageValue.width * scale;
+    const imageHeight = imageValue.height * scale;
+    image(imageValue, (width - imageWidth) * 0.5,
+      (height - imageHeight) * 0.5, imageWidth, imageHeight);
+  }
+
+  drawBottomBar() {
+    push();
+    noStroke(); fill(4, 14, 29, 225); rect(0, height - 44, width, 44);
+    stroke(CONFIG.ui.gold); line(0, height - 44, width, height - 44);
+    noStroke(); fill(CONFIG.ui.muted); textAlign(CENTER, CENTER); textSize(11);
+    text("SOURIS  DÉPLACER   ·   SHIFT  FURTIF   ·   X  SPRINT   ·   ESPACE  PIÈCE   ·   P  PAUSE",
+      width * 0.5, height - 22);
     pop();
   }
 
-  drawButton() {
-    const bounds = this.buttonBounds();
-    const hovered = mouseX >= bounds.x && mouseX <= bounds.x + bounds.width &&
-      mouseY >= bounds.y && mouseY <= bounds.y + bounds.height;
-    fill(hovered ? CONFIG.menu.titleColor : CONFIG.menu.accentColor);
-    rect(bounds.x, bounds.y, bounds.width, bounds.height, 8);
-    fill(CONFIG.window.backgroundColor);
-    textSize(CONFIG.menu.subtitleSize);
-    textStyle(BOLD);
-    text("JOUER", width * 0.5, bounds.y + bounds.height * 0.5);
-    textStyle(NORMAL);
+  drawCommands() {
+    const panelWidth = Math.min(570, width - 32);
+    const panelHeight = Math.min(480, height - 70);
+    const x = (width - panelWidth) * 0.5;
+    const y = (height - panelHeight) * 0.5;
+    push();
+    noStroke(); fill(2, 7, 17, 220); rect(0, 0, width, height);
+    fill(CONFIG.ui.navy); stroke(CONFIG.ui.gold); strokeWeight(2);
+    rect(x, y, panelWidth, panelHeight, 4);
+    noStroke(); fill(CONFIG.ui.goldLight); textStyle(BOLD);
+    textAlign(CENTER, TOP); textSize(27); text("COMMANDES", width * 0.5, y + 35);
+    fill(CONFIG.ui.ivory); textStyle(NORMAL); textSize(16); textLeading(42);
+    text("Souris — se déplacer\nShift — avancer furtivement\nX ou clic maintenu — sprinter\nEspace — distraire\nP — pause   ·   M — couper le son\nR — recommencer\nOutils : D debug · A admin · L lumière · V vue schématique",
+      width * 0.5, y + 105);
+    fill(CONFIG.ui.muted); textSize(12);
+    text("Cliquez COMMANDES ou appuyez sur Échap pour fermer",
+      width * 0.5, y + panelHeight - 42);
+    pop();
   }
 
-  buttonBounds() {
-    return {
-      x: width * 0.5 - CONFIG.menu.buttonWidth * 0.5,
-      y: height * 0.5 + CONFIG.menu.buttonOffsetY,
-      width: CONFIG.menu.buttonWidth,
-      height: CONFIG.menu.buttonHeight,
-    };
+  handlePointerPressed(x, y) {
+    this.layout();
+    if (this.commandsOpen && !this.commandsButton.contains(x, y)) {
+      this.commandsOpen = false;
+      return true;
+    }
+    return this.playButton.pointerPressed(x, y) ||
+      this.commandsButton.pointerPressed(x, y) ||
+      this.soundButton.pointerPressed(x, y);
+  }
+
+  handlePointerReleased(x, y) {
+    let handled = this.playButton.pointerReleased(x, y);
+    handled = this.commandsButton.pointerReleased(x, y) || handled;
+    handled = this.soundButton.pointerReleased(x, y) || handled;
+    return handled;
   }
 
   handlePointer(x, y) {
-    const bounds = this.buttonBounds();
-    if (x < bounds.x || x > bounds.x + bounds.width ||
-        y < bounds.y || y > bounds.y + bounds.height) return false;
-    this.startGame();
-    return true;
+    this.handlePointerPressed(x, y);
+    return this.handlePointerReleased(x, y);
   }
 
   async startGame() {
     await this.audioManager.init();
     this.events.emit("menuClick");
+    this.events.emit("uiClick");
     this.gameState.start();
-  }
-
-  drawPause() {
-    push();
-    noStroke();
-    fill(...CONFIG.menu.overlayColor);
-    rect(0, 0, width, height);
-    fill(CONFIG.menu.titleColor);
-    textAlign(CENTER, CENTER);
-    textSize(CONFIG.menu.titleSize * 0.7);
-    text("PAUSE", width * 0.5, height * 0.46);
-    fill(CONFIG.menu.helpColor);
-    textSize(CONFIG.menu.subtitleSize);
-    text("P pour reprendre", width * 0.5, height * 0.56);
-    pop();
   }
 }

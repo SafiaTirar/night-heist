@@ -220,14 +220,15 @@ class FloorRenderer {
   drawWalls(palette) {
     const g = this.cache;
     const wall = Math.min(CONFIG.art.wallHeight, height * CONFIG.art.wallMaxHeightRatio);
+    const top = CONFIG.ui.hudHeight;
     const wallSprite = spriteLibrary.get("wall_strip");
     if (wallSprite) {
       const tileWidth = wallSprite.width * wall / wallSprite.height;
       for (let x = 0, index = 0; x < width; x += tileWidth - CONFIG.art.wallSeamFade, index++) {
         g.push();
         if (spriteLibrary.manifest?.wall?.mirrorAlternate && index % 2) {
-          g.translate(x + tileWidth, 0); g.scale(-1, 1); g.image(wallSprite, 0, 0, tileWidth, wall);
-        } else g.image(wallSprite, x, 0, tileWidth, wall);
+          g.translate(x + tileWidth, top); g.scale(-1, 1); g.image(wallSprite, 0, 0, tileWidth, wall);
+        } else g.image(wallSprite, x, top, tileWidth, wall);
         g.pop();
       }
       this.drawSideRopes(palette, wall);
@@ -235,7 +236,7 @@ class FloorRenderer {
     }
     g.noStroke();
     g.fill(palette.wall);
-    g.rect(0, 0, width, wall);
+    g.rect(0, top, width, wall);
     g.rect(0, height - wall, width, wall);
     g.rect(0, wall, wall, height - wall * 2);
     g.rect(width - wall, wall, wall, height - wall * 2);

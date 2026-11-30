@@ -8,3 +8,10 @@
 - **Consigne d'intégration G2** : personnages directionnels voleur/garde, marche de profil en quatre poses, ancrage aux pieds, lampe alignée et faisceaux ambrés `#ffc46b`.
 
 Les originaux sont conservés dans `assets/raw/`; les fichiers prêts pour le jeu et leur manifeste vivent dans `assets/sprites/`.
+
+## Fond de menu I1
+
+- **Fichier source** : `assets/raw/menu_bg.png`, fourni par l'utilisateur.
+- **Date d'intégration** : 2026-11-30.
+- **Outil et prompt d'origine** : non communiqués.
+- **Préparation** : redimensionnement plafonné à 1920 px de large par `tools/prepare_sprites.py`, sans détourage ni nouvelle génération.

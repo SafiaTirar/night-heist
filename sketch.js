@@ -12,6 +12,7 @@ let noisePings = [];
 let coinsRemaining = 0;
 let gameState;
 let hud;
+let uiLayer;
 let levelManager;
 let audioManager;
 let menuScreen;
@@ -45,6 +46,7 @@ function setup() {
   propRenderer = new PropRenderer();
   characterRenderer = new CharacterRenderer();
   hud = new Hud();
+  uiLayer = new UiLayer(gameState, levelManager, audioManager, GAME_EVENTS);
   configureGameEvents();
   levelManager.validateAllLevels();
   const requestedLevel = Number(
@@ -111,15 +113,7 @@ function draw() {
   pop();
   drawAlertVignette();
   if (CONFIG.debug.enabled) hud.drawDebug(levelManager, thief, guards);
-  hud.draw(
-    gameState,
-    levelManager,
-    thief,
-    collectedLootCount(),
-    lootItems.length,
-    coinsRemaining
-  );
-  if (gameState.status === "paused") menuScreen.drawPause();
+  uiLayer.draw();
 }
 
 function isIllustratedView() {
@@ -402,10 +396,14 @@ function checkGuardContact() {
 function mousePressed(event) {
   if (gameState.status === "menu") {
     if (thief) thief.sprintHeld = false;
-    menuScreen.handlePointer(mouseX, mouseY);
+    menuScreen.handlePointerPressed(mouseX, mouseY);
     return false;
   }
-  if (gameState.status === "paused") return false;
+  if (uiLayer.isOver(mouseX, mouseY) || gameState.status !== "playing") {
+    uiLayer.pointerPressed(mouseX, mouseY);
+    if (thief) thief.sprintHeld = false;
+    return false;
+  }
   const startedOnCanvas = event?.button === 0 &&
     event.target instanceof HTMLCanvasElement;
   if (thief) thief.sprintHeld = startedOnCanvas;
@@ -413,6 +411,9 @@ function mousePressed(event) {
 
 function mouseReleased() {
   if (thief) thief.sprintHeld = false;
+  if (gameState.status === "menu") menuScreen.handlePointerReleased(mouseX, mouseY);
+  else uiLayer.pointerReleased(mouseX, mouseY);
+  return false;
 }
 
 function mouseWheel(event) {
@@ -422,7 +423,8 @@ function mouseWheel(event) {
 }
 
 function throwCoin() {
-  if (gameState.status !== "playing" || coinsRemaining <= 0) return;
+  if (gameState.status !== "playing" || coinsRemaining <= 0 ||
+      uiLayer.isOver(mouseX, mouseY)) return;
   const offset = createVector(mouseX - thief.pos.x, mouseY - thief.pos.y);
   offset.limit(CONFIG.coin.maxRange);
   const target = p5.Vector.add(thief.pos, offset);
@@ -448,6 +450,10 @@ function keyPressed(event) {
     return false;
   }
   const pressed = key.toLowerCase();
+  if (keyCode === ESCAPE && gameState.status === "menu") {
+    menuScreen.commandsOpen = false;
+    return false;
+  }
   if (pressed === "p") {
     gameState.togglePause();
     if (thief) {

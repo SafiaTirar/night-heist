@@ -31,6 +31,7 @@ class AudioManager {
       if (reason !== "temps écoulé") this.playNotes(CONFIG.audio.defeat);
     });
     this.events.on("menuClick", () => this.playTone(CONFIG.audio.menuClick));
+    this.events.on("uiClick", () => this.playTone(CONFIG.audio.menuClick));
     this.events.on("timeWarning", () => this.playTone(CONFIG.audio.timeWarning));
     this.events.on("timeCritical", () => this.playTone(CONFIG.audio.timeCritical));
     this.events.on("timeUp", () => this.playTone(CONFIG.audio.timeUp));

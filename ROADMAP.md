@@ -155,6 +155,7 @@ Minimum obligatoire :
 - [x] Son procédural Web Audio, menu de démarrage et aide des commandes
 - [x] Mode Joueur propre : panneau admin masqué par défaut
 - [x] Éclairage sombre, animations procédurales et particules (finition D2b)
+- [x] Interface I1 : HUD écran, menu illustré, pause et écrans de fin avec records
 
 Bonus si le temps le permet :
 - [ ] Lumière radiale / obscurité autour du voleur
