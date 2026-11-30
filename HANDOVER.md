@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **I1 — interface validée terminée**
-- Dernière tâche terminée : HUD horizontal, menu illustré, écrans pause/victoire/échec et marge haute jouable
+- Phase en cours : **I2 — HUD agrandi et responsive terminé**
+- Dernière tâche terminée : barre HUD lisible, échelle automatique/persistante et dispositions 900–1920 px
 - Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -68,6 +68,34 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #22 — 2026-11-30 — Codex / GPT-5 — I2
+- **Tâche** : agrandir la barre HUD et toute l'interface sans modifier la zone jouable ni les données des niveaux.
+- **Fichiers créés** : captures DPR 2 `docs/traces/i2-{before,after}-{900,1288,1920}.png` et comparaison `docs/traces/hud-before-after.png`.
+- **Fichiers modifiés** : `config.js`, `systems/hud.js`, `ui/uiLayer.js`, `ui/endScreen.js`, `systems/menuScreen.js`, `systems/adminPanel.js`, `sketch.js`, `tools/smoke_test.mjs`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun ; `core/vehicle.js`, les forces et les points de niveaux sont inchangés.
+- **Paramètres ajoutés dans config.js** : `ui.scale`, clé locale de persistance et plage Admin 0–1,8 ; HUD 52 → 64 px, mur 64 → 52 px, somme 116 px inchangée.
+- **Comment tester** : niveau 2 aux largeurs 900/1288/1920 ; utiliser `+`/`-`, cliquer pause/son puis lancer `node tools/smoke_test.mjs`.
+- **Ça marche** : valeurs 14 → 26,16 px et libellés 8 → 12,08 px à 1288 ; jauges 150,94 × 14,09 px ; cinq niveaux valides, aucun chevauchement ni erreur console, 159,66 FPS N5.
+- **Ça ne marche pas / limites** : le titre est masqué jusqu'à 1400 px pour garantir les jauges de 150 px sans réduire les textes.
+- **Décisions prises et pourquoi** : contenu statique mis en cache ; valeurs/jauges seules restent dynamiques ; l'échelle automatique est bornée et le réglage manuel est persisté en `localStorage` avec `try/catch`.
+- **Temps passé (estimé)** : 90 min — **Difficulté (1-5)** : 4
+- **Pour le README** : le HUD garde une marge jouable fixe tout en adaptant sa lisibilité à la largeur de l'écran.
+- **Commit** : `ui: larger readable HUD (scale, sizes, layout)`
+
+### #21 — 2026-11-30 — Codex / GPT-5 — I1
+- **Tâche** : refaire toute l'interface d'après les quatre maquettes validées sans toucher aux règles de jeu.
+- **Fichiers créés** : `ui/uiButton.js`, `ui/endScreen.js`, `ui/uiLayer.js`, `assets/sprites/menu_bg.png`, captures `docs/traces/i1-*.png` et `docs/traces/compare-ui.png`.
+- **Fichiers modifiés** : `config.js`, `index.html`, `sketch.js`, HUD/menu/niveau/admin/audio, renderer du sol, pipeline sprites, smoke test, crédits, roadmap et présent journal.
+- **Comportements touchés** : aucun comportement de steering réécrit ; seule la limite haute appelle désormais la même force avec `hudHeight + wallHeight`.
+- **Paramètres ajoutés dans config.js** : groupe `CONFIG.ui` et plages Admin `hudHeight`, `hudOpacity`, `helpDuration`, `panelBlur`; mur 88 → 64 px.
+- **Comment tester** : menu puis JOUER/COMMANDES/SON ; en jeu cliquer PAUSE/SON et vérifier l'absence de sprint ; forcer victoire/échec ; tester Entrée, R, P, M, V, D, L, A ; exécuter `node tools/smoke_test.mjs`.
+- **Ça marche** : cinq niveaux valides sans avertissement, clic JOUER testé, panneaux et records testés, aucune erreur console, capacité N5 mesurée à 153,35 FPS par `redraw()` synchrone.
+- **Ça ne marche pas / limites** : les emblèmes et ornements restent plus simples que les maquettes ; le flou est simulé par couche sombre et ombre douce.
+- **Décisions prises et pourquoi** : UI en coordonnées écran ; `UiLayer` centralise les clics ; records isolés dans `localStorage`; marge haute partagée par tous les véhicules.
+- **Temps passé (estimé)** : 170 min — **Difficulté (1-5)** : 5
+- **Pour le README** : l'interface p5 reprend une direction artistique bleu nuit/or et protège le gameplay grâce à un hit-test central.
+- **Commit** : `ui: HUD bar, menu, end screens per validated mockups`
 
 ### #20 — 2026-11-30 — Codex / GPT-5 — H1
 - **Tâche** : supprimer les vitrines décoratives trompeuses et donner aux alertes caméra des conséquences mesurables et lisibles.
@@ -371,20 +399,6 @@ Format :
 - **Trace** : docs/traces/<fichier>.png (ou .mp4)
 - **Leçon** : ...
 ```
-
-### #21 — 2026-11-30 — Codex / GPT-5 — I1
-- **Tâche** : refaire toute l'interface d'après les quatre maquettes validées sans toucher aux règles de jeu.
-- **Fichiers créés** : `ui/uiButton.js`, `ui/endScreen.js`, `ui/uiLayer.js`, `assets/sprites/menu_bg.png`, captures `docs/traces/i1-*.png` et `docs/traces/compare-ui.png`.
-- **Fichiers modifiés** : `config.js`, `index.html`, `sketch.js`, HUD/menu/niveau/admin/audio, renderer du sol, pipeline sprites, smoke test, crédits, roadmap et présent journal.
-- **Comportements touchés** : aucun comportement de steering réécrit ; seule la limite haute appelle désormais la même force avec `hudHeight + wallHeight`.
-- **Paramètres ajoutés dans config.js** : groupe `CONFIG.ui` et plages Admin `hudHeight`, `hudOpacity`, `helpDuration`, `panelBlur`; mur 88 → 64 px.
-- **Comment tester** : menu puis JOUER/COMMANDES/SON ; en jeu cliquer PAUSE/SON et vérifier l'absence de sprint ; forcer victoire/échec ; tester Entrée, R, P, M, V, D, L, A ; exécuter `node tools/smoke_test.mjs`.
-- **Ça marche** : cinq niveaux valides sans avertissement, clic JOUER testé, panneaux et records testés, aucune erreur console, capacité N5 mesurée à 153,35 FPS par `redraw()` synchrone.
-- **Ça ne marche pas / limites** : les emblèmes et ornements restent plus simples que les maquettes ; le flou est simulé par couche sombre et ombre douce.
-- **Décisions prises et pourquoi** : UI en coordonnées écran ; `UiLayer` centralise les clics ; records isolés dans `localStorage`; marge haute partagée par tous les véhicules.
-- **Temps passé (estimé)** : 170 min — **Difficulté (1-5)** : 5
-- **Pour le README** : l'interface p5 reprend une direction artistique bleu nuit/or et protège le gameplay grâce à un hit-test central.
-- **Commit** : `ui: HUD bar, menu, end screens per validated mockups`
 
 ### 2026-11-28 — Poursuite perdue à la limite du cône — Phase 4
 - **Ce qu'on voulait** : une poursuite persistante tant que le voleur reste visible.

@@ -436,11 +436,13 @@ const CONFIG = {
     helpColor: "#94a3b8",
   },
   ui: {
-    hudHeight: 52,
-    hudOpacity: 0.94,
+    hudHeight: 64,
+    hudOpacity: 0.92,
+    scale: "auto",
+    scaleStorageKey: "nightheist.ui.scale.v1",
     helpDuration: 12,
     panelBlur: 8,
-    compactWidth: 900,
+    compactWidth: 1100,
     navy: "#07162b",
     navyLight: "#102844",
     gold: "#d6ad58",
@@ -566,7 +568,7 @@ const CONFIG = {
     floorTileSize: 160,
     floorBrightness: 1.35,
     jointOpacity: 0.14,
-    wallHeight: 64,
+    wallHeight: 52,
     wallMaxHeightRatio: 0.11,
     wallSeamFade: 24,
     baseOffset: 0.3,
@@ -699,6 +701,7 @@ const CONFIG = {
   },
   admin: {
     ranges: {
+      uiScale: { min: 0, max: 1.8, step: 0.1, decimals: 1 },
       hudHeight: { min: 44, max: 72, step: 1, decimals: 0 },
       hudOpacity: { min: 0.5, max: 1, step: 0.01, decimals: 2 },
       helpDuration: { min: 2, max: 30, step: 1, decimals: 0 },

@@ -156,6 +156,7 @@ Minimum obligatoire :
 - [x] Mode Joueur propre : panneau admin masqué par défaut
 - [x] Éclairage sombre, animations procédurales et particules (finition D2b)
 - [x] Interface I1 : HUD écran, menu illustré, pause et écrans de fin avec records
+- [x] Retouche I2 : HUD agrandi, échelle automatique et mises en page responsives
 
 Bonus si le temps le permet :
 - [ ] Lumière radiale / obscurité autour du voleur

@@ -355,10 +355,15 @@ class AdminPanel {
 
     this.addGroup("Rendu");
     this.addGroup("Interface");
+    this.addSlider("Taille de l'interface", ranges.uiScale,
+      () => CONFIG.ui.scale === "auto" ? 0 : Number(CONFIG.ui.scale),
+      (value) => { setUiScale(value === 0 ? "auto" : Math.max(0.8, value)); });
     this.addSlider("Hauteur HUD", ranges.hudHeight,
       () => CONFIG.ui.hudHeight,
       (value) => {
+        const playableTop = CONFIG.ui.hudHeight + CONFIG.art.wallHeight;
         CONFIG.ui.hudHeight = value;
+        CONFIG.art.wallHeight = playableTop - value;
         hud.rebuild();
         floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
       });

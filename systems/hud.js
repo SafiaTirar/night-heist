@@ -2,6 +2,8 @@ class Hud {
   constructor() {
     this.cache = null;
     this.cacheSignature = "";
+    this.layoutData = null;
+    this.metrics = {};
     this.debugScroll = 0;
     this.debugContentHeight = 0;
     this.cameraBannerUntil = 0;
@@ -10,8 +12,67 @@ class Hud {
     });
   }
 
+  layout() {
+    const scale = getUiScale();
+    const horizontalScale = Math.min(scale, 1.25);
+    const fontScale = Math.min(scale, 1.15);
+    const showTitle = width >= 1400;
+    const compact = width < 1100;
+    const narrow = width < 800;
+    const gap = (narrow ? 3 : 7) * horizontalScale;
+    const padding = (narrow ? 8 : 14) * horizontalScale;
+    const controlSize = 36 * scale;
+    const controlsWidth = controlSize * 2 + 8 + CONFIG.ui.barPadding;
+    const baseWidths = showTitle
+      ? [220, 250, 78, 78, 122, 220, 220]
+      : compact
+        ? [55, 65, 65, 100, 220, 220]
+        : [250, 78, 78, 122, 220, 220];
+    const names = showTitle
+      ? ["title", "level", "loot", "coins", "time", "alert", "stamina"]
+      : ["level", "loot", "coins", "time", "alert", "stamina"];
+    const slots = {};
+    let x = padding;
+    for (let i = 0; i < names.length; i++) {
+      const remainingSlots = names.length - i - 1;
+      const idealWidth = baseWidths[i] * horizontalScale;
+      const maximumRight = width - controlsWidth - padding -
+        remainingSlots * gap;
+      const slotWidth = Math.max(42, Math.min(idealWidth, maximumRight - x));
+      slots[names[i]] = { x, width: slotWidth };
+      x += slotWidth + gap;
+    }
+    return {
+      scale,
+      fontScale,
+      horizontalScale,
+      showTitle,
+      compact,
+      narrow,
+      gap,
+      padding,
+      slots,
+      valueSize: 26 * fontScale,
+      labelSize: 12 * fontScale,
+      iconSize: 30 * fontScale,
+      meterHeight: 14 * fontScale,
+      meterWidth: 150 * horizontalScale,
+    };
+  }
+
   rebuild() {
     if (this.cache) this.cache.remove();
+    this.layoutData = this.layout();
+    const data = this.layoutData;
+    this.metrics = {
+      valueCssPx: data.valueSize,
+      labelCssPx: data.labelSize,
+      iconCssPx: data.iconSize,
+      meterCssPx: data.meterHeight,
+      meterWidthCssPx: Math.min(data.meterWidth,
+        data.slots.alert.width - data.iconSize - 5 - 35 * data.fontScale),
+      scale: data.scale,
+    };
     this.cache = createGraphics(width, CONFIG.ui.hudHeight);
     this.cache.pixelDensity(1);
     const g = this.cache;
@@ -21,106 +82,167 @@ class Hud {
     g.stroke(CONFIG.ui.gold);
     g.strokeWeight(1);
     g.line(0, CONFIG.ui.hudHeight - 2, width, CONFIG.ui.hudHeight - 2);
-    g.stroke(214, 173, 88, 65);
+    g.stroke(214, 173, 88, 80);
     g.line(0, CONFIG.ui.hudHeight - 5, width, CONFIG.ui.hudHeight - 5);
-    const ornamentEnd = Math.min(130, width * 0.1);
+    const ornamentEnd = Math.min(155 * data.horizontalScale, width * 0.12);
     g.stroke(CONFIG.ui.gold);
     g.line(0, 6, ornamentEnd, 6);
     g.line(width - ornamentEnd, 6, width, 6);
-    this.cacheSignature = `${width}:${CONFIG.ui.hudHeight}:${CONFIG.ui.hudOpacity}`;
+    this.drawStaticContent(g, data);
+    this.cacheSignature = this.signature();
+  }
+
+  signature() {
+    return [width, CONFIG.ui.hudHeight, CONFIG.ui.hudOpacity,
+      getUiScale(), levelManager?.currentLevel ?? 0].join(":");
   }
 
   ensureCache() {
-    const signature = `${width}:${CONFIG.ui.hudHeight}:${CONFIG.ui.hudOpacity}`;
-    if (!this.cache || signature !== this.cacheSignature) this.rebuild();
+    if (!this.cache || this.signature() !== this.cacheSignature) this.rebuild();
   }
 
-  draw(gameState, levelManager, thief, collectedLoot, totalLoot, coinsRemaining) {
+  drawStaticContent(g, data) {
+    g.push();
+    g.textAlign(LEFT, CENTER);
+    g.drawingContext.letterSpacing = `${Math.max(0.8, data.scale)}px`;
+    if (data.showTitle) {
+      const slot = data.slots.title;
+      g.noStroke();
+      g.fill(CONFIG.ui.goldLight);
+      g.textFont("Georgia, 'Times New Roman', serif");
+      g.textStyle(BOLD);
+      g.textSize(26 * data.fontScale);
+      g.text(CONFIG.title, slot.x, CONFIG.ui.hudHeight * 0.5);
+    }
+    const definitions = [
+      ["level", "", "NIVEAU"],
+      ["loot", "◆", "BUTIN"],
+      ["coins", "●", "PIÈCES"],
+      ["time", "◷", "TEMPS"],
+      ["alert", "◉", "ALERTE"],
+      ["stamina", "ϟ", "ENDURANCE"],
+    ];
+    g.textFont(CONFIG.art.fontFamily);
+    for (let i = 0; i < definitions.length; i++) {
+      const [name, icon, label] = definitions[i];
+      const slot = data.slots[name];
+      if (!slot) continue;
+      if (name !== "level" || data.showTitle) this.drawSeparator(g, slot.x - data.gap * 0.5);
+      const iconX = slot.x;
+      if (icon) {
+        g.noStroke();
+        g.fill(CONFIG.ui.goldLight);
+        g.textStyle(BOLD);
+        g.textSize(data.iconSize);
+        g.text(icon, iconX, 42);
+      }
+      g.noStroke();
+      g.fill("#e8c36a");
+      g.textStyle(BOLD);
+      g.textSize(data.labelSize);
+      const labelX = data.narrow && icon ? iconX + data.iconSize * 0.78
+        : slot.x + (icon ? data.iconSize + 5 : 0);
+      const labelY = data.narrow ? 13 : 12;
+      g.text(label, labelX, labelY);
+    }
+    g.drawingContext.letterSpacing = "0px";
+    g.pop();
+  }
+
+  drawSeparator(g, x) {
+    g.stroke(214, 173, 88, 95);
+    g.strokeWeight(1);
+    g.line(x, 11, x, CONFIG.ui.hudHeight - 11);
+  }
+
+  draw(gameState, levelManagerValue, thief, collectedLoot, totalLoot, coinsRemaining) {
     this.ensureCache();
     image(this.cache, 0, 0);
-    const compact = width < CONFIG.ui.compactWidth;
-    const h = CONFIG.ui.hudHeight;
-    push();
-    textFont(CONFIG.art.fontFamily);
-    textAlign(LEFT, CENTER);
-    noStroke();
-    const titleX = CONFIG.ui.barPadding;
-    fill(CONFIG.ui.goldLight);
-    textFont("Georgia, 'Times New Roman', serif");
-    textStyle(BOLD);
-    textSize(compact ? 13 : 16);
-    text(compact ? `N${levelManager.currentLevel + 1}` : CONFIG.title,
-      titleX, h * 0.5 - 5);
-    if (!compact) {
-      fill(CONFIG.ui.muted);
-      textStyle(NORMAL);
-      textSize(9);
-      text(`NIVEAU ${levelManager.currentLevel + 1} · ${levelManager.level.name.toUpperCase()}`,
-        titleX, h * 0.5 + 12);
-    }
-    const controlsReserve = compact ? 94 : 122;
-    const available = width - controlsReserve;
-    const start = compact ? 74 : Math.max(235, width * 0.2);
-    const step = Math.max(74, (available - start) / (compact ? 4 : 5));
-    this.stat(start, "◆", "BUTIN", `${collectedLoot}/${totalLoot}`, compact);
-    this.stat(start + step, "●", "PIÈCES", `${coinsRemaining}`, compact);
-    const critical = gameState.timeRemaining <= CONFIG.time.criticalSeconds;
-    this.stat(start + step * 2, "◷", "TEMPS",
-      this.formatTime(gameState.timeRemaining), compact,
-      critical ? CONFIG.time.criticalColor : CONFIG.ui.ivory);
-    this.drawMeter(start + step * 3, "ALERTE", gameState.alertLevel,
+    const data = this.layoutData;
+    const levelValue = data.compact
+      ? `${levelManagerValue.currentLevel + 1}/${CONFIG.levels.length}`
+      : `${levelManagerValue.currentLevel + 1}/${CONFIG.levels.length} · ${levelManagerValue.level.name}`;
+    this.drawValue(data.slots.level, levelValue, data);
+    this.drawValue(data.slots.loot, `${collectedLoot}/${totalLoot}`, data, true);
+    this.drawValue(data.slots.coins, `${coinsRemaining}`, data, true);
+    this.drawTimer(data.slots.time, gameState, data);
+    this.drawMeter(data.slots.alert, gameState.alertLevel,
       gameState.alertLevel < 0.4 ? CONFIG.hud.alertLowColor
         : gameState.alertLevel < 0.75 ? CONFIG.hud.alertMidColor
-          : CONFIG.hud.alertHighColor, compact);
-    if (!compact) {
-      const staminaRatio = CONFIG.thief.staminaMax > 0
-        ? constrain(thief.stamina / CONFIG.thief.staminaMax, 0, 1) : 0;
-      this.drawMeter(start + step * 4, "ENDURANCE", staminaRatio,
-        "#4aa3c7", false);
-    }
-    pop();
+          : CONFIG.hud.alertHighColor, data, gameState.alertLevel > 0.7);
+    const staminaRatio = CONFIG.thief.staminaMax > 0
+      ? constrain(thief.stamina / CONFIG.thief.staminaMax, 0, 1) : 0;
+    this.drawMeter(data.slots.stamina, staminaRatio, "#4ec7ea", data, false);
     this.drawCameraBanner();
   }
 
-  stat(x, icon, label, value, compact, valueColor = CONFIG.ui.ivory) {
-    fill(CONFIG.ui.gold);
-    textSize(compact ? 12 : 15);
-    text(icon, x, CONFIG.ui.hudHeight * 0.5);
-    fill(valueColor);
+  drawValue(slot, value, data, hasIcon = false, colorValue = "#ffffff", sizeMult = 1) {
+    if (!slot) return;
+    const x = slot.x + (hasIcon ? data.iconSize + 5 : 0);
+    push();
+    textFont(CONFIG.art.fontFamily);
+    textAlign(LEFT, CENTER);
     textStyle(BOLD);
-    textSize(compact ? 12 : 14);
-    text(value, x + 18, CONFIG.ui.hudHeight * 0.5 - 5);
-    fill(CONFIG.ui.gold);
-    textStyle(NORMAL);
-    textSize(8);
-    text(label, x + 18, CONFIG.ui.hudHeight * 0.5 + 10);
+    textSize(data.valueSize * sizeMult);
+    stroke(0, 7, 18, 210);
+    strokeWeight(3);
+    fill(colorValue);
+    text(value, x, 43);
+    pop();
   }
 
-  drawMeter(x, label, ratio, colorValue, compact) {
-    const meterWidth = compact ? 56 : 92;
-    fill(CONFIG.ui.gold);
-    textSize(8);
-    text(label, x, 14);
+  drawTimer(slot, gameStateValue, data) {
+    const critical = gameStateValue.timeRemaining <= CONFIG.time.criticalSeconds;
+    const warning = gameStateValue.timeRemaining <= CONFIG.time.warningSeconds;
+    const blinkVisible = !critical ||
+      Math.floor(frameCount / CONFIG.time.criticalBlinkRate) % 2 === 0;
+    const timerColor = critical
+      ? blinkVisible ? CONFIG.time.criticalColor : "#ffffff"
+      : warning ? CONFIG.time.warningColor : "#ffffff";
+    this.drawValue(slot, this.formatTime(gameStateValue.timeRemaining), data,
+      true, timerColor, warning ? 1.1 : 1);
+  }
+
+  drawMeter(slot, ratio, colorValue, data, pulse) {
+    if (!slot) return;
+    const iconOffset = data.iconSize + 5;
+    const meterWidth = Math.min(data.meterWidth,
+      Math.max(80, slot.width - iconOffset - 35 * data.fontScale));
+    const x = slot.x + iconOffset;
+    const y = 34;
+    const pulseAmount = pulse ? 0.88 + 0.12 * Math.sin(frameCount * 0.16) : 1;
+    push();
+    noStroke();
     fill("#24364b");
-    rect(x, 26, meterWidth, 8, 4);
+    rect(x, y, meterWidth, data.meterHeight, data.meterHeight * 0.5);
     fill(colorValue);
-    rect(x, 26, meterWidth * constrain(ratio, 0, 1), 8, 4);
+    rect(x, y, meterWidth * constrain(ratio, 0, 1) * pulseAmount,
+      data.meterHeight, data.meterHeight * 0.5);
+    fill("#ffffff");
+    textFont(CONFIG.art.fontFamily);
+    textStyle(BOLD);
+    textAlign(LEFT, CENTER);
+    textSize(11 * data.fontScale);
+    text(`${Math.round(ratio * 100)}%`, x + meterWidth + 6, y + data.meterHeight * 0.5);
+    pop();
   }
 
   drawCameraBanner() {
     if (millis() >= this.cameraBannerUntil) return;
+    const scale = getUiScale();
+    const bannerWidth = CONFIG.camera.bannerWidth * scale;
+    const bannerHeight = CONFIG.camera.bannerHeight * scale;
     push();
     noStroke();
     fill(...CONFIG.camera.bannerColor);
-    rect(width * 0.5 - CONFIG.camera.bannerWidth * 0.5,
-      CONFIG.ui.hudHeight + 12, CONFIG.camera.bannerWidth,
-      CONFIG.camera.bannerHeight, 4);
+    rect(width * 0.5 - bannerWidth * 0.5,
+      CONFIG.ui.hudHeight + 12, bannerWidth, bannerHeight, 4 * scale);
     fill(CONFIG.camera.bannerTextColor);
     textStyle(BOLD);
     textAlign(CENTER, CENTER);
-    textSize(14);
+    textSize(14 * scale);
     text(CONFIG.camera.bannerText, width * 0.5,
-      CONFIG.ui.hudHeight + 12 + CONFIG.camera.bannerHeight * 0.5);
+      CONFIG.ui.hudHeight + 12 + bannerHeight * 0.5);
     pop();
   }
 
@@ -130,12 +252,12 @@ class Hud {
     return `${String(minutes).padStart(2, "0")}:${String(wholeSeconds % 60).padStart(2, "0")}`;
   }
 
-  drawDebug(levelManager, thief, guards) {
+  drawDebug(levelManagerValue, thief, guards) {
     const panelWidth = Math.min(CONFIG.art.debugPanelWidth, width - 32);
     const panelHeight = Math.min(CONFIG.art.debugPanelHeight, height * 0.4);
     const panelX = 16;
-    const panelY = height - panelHeight - 16;
-    const lines = this.debugLines(levelManager, thief, guards);
+    const panelY = Math.max(CONFIG.ui.hudHeight + 12, height - panelHeight - 16);
+    const lines = this.debugLines(levelManagerValue, thief, guards);
     const lineHeight = CONFIG.art.debugLineHeight;
     this.debugContentHeight = lines.length * lineHeight + 20;
     this.debugScroll = constrain(this.debugScroll, 0,
@@ -154,13 +276,13 @@ class Hud {
     drawingContext.restore(); pop();
   }
 
-  debugLines(levelManager, thief, guards) {
+  debugLines(levelManagerValue, thief, guards) {
     const lines = [
-      `DEBUG · FPS ${frameRate().toFixed(1)} · N${levelManager.currentLevel + 1} ${levelManager.level.name}`,
+      `DEBUG · FPS ${frameRate().toFixed(1)} · N${levelManagerValue.currentLevel + 1} ${levelManagerValue.level.name}`,
       `Voleur vitesse ${thief.vel.mag().toFixed(2)}/${thief.maxSpeed.toFixed(2)} · endurance ${thief.stamina.toFixed(2)}/${CONFIG.thief.staminaMax.toFixed(2)}`,
       `Temps restant ${this.formatTime(gameState.timeRemaining)}`,
     ];
-    for (const [name, value] of Object.entries(levelManager.level.difficulty)) {
+    for (const [name, value] of Object.entries(levelManagerValue.level.difficulty)) {
       lines.push(`${name}: ${value}`);
     }
     for (let i = 0; i < guards.length; i++) {

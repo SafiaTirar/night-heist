@@ -117,6 +117,35 @@ const playStarts = await evaluate(`(async () => {
 })()`);
 await wait(400);
 await screenshot("docs/traces/i1-hud-1672.png");
+
+async function captureHudWidths(label) {
+  const metrics = [];
+  for (const widthValue of [900, 1288, 1920]) {
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: widthValue,
+      height: 720,
+      deviceScaleFactor: 2,
+      mobile: false,
+    });
+    await evaluate(`resizeCanvas(${widthValue}, 720);
+      floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+      lightingSystem.rebuild(); hud.rebuild(); true`);
+    await wait(140);
+    await screenshot(`docs/traces/i2-${label}-${widthValue}.png`);
+    metrics.push(await evaluate(`({ width: ${widthValue}, ...hud.metrics,
+      pauseLeft: uiLayer.pauseButton.x,
+      contentRight: Math.max(...Object.values(hud.layoutData.slots)
+        .map((slot) => slot.x + slot.width)) })`));
+  }
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1678, height: 941, deviceScaleFactor: 1, mobile: false,
+  });
+  await evaluate(`resizeCanvas(1678, 941);
+    floorRenderer.rebuild(levelManager.level, levelManager.currentLevel);
+    lightingSystem.rebuild(); hud.rebuild(); true`);
+  return metrics;
+}
+const hudSizing = await captureHudWidths("after");
 const interactionChecks = await evaluate(`(() => {
   const pauseX = uiLayer.pauseButton.x + uiLayer.pauseButton.width * 0.5;
   const pauseY = uiLayer.pauseButton.y + uiLayer.pauseButton.height * 0.5;
@@ -126,6 +155,17 @@ const interactionChecks = await evaluate(`(() => {
   const paused = gameState.status === "paused";
   uiLayer.togglePause();
   return { hudBlocksWorld, paused, resumed: gameState.status === "playing" };
+})()`);
+const scaleControls = await evaluate(`(() => {
+  setUiScale("auto");
+  const automatic = getUiScale();
+  adjustUiScale(0.1);
+  const increased = getUiScale();
+  const stored = Number(localStorage.getItem(CONFIG.ui.scaleStorageKey));
+  adjustUiScale(-0.1);
+  setUiScale("auto");
+  return { automatic, increased, stored,
+    works: increased > automatic && stored === increased };
 })()`);
 await evaluate(`gameState.togglePause()`);
 await wait(120);
@@ -314,8 +354,10 @@ console.log(JSON.stringify({
   traversalResults,
   uiChecks,
   interactionChecks,
+  scaleControls,
   playStarts,
   recordsCheck,
+  hudSizing,
   fps,
   errors,
 }, null, 2));
@@ -325,8 +367,11 @@ chrome.kill("SIGTERM");
 if (errors.length || fps < 55 || validation.some((item) => !item.valid) ||
     !uiChecks.menuBackground || !uiChecks.uiClasses ||
     uiChecks.menuStatus !== "menu" || !interactionChecks.hudBlocksWorld ||
-    !interactionChecks.paused || !interactionChecks.resumed || !playStarts ||
-    !recordsCheck ||
+    !interactionChecks.paused || !interactionChecks.resumed ||
+    !scaleControls.works || !playStarts ||
+    !recordsCheck || hudSizing.some((item) => item.contentRight > item.pauseLeft ||
+      (item.width === 1288 && (item.valueCssPx < 24 || item.labelCssPx < 12))) ||
+    hudSizing.some((item) => item.meterWidthCssPx < 150) ||
     lootChecks.some((item) => !item.linkedBefore || !item.emptied) ||
     !traversalResults[0].alarm || traversalResults[1].alarm ||
     !traversalResults[2].alarm || !traversalResults[0].guardMovedCloser) {

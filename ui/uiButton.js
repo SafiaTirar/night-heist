@@ -61,7 +61,7 @@ class UiButton {
     fill(primary ? CONFIG.ui.navy : CONFIG.ui.ivory);
     textAlign(CENTER, CENTER);
     textStyle(BOLD);
-    textSize(Math.min(16, this.height * 0.34));
+    textSize(Math.min(24, this.height * 0.34));
     text(this.label, this.x + this.width * 0.5,
       this.y + this.height * 0.5 + (this.pressed ? 1 : 0));
     pop();

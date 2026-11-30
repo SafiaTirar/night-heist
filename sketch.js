@@ -454,7 +454,13 @@ function keyPressed(event) {
     menuScreen.commandsOpen = false;
     return false;
   }
-  if (pressed === "p") {
+  if (key === "+" || key === "=") {
+    adjustUiScale(0.1);
+    return false;
+  } else if (key === "-" || key === "_") {
+    adjustUiScale(-0.1);
+    return false;
+  } else if (pressed === "p") {
     gameState.togglePause();
     if (thief) {
       thief.sprintHeld = false;
