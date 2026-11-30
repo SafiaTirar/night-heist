@@ -12,5 +12,13 @@
   {"name":"diamond","background":"auto","kind":"hud","maxHeight":256,"tolerance":100},
   {"name":"carpet_navy_gold","background":"alpha","kind":"carpet","maxWidth":512},
   {"name":"floor_marble","background":"none","kind":"floor"},
-  {"name":"wall_strip","background":"none","kind":"wall"}
+  {"name":"wall_strip","background":"none","kind":"wall"},
+  {"name":"thief_down","background":"auto","kind":"character","character":"thief","direction":"down","maxHeight":256,"tolerance":95},
+  {"name":"thief_up","background":"auto","kind":"character","character":"thief","direction":"up","maxHeight":256,"tolerance":95},
+  {"name":"thief_right","background":"auto","kind":"character","character":"thief","direction":"right","maxHeight":256,"tolerance":95},
+  {"name":"guard_down","background":"auto","kind":"character","character":"guard","direction":"down","maxHeight":256,"tolerance":95,"torch":true},
+  {"name":"guard_up","background":"auto","kind":"character","character":"guard","direction":"up","maxHeight":256,"tolerance":95,"torch":true},
+  {"name":"guard_right","background":"auto","kind":"character","character":"guard","direction":"right","maxHeight":256,"tolerance":95,"torch":true},
+  {"name":"thief_walk_right","background":"auto","kind":"walkSheet","character":"thief","direction":"right","maxHeight":256,"tolerance":95},
+  {"name":"guard_walk_right","background":"auto","kind":"walkSheet","character":"guard","direction":"right","maxHeight":256,"tolerance":95}
 ]

@@ -72,15 +72,45 @@ class LightingSystem {
   }
 
   drawGuardBeams() {
+    const context = drawingContext;
+    const color = CONFIG.art.guardBeamColor;
+    const intensity = CONFIG.art.guardBeamIntensity;
     for (let i = 0; i < guards.length; i++) {
       const guard = guards[i];
       const radius = guard.visionResult.effectiveRadius;
       const halfAngle = guard.state === "CHASE" ? PI : radians(levelManager.effective(
         "visionAngle", CONFIG.detection.visionAngle, guard.guardData) * 0.5);
-      push(); translate(guard.pos.x, guard.pos.y); rotate(guard.visualFacingHeading());
-      noStroke(); fill(...CONFIG.art.guardBeamColor);
-      arc(0, 0, radius * 2, radius * 2, -halfAngle, halfAngle, PIE); pop();
+      const origin = characterRenderer.guardTorchOrigin(guard);
+      const heading = guard.visualFacingHeading();
+      context.save();
+      context.globalCompositeOperation = "lighter";
+      this.fillAmberCone(context, origin, radius, heading,
+        Math.min(PI, halfAngle + radians(2.5)), color, intensity * 0.18);
+      this.fillAmberCone(context, origin, radius, heading,
+        halfAngle, color, intensity);
+      context.restore();
     }
+  }
+
+  fillAmberCone(context, origin, radius, heading, halfAngle, color, intensity) {
+    const gradient = context.createRadialGradient(
+      origin.x, origin.y, 0, origin.x, origin.y, radius
+    );
+    gradient.addColorStop(0,
+      `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${0.6 * intensity})`);
+    gradient.addColorStop(0.72,
+      `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${0.18 * intensity})`);
+    gradient.addColorStop(1,
+      `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${0.05 * intensity})`);
+    context.beginPath();
+    context.moveTo(origin.x, origin.y);
+    context.arc(origin.x, origin.y, radius,
+      heading - halfAngle, heading + halfAngle);
+    context.closePath();
+    context.clip();
+    context.fillStyle = gradient;
+    context.fillRect(origin.x - radius, origin.y - radius,
+      radius * 2, radius * 2);
   }
 
   drawDust(scene, active) {

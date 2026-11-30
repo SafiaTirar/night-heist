@@ -151,6 +151,83 @@ def correct_fringe(image, bg, tolerance):
     return image
 
 
+def occupied_column_runs(image, minimum_gap=3):
+    """Repère les silhouettes séparées par le fond sans supposer la largeur des cases."""
+    alpha = image.getchannel("A")
+    occupied = []
+    for x in range(image.width):
+        occupied.append(alpha.crop((x, 0, x + 1, image.height)).getbbox() is not None)
+    runs = []
+    start = None
+    gap = 0
+    for x, present in enumerate(occupied + [False] * minimum_gap):
+        if present:
+            if start is None: start = x
+            gap = 0
+        elif start is not None:
+            gap += 1
+            if gap >= minimum_gap:
+                runs.append((start, x - gap + 1))
+                start = None
+                gap = 0
+    return [(a, b) for a, b in runs if b - a > image.width * 0.04]
+
+
+def split_walk_sheet(source, tolerance):
+    """Détoure la bande puis isole ses quatre composantes, avec repli par quarts."""
+    keyed, bg = flood_remove(source, tolerance)
+    runs = occupied_column_runs(keyed)
+    method = "composantes connectées séparées par le fond"
+    if len(runs) != 4:
+        method = "repli en 4 parts égales"
+        cell_width = source.width / 4
+        frames = []
+        backgrounds = []
+        for index in range(4):
+            x0 = round(index * cell_width)
+            x1 = round((index + 1) * cell_width)
+            frame, frame_bg = flood_remove(source.crop((x0, 0, x1, source.height)), tolerance)
+            frames.append(crop_content(frame))
+            backgrounds.append(frame_bg)
+        return frames, backgrounds, method
+    frames = [crop_content(keyed.crop((max(0, a - 4), 0, min(keyed.width, b + 4), keyed.height)))
+              for a, b in runs]
+    return frames, [bg] * 4, method
+
+
+def align_walk_frames(frames):
+    """Place chaque pose sur un cadre commun, pieds en bas et axe des pieds centré."""
+    width = max(frame.width for frame in frames)
+    height = max(frame.height for frame in frames)
+    aligned = []
+    for frame in frames:
+        canvas = Image.new("RGBA", (width, height))
+        canvas.alpha_composite(frame, ((width - frame.width) // 2, height - frame.height))
+        aligned.append(canvas)
+    return aligned
+
+
+def detect_torch(image):
+    """Cherche le petit foyer jaune-blanc le plus lumineux de la lampe."""
+    rgb = image.convert("RGBA")
+    candidates = []
+    for y in range(image.height):
+        for x in range(image.width):
+            red, green, blue, alpha = rgb.getpixel((x, y))
+            if (alpha > 180 and red > 200 and green > 170 and blue > 100 and
+                    red + green + blue > 620):
+                score = red + green + blue
+                candidates.append((score, x, y))
+    if len(candidates) < 8:
+        return None
+    candidates.sort(reverse=True)
+    brightest = candidates[:min(14, len(candidates))]
+    return {
+        "torchX": round(statistics.median(item[1] for item in brightest), 2),
+        "torchY": round(statistics.median(item[2] for item in brightest), 2),
+    }
+
+
 def prepare_floor(source, report):
     tile_dir = OUT / "floor_tiles"
     tile_dir.mkdir(parents=True, exist_ok=True)
@@ -216,6 +293,7 @@ def main():
     specs = json.loads(Path(args.manifest).read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     processed = {}; metadata = {}; reports = []; failures = []
+    walk_groups = {}; character_heights = {}
     floor_tiles = []; wall_info = None
     for spec in specs:
         name = spec["name"]
@@ -230,6 +308,42 @@ def main():
                 wall_info = {"w": wall.width, "h": wall.height, "seamDifference": seam,
                              "mirrorAlternate": seam > 0.15, "cropTop": top, "cropBottom": bottom}
                 continue
+            if spec["kind"] == "walkSheet":
+                frames, backgrounds, method = split_walk_sheet(
+                    source, spec.get("tolerance", 60)
+                )
+                resized = [resize_limit(frame, spec.get("maxHeight", 256)) for frame in frames]
+                character = spec["character"]
+                fixed_heights = character_heights.get(character, [])
+                fixed_height = statistics.median(fixed_heights) if fixed_heights else 256
+                walk_height = statistics.median(frame.height for frame in resized)
+                scale_gap = abs(walk_height - fixed_height) / fixed_height
+                if scale_gap > 0.08:
+                    ratio = fixed_height / walk_height
+                    resized = [frame.resize((max(1, round(frame.width * ratio)),
+                                             max(1, round(frame.height * ratio))),
+                                            Image.Resampling.LANCZOS)
+                               for frame in resized]
+                resized = align_walk_frames(resized)
+                walk_groups[character] = {
+                    "method": method,
+                    "scaleGapBefore": scale_gap,
+                    "scaleAdjusted": scale_gap > 0.08,
+                }
+                for index, image in enumerate(resized):
+                    frame_name = f"{name}_{index}"
+                    image = correct_fringe(image, backgrounds[index], spec.get("tolerance", 60))
+                    processed[frame_name] = image
+                    metadata[frame_name] = {
+                        "baseW": automatic_base_width(image),
+                        "background": backgrounds[index],
+                        "tolerance": spec.get("tolerance", 60),
+                    }
+                reports.append(
+                    f"{name}: {method}; écart d'échelle initial {scale_gap * 100:.2f}%"
+                    + ("; marche rééchelonnée" if scale_gap > 0.08 else "")
+                )
+                continue
             bg = None
             if spec["background"] == "auto":
                 image, bg = flood_remove(source, spec.get("tolerance", 60))
@@ -243,6 +357,12 @@ def main():
             ratio = spec.get("baseWRatio")
             metadata[name] = {"baseW": round(image.width * ratio) if ratio else automatic_base_width(image),
                               "background": bg, "tolerance": spec.get("tolerance", 60)}
+            if spec["kind"] == "character":
+                character_heights.setdefault(spec["character"], []).append(image.height)
+                metadata[name]["character"] = spec["character"]
+                metadata[name]["direction"] = spec["direction"]
+                if spec.get("torch"):
+                    metadata[name]["torch"] = detect_torch(image)
         except Exception as error:
             failures.append({"name": name, "reason": str(error)})
             reports.append(f"ÉCHEC {name}: {error}")
@@ -259,7 +379,10 @@ def main():
         manifest["sprites"][name] = {"w": image.width, "h": image.height,
             "baseW": info["baseW"], "anchorX": image.width / 2, "anchorY": image.height,
             "fringePercent": round(fringe, 4)}
+        if info.get("torch"):
+            manifest["sprites"][name].update(info["torch"])
         reports.append(f"{name}: {image.width}x{image.height}, baseW={info['baseW']}, frange={fringe:.3f}%")
+    manifest["characterProcessing"] = walk_groups
     manifest["failures"] = failures
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
     total = sum(p.stat().st_size for p in OUT.rglob("*.png"))

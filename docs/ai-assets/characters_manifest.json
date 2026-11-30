@@ -1,0 +1,228 @@
+{
+  "game": "Night Heist",
+  "kind": "generated character originals",
+  "assets": [
+    {
+      "number": 1,
+      "filename": "thief_down.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "corner_rgb": [
+        17,
+        242,
+        12
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        349,
+        112,
+        869,
+        1159
+      ]
+    },
+    {
+      "number": 2,
+      "filename": "thief_up.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "corner_rgb": [
+        15,
+        242,
+        13
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        379,
+        111,
+        874,
+        1151
+      ]
+    },
+    {
+      "number": 3,
+      "filename": "thief_right.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "corner_rgb": [
+        15,
+        242,
+        13
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        321,
+        111,
+        805,
+        1157
+      ]
+    },
+    {
+      "number": 4,
+      "filename": "guard_down.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "corner_rgb": [
+        16,
+        235,
+        14
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        378,
+        96,
+        852,
+        1151
+      ]
+    },
+    {
+      "number": 5,
+      "filename": "guard_up.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "corner_rgb": [
+        18,
+        237,
+        15
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        380,
+        93,
+        886,
+        1141
+      ]
+    },
+    {
+      "number": 6,
+      "filename": "guard_right.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "corner_rgb": [
+        15,
+        236,
+        13
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        478,
+        91,
+        827,
+        1149
+      ]
+    },
+    {
+      "number": 7,
+      "filename": "thief_walk_right.png",
+      "width": 2172,
+      "height": 724,
+      "mode": "RGB",
+      "corner_rgb": [
+        16,
+        241,
+        14
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        107,
+        75,
+        2016,
+        645
+      ],
+      "frame_count": 4,
+      "frame_width": 543,
+      "frame_height": 724,
+      "frame_rectangles": [
+        [
+          0,
+          0,
+          543,
+          724
+        ],
+        [
+          543,
+          0,
+          543,
+          724
+        ],
+        [
+          1086,
+          0,
+          543,
+          724
+        ],
+        [
+          1629,
+          0,
+          543,
+          724
+        ]
+      ],
+      "detected_lowest_foreground_y_by_frame": [
+        643,
+        644,
+        643,
+        644
+      ]
+    },
+    {
+      "number": 8,
+      "filename": "guard_walk_right.png",
+      "width": 2172,
+      "height": 724,
+      "mode": "RGB",
+      "corner_rgb": [
+        15,
+        242,
+        13
+      ],
+      "background": "approximate green chroma key",
+      "foreground_bbox": [
+        112,
+        57,
+        2045,
+        656
+      ],
+      "frame_count": 4,
+      "frame_width": 543,
+      "frame_height": 724,
+      "frame_rectangles": [
+        [
+          0,
+          0,
+          543,
+          724
+        ],
+        [
+          543,
+          0,
+          543,
+          724
+        ],
+        [
+          1086,
+          0,
+          543,
+          724
+        ],
+        [
+          1629,
+          0,
+          543,
+          724
+        ]
+      ],
+      "detected_lowest_foreground_y_by_frame": [
+        654,
+        655,
+        650,
+        655
+      ]
+    }
+  ]
+}

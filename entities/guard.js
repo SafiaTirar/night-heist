@@ -339,7 +339,13 @@ class Guard extends Vehicle {
 
   drawDetectionGauge() {
     const gaugeX = this.pos.x - CONFIG.detection.gaugeWidth * 0.5;
-    const gaugeY = this.pos.y - CONFIG.detection.gaugeOffsetY;
+    const illustratedOffset = CONFIG.art.characterHeightRatio *
+      this.r_pourDessin * CONFIG.art.characterScale -
+      this.r_pourDessin * CONFIG.art.characterFootOffset +
+      this.r_pourDessin * CONFIG.art.characterGaugeGap;
+    const gaugeY = this.pos.y - (isIllustratedView()
+      ? illustratedOffset
+      : CONFIG.detection.gaugeOffsetY);
     push();
     noStroke();
     fill(CONFIG.detection.gaugeBackgroundColor);

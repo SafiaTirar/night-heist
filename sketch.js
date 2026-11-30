@@ -160,7 +160,11 @@ function drawAlertVignette() {
     0,
     1
   );
-  const opacity = alertRatio * feedback.vignetteIntensity;
+  const caughtOpacity = thief?.caught ? 0.72 : 0;
+  const opacity = Math.max(
+    alertRatio * feedback.vignetteIntensity,
+    caughtOpacity * (0.78 + 0.22 * Math.sin(frameCount * 0.35))
+  );
   if (opacity <= 0) return;
   const maximumRadius = Math.hypot(width, height) * 0.5;
   const gradient = drawingContext.createRadialGradient(

@@ -1,0 +1,9 @@
+NIGHT HEIST — CHARACTER ASSETS 01–08
+
+Eight generated original PNGs. No post-generation pixel editing, resizing or chroma cleanup has been applied.
+Standing views: generated at 1254x1254 rather than the requested 1024x1024.
+Walk sheets: 2172x724, ratio 3:1. Each contains four equal 543x724 frame cells in one horizontal row.
+The green backgrounds are approximate and are not guaranteed uniform exact #00FF00. Use chroma cleanup before integration.
+Character design and lighting were visually compared; pixel-perfect camera, scale and animation registration are not guaranteed.
+The two walk cycles have four distinct right-facing poses. Their exact foot alignment and looping smoothness have not been tested in the game.
+characters_manifest.json provides actual dimensions, frame rectangles and a read-only foreground/baseline estimate for integration.

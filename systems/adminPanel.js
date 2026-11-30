@@ -371,12 +371,6 @@ class AdminPanel {
       () => CONFIG.lighting.ambient,
       (value) => { CONFIG.lighting.ambient = value; }
     );
-    this.addSlider(
-      "Échelle personnages",
-      ranges.characterScale,
-      () => CONFIG.art.characterScale,
-      (value) => { CONFIG.art.characterScale = value; }
-    );
     this.addSlider("Hauteur relief", ranges.reliefHeight,
       () => CONFIG.art.reliefHeight,
       (value) => {
@@ -443,6 +437,28 @@ class AdminPanel {
       () => CONFIG.anim.searchConeSwing,
       (value) => { CONFIG.anim.searchConeSwing = value; }
     );
+
+    this.addGroup("Personnages");
+    this.addSlider("Échelle", ranges.characterScale,
+      () => CONFIG.art.characterScale,
+      (value) => { CONFIG.art.characterScale = value; });
+    this.addSlider("Ratio de hauteur", ranges.characterHeightRatio,
+      () => CONFIG.art.characterHeightRatio,
+      (value) => { CONFIG.art.characterHeightRatio = value; });
+    this.addSlider("Cadence de marche", ranges.walkRate,
+      () => CONFIG.art.walkRate,
+      (value) => { CONFIG.art.walkRate = value; });
+    for (const direction of ["down", "up", "right", "left"]) {
+      this.addSlider(`Lampe ${direction} X`, ranges.torchOffset,
+        () => CONFIG.art.torchOffset[direction].x,
+        (value) => { CONFIG.art.torchOffset[direction].x = value; });
+      this.addSlider(`Lampe ${direction} Y`, ranges.torchOffset,
+        () => CONFIG.art.torchOffset[direction].y,
+        (value) => { CONFIG.art.torchOffset[direction].y = value; });
+    }
+    this.addSlider("Intensité faisceaux", ranges.guardBeamIntensity,
+      () => CONFIG.art.guardBeamIntensity,
+      (value) => { CONFIG.art.guardBeamIntensity = value; });
 
     this.addGroup("Temps");
     this.addSlider(

@@ -144,7 +144,8 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 
 ## Phase 7 — Finition
 
-- [x] Rendu par sprites documentés : sol en dalles, mur, mobilier, vitrines, sortie et fallback procédural
+- [x] Rendu par sprites documentés : sol, murs, mobilier, sortie, voleur et gardes directionnels avec fallback procédural
+- [x] Faisceaux ambrés issus de la lampe visuelle, sans modifier la vision logique
 
 Minimum obligatoire :
 - [x] Son procédural Web Audio, menu de démarrage et aide des commandes

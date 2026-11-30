@@ -28,8 +28,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **G1 — rendu par sprites terminé**
-- Dernière tâche terminée : sprites de décor, sol en dalles, mur illustré, vitrines et tri en profondeur
+- Phase en cours : **G2 — personnages en sprites et faisceaux ambrés terminé**
+- Dernière tâche terminée : sprites directionnels/animés du voleur et des gardes, lampes alignées et cônes ambrés
 - Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
 - Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #19 — 2026-11-30 — Codex / GPT-5 — G2
+- **Tâche** : intégrer les sprites directionnels des personnages, leurs états visuels et les faisceaux ambrés sans changer le gameplay.
+- **Fichiers créés** : huit originaux personnage dans `assets/raw/`, quatorze PNG préparés dans `assets/sprites/`, notes source dans `docs/ai-assets/`, `tools/capture_g2.mjs`, captures `g2-n3.png` et `g2-n5.png`.
+- **Fichiers modifiés** : `tools/prepare_sprites.py`, `tools/sprites.json`, `assets/sprites/manifest.json`, `render/characterRenderer.js`, `systems/lightingSystem.js`, `systems/adminPanel.js`, `systems/particleSystem.js`, `entities/guard.js`, `config.js`, `sketch.js`, `docs/ai-assets/CREDITS.md`, `docs/traces/compare-n1.png`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun steering behavior, poids, collision, vitesse ou calcul de vision modifié.
+- **Paramètres ajoutés dans config.js** : taille/cadence/hystérésis/ancrage des personnages, offsets de lampe, intensité des faisceaux et options de sprint visuelles.
+- **Comment tester** : jouer N1/N3/N5, tourner aux diagonales, marcher de profil, maintenir Shift/X, forcer les états avec D+2/3/4, retirer un PNG, puis basculer V/D/L/A.
+- **Ça marche** : 14 sprites à frange 0 %, planches séparées par composantes, échelle fixe/marche identique, fallback et quatre modes validés, aucune erreur console, N5 à 59,99 FPS headless.
+- **Ça ne marche pas / limites** : poussière et copies de sprint désactivées pour tenir 55 FPS ; la lentille down/right est sous la moitié de l'image source, contrairement à l'hypothèse du prompt.
+- **Décisions prises et pourquoi** : l'origine lumineuse suit le manifeste, mais la vision reste centrée sur la position logique ; les jauges sont remontées au-dessus des sprites.
+- **Temps passé (estimé)** : 145 min — **Difficulté (1-5)** : 5
+- **Pour le README** : les personnages utilisent des vues directionnelles et des cycles de marche alignés, tandis que les faisceaux partent visuellement de la lampe sans altérer la détection.
+- **Commit** : `art: sprite characters + amber beams`
 
 ### #18 — 2026-11-30 — Codex / GPT-5 — G1
 - **Tâche** : intégrer le pack de sprites à la direction artistique validée, avec fallback procédural et gameplay inchangé hors exceptions autorisées.

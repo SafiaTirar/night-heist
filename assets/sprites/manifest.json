@@ -95,6 +95,124 @@
       "anchorX": 256.0,
       "anchorY": 189,
       "fringePercent": 0.0
+    },
+    "thief_down": {
+      "w": 128,
+      "h": 256,
+      "baseW": 86,
+      "anchorX": 64.0,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "thief_up": {
+      "w": 123,
+      "h": 256,
+      "baseW": 87,
+      "anchorX": 61.5,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "thief_right": {
+      "w": 120,
+      "h": 256,
+      "baseW": 53,
+      "anchorX": 60.0,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "guard_down": {
+      "w": 116,
+      "h": 256,
+      "baseW": 82,
+      "anchorX": 58.0,
+      "anchorY": 256,
+      "fringePercent": 0.0,
+      "torchX": 25.0,
+      "torchY": 153.0
+    },
+    "guard_up": {
+      "w": 125,
+      "h": 256,
+      "baseW": 81,
+      "anchorX": 62.5,
+      "anchorY": 256,
+      "fringePercent": 0.0,
+      "torchX": 114.0,
+      "torchY": 88.0
+    },
+    "guard_right": {
+      "w": 86,
+      "h": 256,
+      "baseW": 51,
+      "anchorX": 43.0,
+      "anchorY": 256,
+      "fringePercent": 0.0,
+      "torchX": 81.5,
+      "torchY": 132.5
+    },
+    "thief_walk_right_0": {
+      "w": 165,
+      "h": 256,
+      "baseW": 165,
+      "anchorX": 82.5,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "thief_walk_right_1": {
+      "w": 165,
+      "h": 256,
+      "baseW": 83,
+      "anchorX": 82.5,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "thief_walk_right_2": {
+      "w": 165,
+      "h": 256,
+      "baseW": 149,
+      "anchorX": 82.5,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "thief_walk_right_3": {
+      "w": 165,
+      "h": 256,
+      "baseW": 60,
+      "anchorX": 82.5,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "guard_walk_right_0": {
+      "w": 156,
+      "h": 256,
+      "baseW": 155,
+      "anchorX": 78.0,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "guard_walk_right_1": {
+      "w": 156,
+      "h": 256,
+      "baseW": 79,
+      "anchorX": 78.0,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "guard_walk_right_2": {
+      "w": 156,
+      "h": 256,
+      "baseW": 156,
+      "anchorX": 78.0,
+      "anchorY": 256,
+      "fringePercent": 0.0
+    },
+    "guard_walk_right_3": {
+      "w": 156,
+      "h": 256,
+      "baseW": 72,
+      "anchorX": 78.0,
+      "anchorY": 256,
+      "fringePercent": 0.0
     }
   },
   "floorTiles": [
@@ -133,5 +251,17 @@
       "y": 0
     }
   },
-  "failures": []
+  "failures": [],
+  "characterProcessing": {
+    "thief": {
+      "method": "composantes connectées séparées par le fond",
+      "scaleGapBefore": 0.0,
+      "scaleAdjusted": false
+    },
+    "guard": {
+      "method": "composantes connectées séparées par le fond",
+      "scaleGapBefore": 0.0,
+      "scaleAdjusted": false
+    }
+  }
 }

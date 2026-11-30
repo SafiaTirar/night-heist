@@ -41,6 +41,11 @@ class ParticleSystem {
     if (overflow > 0) this.particles.splice(0, overflow);
   }
 
+  sprintDust(position) {
+    if (!CONFIG.art.sprintDust) return;
+    this.burst(position, 1, [148, 163, 184]);
+  }
+
   update() {
     const active = [];
     for (let i = 0; i < this.particles.length; i++) {
