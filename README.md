@@ -2,7 +2,7 @@
 
 > Jeu d'infiltration en p5.js où voleur, gardes, chiens et caméras sont pilotés par des **steering behaviors** (Craig Reynolds, GDC 1999).
 
-**Jouer** : <lien GitHub Pages / itch.io> · **Vidéo (1-2 min)** : <lien YouTube> · **Auteur(e)** : <nom> · **Cours** : M2 IA2, Michel Buffa
+**Jouer (URL GitHub Pages prévue)** : [safiatirar.github.io/night-heist](https://safiatirar.github.io/night-heist/) · **Vidéo (1-2 min)** : <lien YouTube> · **Auteur(e)** : <nom> · **Cours** : M2 IA2, Michel Buffa
 
 ---
 
@@ -84,6 +84,33 @@ Contrôles : souris pour se déplacer, `Shift` marcher lentement, `Espace` lance
 ## 11. Lancer en local
 
 Extension Live Server de VS Code ou `python3 -m http.server 8000` à la racine, puis `http://localhost:8000/`.
+
+### Publier sur GitHub Pages
+
+Le jeu est un site statique autonome : `index.html`, les scripts, p5.js et tous les sprites nécessaires sont versionnés à la racine du dépôt. Aucun build ni workflow GitHub Actions n'est nécessaire.
+
+1. Ouvrir le dépôt `SafiaTirar/night-heist` sur GitHub.
+2. Aller dans **Settings → Pages**.
+3. Dans **Build and deployment**, choisir **Source: Deploy from a branch**.
+4. Choisir **Branch: `main`** et **Folder: `/(root)`**, puis cliquer **Save**.
+5. Attendre la fin du déploiement Pages, puis ouvrir `https://safiatirar.github.io/night-heist/`.
+
+Cette adresse est l'URL prévue d'après le remote Git ; elle ne doit être considérée comme publiée et vérifiée qu'après activation de Pages et réussite du déploiement. Le fichier `.nojekyll` désactive le traitement Jekyll pour servir les fichiers statiques tels quels.
+
+Pour reproduire le contrôle local de la racine et du préfixe de projet, lancer deux serveurs puis le test navigateur :
+
+```bash
+# Terminal 1, à la racine de night-heist
+python3 -m http.server 8000
+
+# Terminal 2, dans le dossier parent de night-heist
+python3 -m http.server 8001
+
+# Terminal 3, à la racine de night-heist
+node tools/pages_smoke_test.mjs \
+  http://127.0.0.1:8000/ \
+  http://127.0.0.1:8001/night-heist/
+```
 
 ## 12. Outils et IA utilisés
 

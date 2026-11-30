@@ -28,17 +28,17 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **I2 — HUD agrandi et responsive terminé**
-- Dernière tâche terminée : barre HUD lisible, échelle automatique/persistante et dispositions 900–1920 px
-- Prochaine tâche suggérée : livrables et captures vidéo ; chiens, encerclement et évolution restent non faits
-- Lien du jeu : `http://127.0.0.1:8000/` pendant le serveur local
+- Phase en cours : **Livrables — publication GitHub Pages préparée**
+- Dernière tâche terminée : publication statique depuis `main` et `/(root)`, avec validation sous `/night-heist/`
+- Prochaine tâche suggérée : activer Pages dans les réglages GitHub puis vérifier l'URL publique ; captures vidéo ensuite
+- Lien du jeu prévu : `https://safiatirar.github.io/night-heist/` (pas encore confirmé en production)
 - Lien de la vidéo : —
 - IDE utilisé : —
 - Modèles d'IA utilisés (à compléter au fil du temps) : Codex (GPT-5), fondations des phases 0 à 4
 
 ## 3. Roadmap
 
-- [ ] Phase 0 — Préparation (repo, Pages, docs)
+- [x] Phase 0 — Préparation (repo, Pages, docs)
 - [x] Phase 1 — Noyau jouable (Thief, obstacles, debug, admin minimal)
 - [x] Phase 2 — Garde en patrouille (follow, separate, cône de vision)
 - [x] Phase 3 — Machine à états + BehaviorManager + bruit
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #23 — 2026-11-30 — Codex / GPT-5 — Livrables
+- **Tâche** : préparer le dépôt pour une publication GitHub Pages depuis la racine sans modifier le jeu.
+- **Fichiers créés** : `.nojekyll`, `tools/pages_smoke_test.mjs`.
+- **Fichiers modifiés** : `README.md` (procédure exacte et URL prévue), `HANDOVER.md` (état, roadmap et journal).
+- **Comportements touchés** : aucun ; gameplay, collisions, rendu, steering et `core/vehicle.js` inchangés.
+- **Paramètres ajoutés dans config.js** : aucun.
+- **Comment tester** : servir le dépôt à la racine et depuis son parent, puis lancer `node tools/pages_smoke_test.mjs http://127.0.0.1:8000/ http://127.0.0.1:8001/night-heist/`.
+- **Ça marche** : les deux URL chargent 44/44 sprites ; menu, commandes, niveau 1, pause/reprise et son après interaction sont validés ; aucune erreur console, requête échouée ni 404.
+- **Ça ne marche pas / limites** : l'URL publique reste à activer dans Settings → Pages et n'est donc pas encore annoncée comme effectivement publiée.
+- **Décisions prises et pourquoi** : publication directe de `main`/`/(root)` puisque `index.html` est à la racine et tous les chemins d'exécution sont relatifs ; aucun workflow ni duplication nécessaire.
+- **Temps passé (estimé)** : 40 min — **Difficulté (1-5)** : 2
+- **Pour le README** : Night Heist est publiable comme site statique autonome sous l'URL de projet GitHub Pages.
+- **Commit** : `chore: prepare GitHub Pages deployment`
 
 ### #22 — 2026-11-30 — Codex / GPT-5 — I2
 - **Tâche** : agrandir la barre HUD et toute l'interface sans modifier la zone jouable ni les données des niveaux.
