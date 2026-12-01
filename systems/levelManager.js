@@ -154,13 +154,14 @@ class LevelManager {
 
   samplePath(pathData) {
     const points = [];
+    const safeTop = this.playableTop() + CONFIG.level.pathSafetyMargin;
     for (let i = 0; i < pathData.length; i++) {
       const start = pathData[i];
       const end = pathData[(i + 1) % pathData.length];
       const startX = start.x * width;
-      const startY = start.y * height;
+      const startY = Math.max(start.y * height, safeTop);
       const endX = end.x * width;
-      const endY = end.y * height;
+      const endY = Math.max(end.y * height, safeTop);
       const segmentLength = Math.hypot(endX - startX, endY - startY);
       const sampleCount = Math.max(
         1,

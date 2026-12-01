@@ -28,9 +28,9 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 
 ## 2. État actuel
 
-- Phase en cours : **J1 — gardes débloqués et vitrines visibles**
-- Dernière tâche terminée : correction des impasses `follow`/`avoid`, cibles sûres et vitrine haute du niveau 1
-- Prochaine tâche suggérée : activer Pages dans les réglages GitHub puis vérifier l'URL publique ; captures vidéo ensuite
+- Phase en cours : **J2 — patrouille, déploiement, son et timing**
+- Dernière tâche terminée : routes de patrouille persistantes et retour après poursuite
+- Prochaine tâche suggérée : vérifier le mode joueur et le mode admin sur GitHub Pages
 - Lien du jeu prévu : `https://safiatirar.github.io/night-heist/` (pas encore confirmé en production)
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #25 — 2026-12-01 — Copilot SDK — J2
+- **Tâche** : assurer le tour complet de patrouille, conserver le waypoint propre à chaque garde après une poursuite et éviter les retours bloqués.
+- **Fichiers créés** : `tools/guard_return_test.mjs`.
+- **Fichiers modifiés** : `config.js` (waypoint, profils de patrouille/séparation), `entities/guard.js` (curseur persistant et récupération sur immobilité réelle), `systems/levelManager.js` (routes sous la marge jouable), `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : PATROL `follow:1.5`, `arrive:1`, `separate:1.6`, `avoid:3`; SEARCH `separate:1`; RETURN `separate:1.3`. `Vehicle.follow`, `arrive` et `separate` restent appelés, sans copie de leur implémentation.
+- **Paramètres ajoutés dans config.js** : `guard.waypointArrivalDistance = 12`; le blocage est mesuré sous `stuckImmobileRatio` et saute `stuckPathSkipPoints` sur la route propre au garde.
+- **Comment tester** : `node tools/guard_return_test.mjs`, puis `node tools/guard_stuck_test.mjs`.
+- **Ça marche** : le test de retour passe (les deux gardes reprennent PATROL sans changer de route ni perdre leur index au retour) ; sur 5 niveaux, tous les gardes couvrent les 8 secteurs, font au moins 1,55 tour en 180 s, les niveaux restent valides et le smoke test ne relève pas d'erreur console.
+- **Ça ne marche pas / limites** : les points de patrouille historiques peuvent être sous le HUD sur une fenêtre basse ; ils sont maintenant remontés au minimum à `playableTop() + pathSafetyMargin`.
+- **Décisions prises et pourquoi** : les logs temporaires (route/waypoint/état/distance/vitesse) ont montré un garde en RETURN à 32–37 px du chemin, vitesse quasi nulle, alors que le seuil d'impasse ignorait les cibles à moins de 40 px ; les niveaux affichaient aussi un chemin à 81,8 px sous une limite jouable de 116 px. `follow()` ne propulse pas un garde déjà dans son corridor et PATROL n'activait pas `arrive`; le retour au point le plus proche faisait en outre converger les gardes. Chaque garde conserve donc son index, cible ses waypoints dans l'ordre, et n'avance le curseur qu'à l'arrivée ou après immobilité prolongée.
+- **Temps passé (estimé)** : 45 min — **Difficulté (1-5)** : 4
+- **Pour le README** : chaque garde reprend sa propre ronde après une poursuite et ne reste plus prisonnier d'un waypoint inaccessible.
+- **Commit** : `fix: persistent guard patrol waypoints and return`
 
 ### #24 — 2026-11-30 — Codex / GPT-5 — J1
 - **Tâche** : empêcher les gardes de rester collés aux vitrines et rendre entièrement visible la vitrine haute du niveau 1.

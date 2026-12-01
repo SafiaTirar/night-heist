@@ -69,6 +69,7 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 - [ ] `DetectionSystem` : jauge de détection 0 → 1 au-dessus du garde (« ? » vers 0.4, « ! » à 1)
 - [ ] Curseurs admin : rayon et angle de vision, poids `follow` / `separate` / `avoid`
 - [x] J1 : chemins dégagés des vitrines, cibles reprojetées et anti-blocage générique testé 180 s par niveau
+- [x] J2 : waypoints persistants par garde, reprise de sa route après poursuite, blocage réel détecté et chemins sous la marge HUD
 
 **Critères** : gardes qui ne se collent pas, aucun obstacle traversé, jauge qui monte dans le cône et redescend dehors, rien ne détecte derrière un garde.
 **Commit** : `phase2: guard follow + detection cone`

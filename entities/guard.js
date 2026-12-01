@@ -7,6 +7,10 @@ class Guard extends Vehicle {
     this.pathMaxLength = CONFIG.guard.pathMaxLength;
     this.guardData = guardData;
     this.pathIndex = guardData.pathIndex;
+    this.patrolWaypointIndex = Math.floor(
+      patrolPaths[this.pathIndex].points.length *
+      (guardData.startFraction ?? 0)
+    );
     this.events = events;
     this.facing = initialDirection.copy().normalize();
     this.vel.set(initialDirection).setMag(
@@ -32,7 +36,6 @@ class Guard extends Vehicle {
     this.stuckRecoveryRemaining = 0;
     this.stuckRecoveryUsed = false;
     this.stuckSkipTriggered = false;
-    this.stuckPathTarget = null;
     this.unstuckCount = 0;
     this.visionResult = {
       visible: false,
@@ -185,7 +188,9 @@ class Guard extends Vehicle {
         this.changeState("RETURN");
       }
     } else if (this.state === "RETURN") {
-      if (ctx.path.distanceToPath(this.pos) <= ctx.path.radius) {
+      const waypoint = ctx.path.points[this.patrolWaypointIndex];
+      if (p5.Vector.dist(this.pos, waypoint) <=
+          CONFIG.guard.waypointArrivalDistance) {
         this.changeState("PATROL");
       }
     }
@@ -248,14 +253,12 @@ class Guard extends Vehicle {
     this.largeurZoneEvitementDevantVaisseau = CONFIG.guard.avoidanceWidth;
     ctx.path.radius = CONFIG.guard.pathRadius;
 
+    if (this.state === "PATROL") this.advancePatrolWaypoint(ctx.path);
     this.updateFacing(ctx.thief);
 
     let profile = { ...CONFIG.guard.profiles[this.state] };
     profile.topWall = CONFIG.thief.boundariesWeight;
-    let target = ctx.path.getPointAhead(
-      this.pos,
-      CONFIG.guard.stuckPathLookAhead
-    );
+    let target = ctx.path.points[this.patrolWaypointIndex];
     if (this.state === "INVESTIGATE") {
       target = this.hasNoisePoint ? this.noisePoint : this.lastSeenPos;
       const hasRecentClue = this.hearsNoise || this.detectionLevel > 0;
@@ -266,7 +269,7 @@ class Guard extends Vehicle {
     } else if (this.state === "SEARCH") {
       target = this.lastSeenPos;
     } else if (this.state === "RETURN") {
-      target = ctx.path.getNearestPoint(this.pos);
+      target = ctx.path.points[this.patrolWaypointIndex];
     }
 
     target = levelManager.projectGuardTarget(target, this.pos, ctx.obstacles);
@@ -274,12 +277,7 @@ class Guard extends Vehicle {
     if (this.state === "RETURN") {
       profile = { ...CONFIG.guard.profiles.RETURN };
       profile.topWall = CONFIG.thief.boundariesWeight;
-      target = ctx.path.getNearestPoint(this.pos);
-    }
-    if (this.stuckPathTarget) {
-      target = this.stuckPathTarget;
-      profile.follow = 0;
-      profile.arrive = 1;
+      target = ctx.path.points[this.patrolWaypointIndex];
     }
     target = levelManager.projectGuardTarget(target, this.pos, ctx.obstacles);
     this.currentTarget.set(target);
@@ -317,22 +315,26 @@ class Guard extends Vehicle {
     this.applyForce(steeringForce);
   }
 
+  advancePatrolWaypoint(path) {
+    const waypoint = path.points[this.patrolWaypointIndex];
+    if (p5.Vector.dist(this.pos, waypoint) >
+        CONFIG.guard.waypointArrivalDistance) return;
+    this.patrolWaypointIndex =
+      (this.patrolWaypointIndex + 1) % path.points.length;
+  }
+
   updateStuckState(ctx, target) {
     const elapsedSeconds = deltaTime / 1000;
     this.stuckRecoveryRemaining = Math.max(
       0,
       this.stuckRecoveryRemaining - elapsedSeconds
     );
-    if (this.stuckPathTarget &&
-        p5.Vector.dist(this.pos, this.stuckPathTarget) <=
-          CONFIG.guard.stuckTargetDistance) {
-      this.stuckPathTarget = null;
-    }
 
-    const isSlow = this.vel.mag() < this.maxSpeed * CONFIG.guard.stuckSpeedRatio;
-    const hasDistantTarget = p5.Vector.dist(this.pos, target) >
-      CONFIG.guard.stuckTargetDistance;
-    if (this.state === "CHASE" || !isSlow || !hasDistantTarget) {
+    const isSlow = this.vel.mag() < this.maxSpeed *
+      CONFIG.guard.stuckImmobileRatio;
+    const hasUnreachedTarget = p5.Vector.dist(this.pos, target) >
+      CONFIG.guard.waypointArrivalDistance;
+    if (this.state === "CHASE" || !isSlow || !hasUnreachedTarget) {
       this.stuckDuration = 0;
       this.stuckRecoveryUsed = false;
       this.stuckSkipTriggered = false;
@@ -354,12 +356,13 @@ class Guard extends Vehicle {
       this.changeState("RETURN");
       this.emitUnstuck("return");
     }
-    this.stuckPathTarget = levelManager.projectGuardTarget(
-      // Une cible plus loin sur le même chemin relance arrive sans nouveau steering.
-      ctx.path.getPointAhead(this.pos, CONFIG.guard.stuckPathSkipPoints),
-      this.pos,
-      ctx.obstacles
-    );
+    this.patrolWaypointIndex =
+      (this.patrolWaypointIndex + CONFIG.guard.stuckPathSkipPoints) %
+      ctx.path.points.length;
+    this.stuckDuration = 0;
+    this.stuckRecoveryUsed = false;
+    this.stuckSkipTriggered = false;
+    this.stuckRecoveryRemaining = CONFIG.guard.stuckRecoveryTime;
     this.emitUnstuck("path-skip");
   }
 
