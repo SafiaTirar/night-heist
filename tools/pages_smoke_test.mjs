@@ -112,6 +112,10 @@ for (const url of urls) {
       admin: CONFIG.ADMIN,
       adminControls: adminPanel.controls.length,
       debugEnabled: CONFIG.debug.enabled,
+      audioCreated: Boolean(audioManager.context),
+      startLabel: menuScreen.playButton.label,
+      volumeControls: Boolean(menuScreen.volumeDownButton &&
+        menuScreen.volumeUpButton && menuScreen.soundButton),
       commandsOpen: menuScreen.commandsOpen,
       spritesLoaded: Object.values(spriteLibrary.images)
         .flat().filter((imageValue) => imageValue && imageValue.width > 0).length,
@@ -137,15 +141,56 @@ for (const url of urls) {
       rangeInputs: document.querySelectorAll('input[type="range"]').length,
     };
   })()`);
+  const timing = await evaluate(`(() => {
+    const previousLimits = [180, 165, 150, 135, 120];
+    const timeLimits = CONFIG.levels.map((level) => level.timeLimit);
+    const timerSizes = [];
+    const drawValue = hud.drawValue;
+    hud.drawValue = (...args) => timerSizes.push(args[5]);
+    try {
+      hud.drawTimer({ x: 0, width: 100 },
+        { timeRemaining: CONFIG.time.warningSeconds }, hud.layoutData);
+      hud.drawTimer({ x: 0, width: 100 },
+        { timeRemaining: CONFIG.time.criticalSeconds }, hud.layoutData);
+    } finally {
+      hud.drawValue = drawValue;
+    }
+    return {
+      timeLimits,
+      reductions: timeLimits.map((limit, index) =>
+        (previousLimits[index] - limit) / previousLimits[index]),
+      warningSeconds: CONFIG.time.warningSeconds,
+      criticalSeconds: CONFIG.time.criticalSeconds,
+      warningSize: timerSizes[0],
+      criticalSize: timerSizes[1],
+    };
+  })()`);
   const game = await evaluate(`(async () => {
     menuScreen.commandsOpen = false;
-    await menuScreen.startGame();
+    const startPromise = menuScreen.startGame();
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    const intro = {
+      visible: gameState.status === "menu",
+      active: audioManager.menuIntroActive,
+      pulses: audioManager.menuPulseIndex,
+    };
+    const originalVolume = CONFIG.audio.volume;
+    const loweredVolume = audioManager.adjustVolume(-CONFIG.audio.volumeStep);
+    const volumeAdjustWorks = loweredVolume < originalVolume;
+    audioManager.adjustVolume(CONFIG.audio.volumeStep);
+    audioManager.toggleMute();
+    const muteWorks = audioManager.muted;
+    audioManager.toggleMute();
+    await startPromise;
     const initial = gameState.status;
     gameState.togglePause();
     const paused = gameState.status;
     gameState.togglePause();
     return {
       initial,
+      intro,
+      volumeAdjustWorks,
+      muteWorks,
       paused,
       resumed: gameState.status,
       level: levelManager.currentLevel + 1,
@@ -155,7 +200,7 @@ for (const url of urls) {
     };
   })()`, true);
   results.push({
-    url, expectedAdmin, menu, access, game,
+    url, expectedAdmin, menu, access, timing, game,
     errors: [...errors], failedRequests: [...failedRequests],
   });
 }
@@ -167,6 +212,9 @@ const failures = results.filter((result) =>
   result.errors.length || result.failedRequests.length ||
   result.menu.admin !== result.expectedAdmin ||
   result.menu.debugEnabled ||
+  result.menu.audioCreated ||
+  !result.menu.startLabel.includes("COMMENCER") ||
+  !result.menu.volumeControls ||
   (result.expectedAdmin
     ? result.menu.adminControls === 0 || !result.access.debugShortcutWorks ||
       !result.access.adminShortcutWorks || result.access.rangeInputs === 0
@@ -175,9 +223,18 @@ const failures = results.filter((result) =>
   result.menu.readyState !== "complete" || result.menu.canvas !== 1 ||
   result.menu.status !== "menu" || !result.menu.commandsOpen ||
   result.menu.spritesLoaded !== result.menu.spritesExpected ||
+  result.timing.timeLimits.length !== 5 ||
+  result.timing.reductions.some((reduction) => reduction < 0.15 || reduction > 0.2) ||
+  result.timing.warningSeconds !== 35 || result.timing.criticalSeconds !== 15 ||
+  !Number.isFinite(result.timing.warningSize) ||
+  !Number.isFinite(result.timing.criticalSize) ||
+  result.timing.criticalSize <= result.timing.warningSize ||
   result.game.initial !== "playing" || result.game.paused !== "paused" ||
   result.game.resumed !== "playing" || !result.game.thiefReady ||
-  !result.game.audioCreated || result.game.audioState !== "running"
+  !result.game.audioCreated || result.game.audioState !== "running" ||
+  !result.game.intro.visible || !result.game.intro.active ||
+  result.game.intro.pulses === 0 || !result.game.volumeAdjustWorks ||
+  !result.game.muteWorks
 );
 
 console.log(JSON.stringify({ ok: failures.length === 0, results }, null, 2));

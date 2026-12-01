@@ -29,8 +29,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 ## 2. État actuel
 
 - Phase en cours : **J2 — patrouille, déploiement, son et timing**
-- Dernière tâche terminée : mode joueur sans curseurs/debug, admin activable par `?admin=1`
-- Prochaine tâche suggérée : ambiance procédurale au menu et contrôle de volume joueur
+- Dernière tâche terminée : patrouilles corrigées, mode admin protégé, son procédural et chronomètres rééquilibrés
+- Prochaine tâche suggérée : préparer les livrables de phase 8 (README, vidéo et traces)
 - Lien du jeu prévu : `https://safiatirar.github.io/night-heist/` (pas encore confirmé en production)
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -68,6 +68,34 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #28 — 2026-12-01 — Copilot SDK — Phase J2 — Timing
+- **Tâche** : raccourcir les cinq limites de temps d'environ 18 % et rendre le compte à rebours critique plus visible.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js` (limites 148/135/123/111/98 s et seuils/effets), `systems/hud.js` (pulsation et clignotement du temps critique), `tools/pages_smoke_test.mjs` (vérifie la réduction et les deux niveaux d'alerte), `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun steering ; affichage et seuils du chronomètre seulement.
+- **Paramètres ajoutés dans config.js** : alerte à 35 s, critique à 15 s, taille/force/fréquence de pulsation du texte; valeurs réglables dans `CONFIG.time`.
+- **Comment tester** : `python3 -m http.server 8001 --bind 127.0.0.1`, puis `node tools/pages_smoke_test.mjs 'http://127.0.0.1:8001/?level=1' 'http://127.0.0.1:8001/?admin=1&level=1'`.
+- **Ça marche** : le test confirme des réductions de 17,8–18,3 %, l'avertissement agrandi et le texte critique pulsé, sans erreur console ni requête échouée.
+- **Ça ne marche pas / limites** : aucun défaut observé ; le réglage de difficulté reste centralisé dans `CONFIG`.
+- **Décisions prises et pourquoi** : la zone critique commence à 15 s et le texte pulse au-dessus de l'agrandissement d'avertissement, afin de rester lisible tout en signalant l'urgence.
+- **Temps passé (estimé)** : 20 min — **Difficulté (1-5)** : 2
+- **Pour le README** : la pression augmente en fin de partie avec des délais réduits d'environ 18 % et un compte à rebours animé.
+- **Commit** : `feat: procedural audio and challenge timing`
+
+### #27 — 2026-12-01 — Copilot SDK — Phase J2 — Son
+- **Tâche** : créer une introduction musicale procédurale au clic, une ambiance liée à l'alerte et des contrôles de volume/muet.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `systems/audioManager.js` (nappe grave, crescendo, pulsation, tension et stingers), `systems/menuScreen.js` (écran « cliquez pour commencer » et contrôles audio), `ui/uiLayer.js` (volume et muet en partie), `config.js` (paramètres audio), `tools/pages_smoke_test.mjs`, `tools/smoke_test.mjs`, `docs/ai-assets/CREDITS.md`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun steering.
+- **Paramètres ajoutés dans config.js** : durée/crescendo/fréquence/rythme de l'introduction, gains de tension, volume et pas de réglage, sons d'événements.
+- **Comment tester** : `python3 -m http.server 8001 --bind 127.0.0.1`, puis `node tools/pages_smoke_test.mjs 'http://127.0.0.1:8001/?level=1' 'http://127.0.0.1:8001/?admin=1&level=1'`; cliquer « CLIQUEZ POUR COMMENCER », puis tester +/− et mute.
+- **Ça marche** : aucun contexte audio avant l'interaction; l'intro démarre au clic, joue ses pulsations/crescendo, puis passe au jeu. Volume et mute sont vérifiés en mode joueur et admin, sans erreur console. Aucun asset audio externe n'est utilisé.
+- **Ça ne marche pas / limites** : le test headless confirme l'API et les contrôles, pas le mixage subjectif sur haut-parleurs réels.
+- **Décisions prises et pourquoi** : synthèse Web Audio, sans dépendance ni licence audio tierce ; l'AudioContext est initialisé depuis le geste utilisateur exigé par les navigateurs.
+- **Temps passé (estimé)** : 35 min — **Difficulté (1-5)** : 3
+- **Pour le README** : une nappe et une pulsation évoluent avec l'alerte sans charger de fichiers audio externes.
+- **Commit** : `feat: procedural audio and challenge timing`
 
 ### #26 — 2026-12-01 — Copilot SDK — Déploiement
 - **Tâche** : masquer l'administration et le debug pour les joueurs et les autoriser seulement via `?admin=1`.

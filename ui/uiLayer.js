@@ -37,6 +37,8 @@ class UiLayer {
     this.endScreen = new EndScreen(gameState, levelManager, events);
     this.pauseButton = new UiButton("Ⅱ", () => this.togglePause(), "secondary");
     this.soundButton = new UiButton("♪", () => this.toggleSound(), "secondary");
+    this.volumeDownButton = new UiButton("-", () => this.adjustVolume(-1), "secondary");
+    this.volumeUpButton = new UiButton("+", () => this.adjustVolume(1), "secondary");
     try {
       const stored = Number(localStorage.getItem(CONFIG.ui.scaleStorageKey));
       if (Number.isFinite(stored) && stored >= 0.8 && stored <= 1.8) {
@@ -53,9 +55,12 @@ class UiLayer {
     const scale = getUiScale();
     const size = Math.min(60, 36 * scale);
     const y = (CONFIG.ui.hudHeight - size) * 0.5;
-    this.soundButton.setBounds(width - CONFIG.ui.barPadding - size, y, size, size);
-    this.pauseButton.setBounds(width - CONFIG.ui.barPadding - size * 2 - 8, y,
-      size, size);
+    const gap = CONFIG.ui.controlGap * scale;
+    const soundX = width - CONFIG.ui.barPadding - size;
+    this.soundButton.setBounds(soundX, y, size, size);
+    this.pauseButton.setBounds(soundX - gap - size, y, size, size);
+    this.volumeUpButton.setBounds(soundX - (gap + size) * 2, y, size, size);
+    this.volumeDownButton.setBounds(soundX - (gap + size) * 3, y, size, size);
   }
 
   draw() {
@@ -63,8 +68,19 @@ class UiLayer {
       lootItems.length, coinsRemaining);
     this.layoutControls();
     this.pauseButton.draw();
+    this.volumeDownButton.draw();
+    this.volumeUpButton.draw();
     this.soundButton.label = audioManager.muted ? "×" : "♪";
     this.soundButton.draw();
+    push();
+    noStroke();
+    fill(CONFIG.ui.ivory);
+    textAlign(RIGHT, CENTER);
+    textSize(CONFIG.ui.volumeLabelSize * getUiScale());
+    text(`${Math.round(CONFIG.audio.volume * 100)}%`,
+      this.volumeDownButton.x - CONFIG.ui.volumeLabelGap * getUiScale(),
+      this.volumeDownButton.y + this.volumeDownButton.height * 0.5);
+    pop();
     this.endScreen.draw();
     this.drawHelp();
   }
@@ -117,19 +133,24 @@ class UiLayer {
   isOver(x, y) {
     this.layoutControls();
     return y <= CONFIG.ui.hudHeight || this.pauseButton.contains(x, y) ||
-      this.soundButton.contains(x, y) || this.endScreen.contains(x, y);
+      this.soundButton.contains(x, y) || this.volumeDownButton.contains(x, y) ||
+      this.volumeUpButton.contains(x, y) || this.endScreen.contains(x, y);
   }
 
   pointerPressed(x, y) {
     this.layoutControls();
     if (this.endScreen.pointerPressed(x, y)) return true;
     return this.pauseButton.pointerPressed(x, y) ||
+      this.volumeDownButton.pointerPressed(x, y) ||
+      this.volumeUpButton.pointerPressed(x, y) ||
       this.soundButton.pointerPressed(x, y);
   }
 
   pointerReleased(x, y) {
     let handled = this.endScreen.pointerReleased(x, y);
     handled = this.pauseButton.pointerReleased(x, y) || handled;
+    handled = this.volumeDownButton.pointerReleased(x, y) || handled;
+    handled = this.volumeUpButton.pointerReleased(x, y) || handled;
     handled = this.soundButton.pointerReleased(x, y) || handled;
     return handled;
   }
@@ -144,5 +165,10 @@ class UiLayer {
     GAME_EVENTS.emit("uiClick");
     this.audioManager.toggleMute();
     adminPanel?.refreshMuteButton();
+  }
+
+  adjustVolume(direction) {
+    GAME_EVENTS.emit("uiClick");
+    this.audioManager.adjustVolume(direction * CONFIG.audio.volumeStep);
   }
 }

@@ -4,9 +4,19 @@ class MenuScreen {
     this.audioManager = audioManager;
     this.events = events;
     this.commandsOpen = false;
-    this.playButton = new UiButton("COMMENCER LE CASSE", () => this.startGame());
+    this.starting = false;
+    this.audioError = "";
+    this.playButton = new UiButton(CONFIG.menu.startLabel, () => this.startGame());
     this.commandsButton = new UiButton("COMMANDES", () => {
       this.commandsOpen = !this.commandsOpen;
+      this.events.emit("uiClick");
+    }, "secondary");
+    this.volumeDownButton = new UiButton("-", () => {
+      this.audioManager.adjustVolume(-CONFIG.audio.volumeStep);
+      this.events.emit("uiClick");
+    }, "secondary");
+    this.volumeUpButton = new UiButton("+", () => {
+      this.audioManager.adjustVolume(CONFIG.audio.volumeStep);
       this.events.emit("uiClick");
     }, "secondary");
     this.soundButton = new UiButton("SON", () => {
@@ -23,8 +33,14 @@ class MenuScreen {
       buttonWidth, 52 * scale);
     this.commandsButton.setBounds(width * 0.5 - buttonWidth * 0.5,
       y + 66 * scale, buttonWidth, 42 * scale);
-    this.soundButton.setBounds(width - 74 * scale, 18 * scale,
-      48 * scale, 38 * scale);
+    const gap = CONFIG.menu.volumeControlGap * scale;
+    const controlSize = CONFIG.menu.volumeControlSize * scale;
+    const soundX = width - 18 * scale - 48 * scale;
+    this.soundButton.setBounds(soundX, 18 * scale, 48 * scale, 38 * scale);
+    this.volumeUpButton.setBounds(soundX - gap - controlSize, 18 * scale,
+      controlSize, 38 * scale);
+    this.volumeDownButton.setBounds(soundX - gap * 2 - controlSize * 2,
+      18 * scale, controlSize, 38 * scale);
   }
 
   draw() {
@@ -64,10 +80,31 @@ class MenuScreen {
     pop();
     this.playButton.draw();
     this.commandsButton.draw();
+    this.volumeDownButton.draw();
+    this.volumeUpButton.draw();
     this.soundButton.label = this.audioManager.muted ? "×" : "♪";
     this.soundButton.draw();
+    push();
+    noStroke();
+    fill(CONFIG.ui.ivory);
+    textAlign(RIGHT, CENTER);
+    textSize(CONFIG.menu.volumeLabelSize * scale);
+    text(`VOL ${Math.round(CONFIG.audio.volume * 100)}%`,
+      this.volumeDownButton.x - CONFIG.menu.volumeLabelGap * scale,
+      this.volumeDownButton.y + this.volumeDownButton.height * 0.5);
+    pop();
     this.drawBottomBar();
     if (this.commandsOpen) this.drawCommands();
+    if (this.audioError) {
+      push();
+      noStroke();
+      fill(CONFIG.ui.danger);
+      textAlign(CENTER, CENTER);
+      textSize(13 * scale);
+      text(this.audioError, width * 0.5, this.commandsButton.y +
+        this.commandsButton.height + 24 * scale);
+      pop();
+    }
   }
 
   drawCover(imageValue) {
@@ -132,12 +169,16 @@ class MenuScreen {
     }
     return this.playButton.pointerPressed(x, y) ||
       this.commandsButton.pointerPressed(x, y) ||
+      this.volumeDownButton.pointerPressed(x, y) ||
+      this.volumeUpButton.pointerPressed(x, y) ||
       this.soundButton.pointerPressed(x, y);
   }
 
   handlePointerReleased(x, y) {
     let handled = this.playButton.pointerReleased(x, y);
     handled = this.commandsButton.pointerReleased(x, y) || handled;
+    handled = this.volumeDownButton.pointerReleased(x, y) || handled;
+    handled = this.volumeUpButton.pointerReleased(x, y) || handled;
     handled = this.soundButton.pointerReleased(x, y) || handled;
     return handled;
   }
@@ -148,9 +189,33 @@ class MenuScreen {
   }
 
   async startGame() {
-    await this.audioManager.init();
-    this.events.emit("menuClick");
-    this.events.emit("uiClick");
-    this.gameState.start();
+    if (this.starting) return;
+    this.starting = true;
+    this.audioError = "";
+    this.playButton.setEnabled(false);
+    this.playButton.label = CONFIG.menu.startingLabel;
+    try {
+      await this.audioManager.init();
+    } catch (error) {
+      this.audioError = CONFIG.menu.introErrorLabel;
+      console.error("[Audio] Impossible d'initialiser Web Audio.", error);
+      this.starting = false;
+      this.playButton.setEnabled(true);
+      this.playButton.label = CONFIG.menu.startLabel;
+      return;
+    }
+
+    try {
+      this.audioManager.startMenuIntro();
+      await new Promise((resolve) => setTimeout(resolve,
+        CONFIG.audio.ambience.menuIntroDuration * 1000));
+      this.audioManager.endMenuIntro();
+      this.events.emit("menuClick");
+      this.gameState.start();
+    } finally {
+      this.starting = false;
+      this.playButton.setEnabled(true);
+      this.playButton.label = CONFIG.menu.startLabel;
+    }
   }
 }

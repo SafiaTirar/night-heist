@@ -22,7 +22,8 @@ class Hud {
     const gap = (narrow ? 3 : 7) * horizontalScale;
     const padding = (narrow ? 8 : 14) * horizontalScale;
     const controlSize = 36 * scale;
-    const controlsWidth = controlSize * 2 + 8 + CONFIG.ui.barPadding;
+    const controlsWidth = controlSize * 4 + 3 * CONFIG.ui.controlGap * scale +
+      CONFIG.ui.volumeLabelWidth * scale + CONFIG.ui.barPadding;
     const baseWidths = showTitle
       ? [220, 250, 78, 78, 122, 220, 220]
       : compact
@@ -199,8 +200,13 @@ class Hud {
     const timerColor = critical
       ? blinkVisible ? CONFIG.time.criticalColor : "#ffffff"
       : warning ? CONFIG.time.warningColor : "#ffffff";
+    const sizeMult = critical
+      ? CONFIG.time.criticalSizeMult +
+        Math.sin(frameCount / CONFIG.time.criticalPulseRate) *
+          CONFIG.time.criticalPulseAmount
+      : warning ? CONFIG.time.warningSizeMult : 1;
     this.drawValue(slot, this.formatTime(gameStateValue.timeRemaining), data,
-      true, timerColor, warning ? 1.1 : 1);
+      true, timerColor, sizeMult);
   }
 
   drawMeter(slot, ratio, colorValue, data, pulse) {

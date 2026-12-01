@@ -6,6 +6,10 @@ class AudioManager {
     this.droneGain = null;
     this.droneOscillators = [];
     this.muted = false;
+    this.menuIntroActive = false;
+    this.menuIntroStartedAt = 0;
+    this.nextMenuPulseTime = 0;
+    this.menuPulseIndex = 0;
     this.nextStepTime = 0;
     this.lastChaseTime = -Infinity;
     this.lastCameraSuspiciousTime = -Infinity;
@@ -17,7 +21,10 @@ class AudioManager {
     this.events.on("audioFrame", (data) => this.update(data));
     this.events.on("guardStateChanged", ({ to }) => {
       if (to === "INVESTIGATE") this.playNotes(CONFIG.audio.investigate);
-      if (to === "CHASE") this.playChase();
+      if (to === "CHASE") {
+        this.playNotes(CONFIG.audio.spotted);
+        this.playChase();
+      }
     });
     this.events.on("coinThrown", () => this.noiseBurst(CONFIG.audio.coinThrow));
     this.events.on("noisePing", () => this.playTone(CONFIG.audio.noisePing));
@@ -41,7 +48,7 @@ class AudioManager {
 
   async init() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
+    if (!AudioContextClass) throw new Error("Web Audio API indisponible.");
     if (!this.context) {
       this.context = new AudioContextClass();
       this.masterGain = this.context.createGain();
@@ -58,6 +65,16 @@ class AudioManager {
     return this.muted;
   }
 
+  adjustVolume(delta) {
+    CONFIG.audio.volume = constrain(
+      CONFIG.audio.volume + delta,
+      0,
+      1
+    );
+    this.applyMasterVolume();
+    return CONFIG.audio.volume;
+  }
+
   applyMasterVolume() {
     if (!this.context || !this.masterGain) return;
     const target = this.muted ? 0 : CONFIG.audio.volume;
@@ -72,22 +89,81 @@ class AudioManager {
     if (!this.context) return;
     this.applyMasterVolume();
     const active = status === "playing";
+    const menuIntro = status === "menu" && this.menuIntroActive;
+    const menuProgress = menuIntro
+      ? constrain(
+        (this.context.currentTime - this.menuIntroStartedAt) /
+          CONFIG.audio.ambience.menuIntroDuration,
+        0,
+        1
+      )
+      : 0;
     const tension = active ? constrain(alertLevel, 0, 1) : 0;
     const ambience = CONFIG.audio.ambience;
+    const gain = active
+      ? ambience.baseGain + ambience.tensionGain * tension
+      : menuIntro
+        ? ambience.menuGain + ambience.menuCrescendoGain * menuProgress
+        : 0;
     this.droneGain.gain.setTargetAtTime(
-      active ? ambience.baseGain + ambience.tensionGain * tension : 0,
+      gain,
       this.context.currentTime,
       CONFIG.audio.masterSmoothing
     );
     for (let i = 0; i < this.droneOscillators.length; i++) {
       const base = i === 0 ? ambience.baseFrequency : ambience.detuneFrequency;
       this.droneOscillators[i].frequency.setTargetAtTime(
-        base + ambience.tensionFrequency * tension,
+        base + ambience.tensionFrequency * tension +
+          ambience.menuCrescendoFrequency * menuProgress,
         this.context.currentTime,
         CONFIG.audio.masterSmoothing
       );
     }
+    if (menuIntro) this.scheduleMenuPulse(menuProgress);
     if (active) this.updateFootsteps(thief);
+  }
+
+  startMenuIntro() {
+    if (!this.context) return;
+    this.menuIntroActive = true;
+    this.menuIntroStartedAt = this.context.currentTime;
+    this.nextMenuPulseTime = this.context.currentTime;
+    this.menuPulseIndex = 0;
+  }
+
+  endMenuIntro() {
+    if (!this.context) return;
+    this.menuIntroActive = false;
+    const now = this.context.currentTime;
+    this.droneGain.gain.cancelScheduledValues(now);
+    this.droneGain.gain.setTargetAtTime(
+      0,
+      now,
+      CONFIG.audio.transitionSmoothing
+    );
+    this.playTone(CONFIG.audio.menuTransition);
+  }
+
+  scheduleMenuPulse(progress) {
+    const now = this.context.currentTime;
+    if (now < this.nextMenuPulseTime) return;
+    const ambience = CONFIG.audio.ambience;
+    this.playTone({
+      frequency: ambience.pulseFrequency,
+      endFrequency: ambience.pulseEndFrequency,
+      duration: ambience.pulseDuration,
+      gain: ambience.pulseGain *
+        (this.menuPulseIndex % 2 === 0 ? ambience.pulseAccent : 1) *
+        (ambience.pulseBaseGainRatio +
+          ambience.pulseCrescendoRatio * progress),
+      type: "sine",
+      delay: Math.max(0, this.nextMenuPulseTime - now),
+    });
+    this.menuPulseIndex++;
+    this.nextMenuPulseTime += ambience.pulseInterval;
+    while (this.nextMenuPulseTime <= now) {
+      this.nextMenuPulseTime += ambience.pulseInterval;
+    }
   }
 
   updateFootsteps(thief) {

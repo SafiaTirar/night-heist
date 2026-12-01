@@ -114,6 +114,7 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 - [x] Détection proche, poursuite verrouillée et cible fantôme
 - [x] Sprint, endurance, réaction du garde et contact ajusté
 - [x] Chronomètres par niveau, progression des vitesses et touche de sprint X
+- [x] J2 : limites de temps raccourcies d'environ 18 %, alerte à 35 s et compte à rebours critique animé dès 15 s
 
 **État** : version sûre jouable avec caméras ; aucun chien, encerclement ou évolution ajouté.
 
@@ -155,6 +156,7 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 
 Minimum obligatoire :
 - [x] Son procédural Web Audio, menu de démarrage et aide des commandes
+- [x] J2 : crescendo et pulsation au menu après clic, tension liée à l'alerte, stingers et volume/muet sans assets audio externes
 - [x] Mode Joueur propre : panneau admin masqué par défaut
 - [x] J2 : panneau/curseurs, raccourcis admin et debug accessibles uniquement avec `?admin=1`
 - [x] Éclairage sombre, animations procédurales et particules (finition D2b)

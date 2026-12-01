@@ -165,9 +165,13 @@ const CONFIG = {
   },
   time: {
     scale: 1,
-    warningSeconds: 30,
-    criticalSeconds: 10,
-    criticalBlinkRate: 8,
+    warningSeconds: 35,
+    criticalSeconds: 15,
+    warningSizeMult: 1.1,
+    criticalSizeMult: 1.25,
+    criticalPulseAmount: 0.1,
+    criticalPulseRate: 6,
+    criticalBlinkRate: 18,
     normalColor: "#f8fafc",
     warningColor: "#fb923c",
     criticalColor: "#ef4444",
@@ -265,7 +269,7 @@ const CONFIG = {
     {
       name: "Premiers pas",
       theme: { name: "museum", darkness: 0.55 },
-      timeLimit: 180,
+      timeLimit: 148,
       obstacles: [
         { x: 0.22, y: 0.25, r: 38 }, { x: 0.45, y: 0.263, r: 46 },
         { x: 0.72, y: 0.24, r: 34 }, { x: 0.34, y: 0.52, r: 52 },
@@ -305,7 +309,7 @@ const CONFIG = {
     {
       name: "Galeries serrées",
       theme: { name: "museum", darkness: 0.6 },
-      timeLimit: 165,
+      timeLimit: 135,
       obstacles: [
         { x: 0.2, y: 0.2, r: 32 }, { x: 0.36, y: 0.2, r: 30 },
         { x: 0.55, y: 0.2, r: 34 }, { x: 0.74, y: 0.2, r: 30 },
@@ -333,7 +337,7 @@ const CONFIG = {
     {
       name: "Salles piégées",
       theme: { name: "manor", darkness: 0.65 },
-      timeLimit: 150,
+      timeLimit: 123,
       obstacles: [
         { x: 0.26, y: 0.24, r: 28 }, { x: 0.36, y: 0.24, r: 28 },
         { x: 0.46, y: 0.24, r: 28 }, { x: 0.26, y: 0.36, r: 28 },
@@ -363,7 +367,7 @@ const CONFIG = {
     {
       name: "Cœur du musée",
       theme: { name: "manor", darkness: 0.7 },
-      timeLimit: 135,
+      timeLimit: 111,
       obstacles: [
         { x: 0.18, y: 0.263, r: 28 }, { x: 0.32, y: 0.263, r: 30 },
         { x: 0.5, y: 0.263, r: 28 }, { x: 0.68, y: 0.263, r: 30 },
@@ -396,7 +400,7 @@ const CONFIG = {
     {
       name: "Dernière ronde",
       theme: { name: "vault", darkness: 0.75 },
-      timeLimit: 120,
+      timeLimit: 98,
       obstacles: [
         { x: 0.16, y: 0.263, r: 26 }, { x: 0.3, y: 0.263, r: 26 },
         { x: 0.44, y: 0.263, r: 26 }, { x: 0.58, y: 0.263, r: 26 },
@@ -434,6 +438,13 @@ const CONFIG = {
   },
   menu: {
     subtitle: "Infiltrez le musée. Volez le butin. Échappez aux gardes.",
+    startLabel: "CLIQUEZ POUR COMMENCER",
+    startingLabel: "LA NUIT COMMENCE...",
+    introErrorLabel: "Audio indisponible",
+    volumeControlSize: 34,
+    volumeControlGap: 5,
+    volumeLabelSize: 11,
+    volumeLabelGap: 8,
     titleSize: 58,
     subtitleSize: 18,
     helpSize: 15,
@@ -465,6 +476,10 @@ const CONFIG = {
     danger: "#b9343d",
     success: "#2e8b67",
     barPadding: 18,
+    controlGap: 4,
+    volumeLabelWidth: 44,
+    volumeLabelGap: 5,
+    volumeLabelSize: 11,
     buttonHeight: 48,
     buttonWidth: 224,
     panelWidth: 620,
@@ -473,10 +488,13 @@ const CONFIG = {
   },
   audio: {
     volume: 0.35,
+    volumeStep: 0.05,
     masterSmoothing: 0.03,
+    transitionSmoothing: 0.012,
     envelopeAttack: 0.01,
     envelopeFloor: 0.0001,
     chaseCooldown: 1.5,
+    spotted: { frequencies: [520, 392, 659], duration: 0.11, gap: 0.08, gain: 0.1, type: "triangle" },
     step: {
       minSpeed: 0.3,
       slowInterval: 0.52,
@@ -506,12 +524,25 @@ const CONFIG = {
     cameraSuspicious: { frequency: 1150, endFrequency: 1450, duration: 0.08, gain: 0.07, type: "sine" },
     cameraAlert: { frequencies: [740, 520], duration: 0.18, gap: 0.16, gain: 0.13, type: "square" },
     cameraAlertCooldown: 2,
+    menuTransition: { frequency: 58, endFrequency: 164, duration: 0.42, gain: 0.18, type: "sine" },
     ambience: {
       baseFrequency: 46,
       detuneFrequency: 46.6,
       tensionFrequency: 26,
       baseGain: 0.035,
       tensionGain: 0.07,
+      menuGain: 0.028,
+      menuCrescendoGain: 0.055,
+      menuCrescendoFrequency: 18,
+      menuIntroDuration: 3.2,
+      pulseFrequency: 56,
+      pulseEndFrequency: 42,
+      pulseDuration: 0.2,
+      pulseInterval: 0.72,
+      pulseGain: 0.12,
+      pulseAccent: 1.25,
+      pulseBaseGainRatio: 0.65,
+      pulseCrescendoRatio: 0.35,
       lfoFrequency: 0.16,
       lfoDepth: 0.012,
       type: "sine",

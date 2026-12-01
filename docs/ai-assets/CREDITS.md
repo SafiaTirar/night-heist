@@ -15,3 +15,9 @@ Les originaux sont conservés dans `assets/raw/`; les fichiers prêts pour le je
 - **Date d'intégration** : 2026-11-30.
 - **Outil et prompt d'origine** : non communiqués.
 - **Préparation** : redimensionnement plafonné à 1920 px de large par `tools/prepare_sprites.py`, sans détourage ni nouvelle génération.
+
+## Son J2
+
+- **Génération** : synthèse procédurale Web Audio (oscillateurs, filtres, enveloppes et bruit).
+- **Assets audio externes** : aucun.
+- **Licence** : aucun enregistrement ou asset tiers ; aucun crédit/licence audio externe à ajouter.

@@ -112,7 +112,8 @@ const playStarts = await evaluate(`(async () => {
   const y = menuScreen.playButton.y + menuScreen.playButton.height * 0.5;
   menuScreen.handlePointerPressed(x, y);
   menuScreen.handlePointerReleased(x, y);
-  await Promise.resolve();
+  await new Promise((resolve) => setTimeout(resolve,
+    (CONFIG.audio.ambience.menuIntroDuration + 0.5) * 1000));
   return gameState.status === "playing";
 })()`);
 await wait(400);
