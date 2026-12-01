@@ -17,10 +17,10 @@ class Hud {
     const horizontalScale = Math.min(scale, 1.25);
     const fontScale = Math.min(scale, 1.15);
     const showTitle = width >= 1400;
-    const compact = width < 1100;
+    const compact = width < CONFIG.ui.compactWidth;
     const narrow = width < 800;
     const gap = (narrow ? 3 : 7) * horizontalScale;
-    const padding = (narrow ? 8 : 14) * horizontalScale;
+    const padding = CONFIG.ui.barPadding * horizontalScale;
     const controlSize = 36 * scale;
     const controlsWidth = controlSize * 4 + 3 * CONFIG.ui.controlGap * scale +
       CONFIG.ui.volumeLabelWidth * scale + CONFIG.ui.barPadding;
@@ -32,11 +32,16 @@ class Hud {
     const names = showTitle
       ? ["title", "level", "loot", "coins", "time", "alert", "stamina"]
       : ["level", "loot", "coins", "time", "alert", "stamina"];
+    const availableSlotsWidth = Math.max(0,
+      width - controlsWidth - padding * 2 - gap * (names.length - 1));
+    const baseWidthTotal = baseWidths.reduce((total, value) => total + value, 0) *
+      horizontalScale;
+    const slotScale = Math.min(1, availableSlotsWidth / baseWidthTotal);
     const slots = {};
     let x = padding;
     for (let i = 0; i < names.length; i++) {
       const remainingSlots = names.length - i - 1;
-      const idealWidth = baseWidths[i] * horizontalScale;
+      const idealWidth = baseWidths[i] * horizontalScale * slotScale;
       const maximumRight = width - controlsWidth - padding -
         remainingSlots * gap;
       const slotWidth = Math.max(42, Math.min(idealWidth, maximumRight - x));
@@ -53,11 +58,12 @@ class Hud {
       gap,
       padding,
       slots,
-      valueSize: 26 * fontScale,
-      labelSize: 12 * fontScale,
-      iconSize: 30 * fontScale,
-      meterHeight: 14 * fontScale,
-      meterWidth: 150 * horizontalScale,
+      titleSize: (compact ? 13 : 16) * fontScale,
+      valueSize: (compact ? 12 : 14) * fontScale,
+      labelSize: 8 * fontScale,
+      iconSize: (compact ? 12 : 15) * fontScale,
+      meterHeight: 8 * fontScale,
+      meterWidth: (compact ? 56 : 92) * horizontalScale,
     };
   }
 
@@ -85,7 +91,7 @@ class Hud {
     g.line(0, CONFIG.ui.hudHeight - 2, width, CONFIG.ui.hudHeight - 2);
     g.stroke(214, 173, 88, 80);
     g.line(0, CONFIG.ui.hudHeight - 5, width, CONFIG.ui.hudHeight - 5);
-    const ornamentEnd = Math.min(155 * data.horizontalScale, width * 0.12);
+    const ornamentEnd = Math.min(130, width * 0.1);
     g.stroke(CONFIG.ui.gold);
     g.line(0, 6, ornamentEnd, 6);
     g.line(width - ornamentEnd, 6, width, 6);
@@ -105,14 +111,14 @@ class Hud {
   drawStaticContent(g, data) {
     g.push();
     g.textAlign(LEFT, CENTER);
-    g.drawingContext.letterSpacing = `${Math.max(0.8, data.scale)}px`;
+    g.drawingContext.letterSpacing = "0px";
     if (data.showTitle) {
       const slot = data.slots.title;
       g.noStroke();
       g.fill(CONFIG.ui.goldLight);
       g.textFont("Georgia, 'Times New Roman', serif");
       g.textStyle(BOLD);
-      g.textSize(26 * data.fontScale);
+      g.textSize(data.titleSize);
       g.text(CONFIG.title, slot.x, CONFIG.ui.hudHeight * 0.5);
     }
     const definitions = [
@@ -141,8 +147,7 @@ class Hud {
       g.fill("#e8c36a");
       g.textStyle(BOLD);
       g.textSize(data.labelSize);
-      const labelX = data.narrow && icon ? iconX + data.iconSize * 0.78
-        : slot.x + (icon ? data.iconSize + 5 : 0);
+      const labelX = slot.x + (icon ? 18 : 0);
       const labelY = data.narrow ? 13 : 12;
       g.text(label, labelX, labelY);
     }
@@ -179,7 +184,7 @@ class Hud {
 
   drawValue(slot, value, data, hasIcon = false, colorValue = "#ffffff", sizeMult = 1) {
     if (!slot) return;
-    const x = slot.x + (hasIcon ? data.iconSize + 5 : 0);
+    const x = slot.x + (hasIcon ? 18 : 0);
     push();
     textFont(CONFIG.art.fontFamily);
     textAlign(LEFT, CENTER);
@@ -213,7 +218,7 @@ class Hud {
     if (!slot) return;
     const iconOffset = data.iconSize + 5;
     const meterWidth = Math.min(data.meterWidth,
-      Math.max(80, slot.width - iconOffset - 35 * data.fontScale));
+      Math.max(0, slot.width - iconOffset - 35 * data.fontScale));
     const x = slot.x + iconOffset;
     const y = 34;
     const pulseAmount = pulse ? 0.88 + 0.12 * Math.sin(frameCount * 0.16) : 1;
@@ -228,7 +233,7 @@ class Hud {
     textFont(CONFIG.art.fontFamily);
     textStyle(BOLD);
     textAlign(LEFT, CENTER);
-    textSize(11 * data.fontScale);
+    textSize(data.labelSize);
     text(`${Math.round(ratio * 100)}%`, x + meterWidth + 6, y + data.meterHeight * 0.5);
     pop();
   }

@@ -29,7 +29,7 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 ## 2. État actuel
 
 - Phase en cours : **J2 — patrouille, déploiement, son et timing**
-- Dernière tâche terminée : patrouilles corrigées, mode admin protégé, son procédural et chronomètres rééquilibrés
+- Dernière tâche terminée : retour aux dimensions HUD pré-b1c8571, sans annuler les corrections de patrouille/admin, l'audio ni les timers
 - Prochaine tâche suggérée : préparer les livrables de phase 8 (README, vidéo et traces)
 - Lien du jeu prévu : `https://safiatirar.github.io/night-heist/` (pas encore confirmé en production)
 - Lien de la vidéo : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #29 — 2026-12-01 — Copilot SDK — Phase J2 — Dimensions HUD
+- **Tâche** : restaurer les dimensions et tailles de texte d'avant `b1c8571`, sans revenir sur le code actuel de l'interface.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js` (échelle 1, barre 52 px, seuil compact 900 px, mur 64 px), `systems/hud.js` (tailles/espacements d'origine et répartition qui réserve les commandes audio), `tools/pages_smoke_test.mjs` (mesures de 800 à 1920 px), `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun steering; la marge jouable haute reste à 116 px.
+- **Paramètres restaurés dans config.js** : `ui.scale=1`, `ui.hudHeight=52`, `ui.compactWidth=900`, `art.wallHeight=64`. Polices compactes/standard : valeurs 12/14 px, libellés 8 px, icônes 12/15 px, jauge 8 px et 56/92 px de largeur.
+- **Comment tester** : `python3 -m http.server 8001 --bind 127.0.0.1`, puis `node tools/pages_smoke_test.mjs 'http://127.0.0.1:8001/?level=1' 'http://127.0.0.1:8001/?admin=1&level=1'`; vérifier les largeurs 800, 900, 1017, 1288 et 1920 px.
+- **Ça marche** : le test confirme l'échelle 1, les anciennes tailles, HUD+mur = 116 px, aucun slot ne chevauche les commandes audio, 44/44 sprites et aucune erreur console/requête. Capture en jeu inspectée à 1017×660 : ligne supérieure visible, texte du HUD lisible.
+- **Ça ne marche pas / limites** : aucune régression observée aux cinq largeurs mesurées; le mixage et les autres éléments du jeu restent inchangés.
+- **Décisions prises et pourquoi** : l'opacité actuelle et les espacements propres aux boutons audio sont conservés; les slots se réduisent proportionnellement pour garder la barre lisible et laisser la place aux contrôles ajoutés après l'ancienne version.
+- **Temps passé (estimé)** : 25 min — **Difficulté (1-5)** : 2
+- **Pour le README** : la barre retrouve sa hauteur et sa typographie d'origine sans perdre les contrôles ajoutés depuis.
+- **Commit** : `fix: restore pre-b1 HUD sizing`
 
 ### #28 — 2026-12-01 — Copilot SDK — Phase J2 — Timing
 - **Tâche** : raccourcir les cinq limites de temps d'environ 18 % et rendre le compte à rebours critique plus visible.

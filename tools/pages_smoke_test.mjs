@@ -104,6 +104,30 @@ for (const url of urls) {
   await wait(2500);
   const menu = await evaluate(`(() => {
     menuScreen.layout();
+    const hudLayout = hud.layout();
+    uiLayer.layoutControls();
+    const originalWidth = width;
+    const responsiveHud = [];
+    try {
+      for (const testWidth of [800, 900, 1017, 1288, 1920]) {
+        width = testWidth;
+        const layout = hud.layout();
+        uiLayer.layoutControls();
+        responsiveHud.push({
+          width: testWidth,
+          compact: layout.compact,
+          scale: layout.scale,
+          valueSize: layout.valueSize,
+          labelSize: layout.labelSize,
+          slotRight: Math.max(...Object.values(layout.slots)
+            .map((slot) => slot.x + slot.width)),
+          controlsLeft: uiLayer.volumeDownButton.x,
+        });
+      }
+    } finally {
+      width = originalWidth;
+      uiLayer.layoutControls();
+    }
     menuScreen.commandsButton.action();
     return {
       readyState: document.readyState,
@@ -116,6 +140,25 @@ for (const url of urls) {
       startLabel: menuScreen.playButton.label,
       volumeControls: Boolean(menuScreen.volumeDownButton &&
         menuScreen.volumeUpButton && menuScreen.soundButton),
+      hud: {
+        height: CONFIG.ui.hudHeight,
+        wallHeight: CONFIG.art.wallHeight,
+        playableTop: levelManager.playableTop(),
+        compactWidth: CONFIG.ui.compactWidth,
+        scale: hudLayout.scale,
+        compact: hudLayout.compact,
+        titleSize: hudLayout.titleSize,
+        valueSize: hudLayout.valueSize,
+        labelSize: hudLayout.labelSize,
+        iconSize: hudLayout.iconSize,
+        meterHeight: hudLayout.meterHeight,
+        meterWidth: hudLayout.meterWidth,
+        padding: hudLayout.padding,
+        slotRight: Math.max(...Object.values(hudLayout.slots)
+          .map((slot) => slot.x + slot.width)),
+        controlsLeft: uiLayer.volumeDownButton.x,
+        responsive: responsiveHud,
+      },
       commandsOpen: menuScreen.commandsOpen,
       spritesLoaded: Object.values(spriteLibrary.images)
         .flat().filter((imageValue) => imageValue && imageValue.width > 0).length,
@@ -215,6 +258,21 @@ const failures = results.filter((result) =>
   result.menu.audioCreated ||
   !result.menu.startLabel.includes("COMMENCER") ||
   !result.menu.volumeControls ||
+  result.menu.hud.height !== 52 || result.menu.hud.wallHeight !== 64 ||
+  result.menu.hud.playableTop !== 116 ||
+  result.menu.hud.compactWidth !== 900 || result.menu.hud.scale !== 1 ||
+  result.menu.hud.titleSize !== (result.menu.hud.compact ? 13 : 16) ||
+  result.menu.hud.valueSize !== (result.menu.hud.compact ? 12 : 14) ||
+  result.menu.hud.labelSize !== 8 ||
+  result.menu.hud.iconSize !== (result.menu.hud.compact ? 12 : 15) ||
+  result.menu.hud.meterHeight !== 8 ||
+  result.menu.hud.meterWidth !== (result.menu.hud.compact ? 56 : 92) ||
+  result.menu.hud.padding !== 18 ||
+  result.menu.hud.slotRight > result.menu.hud.controlsLeft ||
+  result.menu.hud.responsive.some((layout) =>
+    layout.slotRight > layout.controlsLeft || layout.scale !== 1 ||
+    layout.labelSize !== 8 ||
+    layout.valueSize !== (layout.compact ? 12 : 14)) ||
   (result.expectedAdmin
     ? result.menu.adminControls === 0 || !result.access.debugShortcutWorks ||
       !result.access.adminShortcutWorks || result.access.rangeInputs === 0
