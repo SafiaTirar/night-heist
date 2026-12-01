@@ -48,8 +48,8 @@ const CONFIG = {
     },
   },
   thief: {
-    maxSpeed: 4,
-    maxForce: 0.25,
+    maxSpeed: 4.9,
+    maxForce: 0.346,
     sprintMultiplier: 1.5,
     sprintForceMult: 1.3,
     staminaMax: 2.5,
@@ -77,8 +77,8 @@ const CONFIG = {
     minimumObstacleRadius: 24,
   },
   guard: {
-    maxSpeed: 2.6,
-    maxForce: 0.22,
+    maxSpeed: 3.7,
+    maxForce: 0.315,
     pathRadius: 28,
     pathPointSpacing: 20,
     waypointArrivalDistance: 12,
@@ -90,12 +90,13 @@ const CONFIG = {
     outlineWeight: 2,
     rearScale: 0.65,
     pathMaxLength: 0,
-    chaseSpeedMult: 1.35,
+    chaseSpeedMult: 1.55,
     maxChaseCapRatio: 1.1,
+    minChaseSpeedRatio: 1.02,
     chaseVisionMult: 1.4,
     chaseTurnMult: 3,
     chaseReactionTime: 0.7,
-    reactionSpeedFactor: 0.35,
+    reactionSpeedFactor: 1,
     reactionAccelerationTime: 0.4,
     captureRatio: 0.8,
     turnRate: 6,
@@ -175,6 +176,9 @@ const CONFIG = {
     normalColor: "#f8fafc",
     warningColor: "#fb923c",
     criticalColor: "#ef4444",
+  },
+  motion: {
+    referenceFps: 60,
   },
   detection: {
     visionRadius: 260,
@@ -269,7 +273,7 @@ const CONFIG = {
     {
       name: "Premiers pas",
       theme: { name: "museum", darkness: 0.55 },
-      timeLimit: 148,
+      timeLimit: 110,
       obstacles: [
         { x: 0.22, y: 0.25, r: 38 }, { x: 0.45, y: 0.263, r: 46 },
         { x: 0.72, y: 0.24, r: 34 }, { x: 0.34, y: 0.52, r: 52 },
@@ -301,21 +305,29 @@ const CONFIG = {
       coins: 3,
       difficulty: {
         guardSpeedMult: 1, visionRadiusMult: 1, visionAngleMult: 1,
-        chaseSpeedMult: 1, alertFillMult: 1, lostTimeMult: 1,
+        chaseSpeedMult: 1.55, alertFillMult: 1, lostTimeMult: 1,
         searchTimeMult: 1, alarmRadiusMult: 1, noiseMult: 1,
-        reactionMult: 1, chaseCapRatio: 0.95,
+        reactionMult: 1, chaseCapRatio: 1.1,
       },
     },
     {
       name: "Galeries serrées",
       theme: { name: "museum", darkness: 0.6 },
-      timeLimit: 135,
+      timeLimit: 100,
+      // Niveau 2 : la plante en haut à gauche (x 0.2, y 0.2) est supprimée et
+      // la rangée du haut est descendue à y 0.25 pour laisser passer les gardes
+      // (chemin à y 0.125). Chaque obstacle a un "kind" explicite, sinon les
+      // types seraient décalés par la boucle automatique en bas du fichier.
       obstacles: [
-        { x: 0.2, y: 0.2, r: 32 }, { x: 0.36, y: 0.2, r: 30 },
-        { x: 0.55, y: 0.2, r: 34 }, { x: 0.74, y: 0.2, r: 30 },
-        { x: 0.82, y: 0.38, r: 30 }, { x: 0.25, y: 0.43, r: 34 },
-        { x: 0.72, y: 0.48, r: 34 }, { x: 0.3, y: 0.7, r: 32 },
-        { x: 0.48, y: 0.76, r: 34 }, { x: 0.72, y: 0.72, r: 32 },
+        { x: 0.36, y: 0.25, r: 30, kind: "roundTable" },
+        { x: 0.55, y: 0.25, r: 34, kind: "statue" },
+        { x: 0.74, y: 0.25, r: 30, kind: "pillar" },
+        { x: 0.82, y: 0.38, r: 30, kind: "urn" },
+        { x: 0.25, y: 0.43, r: 34, kind: "fountain" },
+        { x: 0.72, y: 0.48, r: 34, kind: "vase" },
+        { x: 0.3, y: 0.7, r: 32, kind: "plant" },
+        { x: 0.48, y: 0.76, r: 34, kind: "roundTable" },
+        { x: 0.72, y: 0.72, r: 32, kind: "statue" },
       ],
       patrolPaths: [
         [{ x: 0.04, y: 0.125 }, { x: 0.93, y: 0.125 }, { x: 0.94, y: 0.94 }, { x: 0.04, y: 0.94 }],
@@ -329,15 +341,15 @@ const CONFIG = {
       coins: 3,
       difficulty: {
         guardSpeedMult: 1.05, visionRadiusMult: 1.15, visionAngleMult: 1,
-        chaseSpeedMult: 1, alertFillMult: 1.3, lostTimeMult: 1,
+        chaseSpeedMult: 1.55, alertFillMult: 1.3, lostTimeMult: 1,
         searchTimeMult: 1.3, alarmRadiusMult: 1, noiseMult: 1,
-        reactionMult: 0.9, chaseCapRatio: 0.95,
+        reactionMult: 0.9, chaseCapRatio: 1.1,
       },
     },
     {
       name: "Salles piégées",
       theme: { name: "manor", darkness: 0.65 },
-      timeLimit: 123,
+      timeLimit: 91,
       obstacles: [
         { x: 0.26, y: 0.24, r: 28 }, { x: 0.36, y: 0.24, r: 28 },
         { x: 0.46, y: 0.24, r: 28 }, { x: 0.26, y: 0.36, r: 28 },
@@ -359,15 +371,15 @@ const CONFIG = {
       coins: 2,
       difficulty: {
         guardSpeedMult: 1.1, visionRadiusMult: 1.25, visionAngleMult: 1,
-        chaseSpeedMult: 1, alertFillMult: 1.6, lostTimeMult: 1,
+        chaseSpeedMult: 1.55, alertFillMult: 1.6, lostTimeMult: 1,
         searchTimeMult: 1, alarmRadiusMult: 1.3, noiseMult: 1,
-        reactionMult: 0.8, chaseCapRatio: 0.95,
+        reactionMult: 0.8, chaseCapRatio: 1.1,
       },
     },
     {
       name: "Cœur du musée",
       theme: { name: "manor", darkness: 0.7 },
-      timeLimit: 111,
+      timeLimit: 82,
       obstacles: [
         { x: 0.18, y: 0.263, r: 28 }, { x: 0.32, y: 0.263, r: 30 },
         { x: 0.5, y: 0.263, r: 28 }, { x: 0.68, y: 0.263, r: 30 },
@@ -392,15 +404,15 @@ const CONFIG = {
       coins: 2,
       difficulty: {
         guardSpeedMult: 1.18, visionRadiusMult: 1.35, visionAngleMult: 1.1,
-        chaseSpeedMult: 1, alertFillMult: 2, lostTimeMult: 1.5,
+        chaseSpeedMult: 1.55, alertFillMult: 2, lostTimeMult: 1.5,
         searchTimeMult: 1, alarmRadiusMult: 1, noiseMult: 1,
-        reactionMult: 0.7, chaseCapRatio: 1,
+        reactionMult: 0.7, chaseCapRatio: 1.1,
       },
     },
     {
       name: "Dernière ronde",
       theme: { name: "vault", darkness: 0.75 },
-      timeLimit: 98,
+      timeLimit: 73,
       obstacles: [
         { x: 0.16, y: 0.263, r: 26 }, { x: 0.3, y: 0.263, r: 26 },
         { x: 0.44, y: 0.263, r: 26 }, { x: 0.58, y: 0.263, r: 26 },
@@ -427,9 +439,9 @@ const CONFIG = {
       coins: 1,
       difficulty: {
         guardSpeedMult: 1.25, visionRadiusMult: 1.5, visionAngleMult: 1.15,
-        chaseSpeedMult: 1, alertFillMult: 2.5, lostTimeMult: 1.5,
+        chaseSpeedMult: 1.55, alertFillMult: 2.5, lostTimeMult: 1.5,
         searchTimeMult: 1, alarmRadiusMult: 1.5, noiseMult: 1.3,
-        reactionMult: 0.6, chaseCapRatio: 1.05,
+        reactionMult: 0.6, chaseCapRatio: 1.1,
       },
     },
   ],

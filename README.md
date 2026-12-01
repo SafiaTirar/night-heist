@@ -1,128 +1,96 @@
-# NIGHT HEIST — <titre final>
+# NIGHT HEIST
 
-> Jeu d'infiltration en p5.js où voleur, gardes, chiens et caméras sont pilotés par des **steering behaviors** (Craig Reynolds, GDC 1999).
+> Jeu d'infiltration 2D en p5.js : un voleur dans un musée la nuit, des gardes et des caméras. Tout ce qui bouge est piloté par des **steering behaviors** (Craig Reynolds).
 
-**Jouer (URL GitHub Pages prévue)** : [safiatirar.github.io/night-heist](https://safiatirar.github.io/night-heist/) · **Vidéo (1-2 min)** : <lien YouTube> · **Auteur(e)** : <nom> · **Cours** : M2 IA2, Michel Buffa
-
----
-
-## 🔎 À regarder en priorité
-
-(Cette section est pour le prof. 5 lignes maximum, avec des liens.)
-
-1. **Le comportement dont je suis la plus fière** : <ex : l'encerclement `offsetPursue`> → [`entities/guard.js`](entities/guard.js#L<ligne>)
-2. **La machine à états des gardes pilotée par le BehaviorManager** → [`systems/` + `core/behaviorManager.js`](core/behaviorManager.js)
-3. **L'évolution des gardes entre les nuits (ADN)** → [`systems/evolutionManager.js`](systems/evolutionManager.js) · résultat observé : <phrase>
-4. **Les traces de mes versions ratées** → [section Traces](#traces-des-versions-ratées-et-intermédiaires)
-5. **Mode Debug (touche `D`) et mode Admin (touche `A`)** → [section Modes](#modes)
+**Jouer :** https://safiatirar.github.io/night-heist/ · **Vidéo :** *(https://youtu.be/XqBZeYhe8Bg)* · **Auteure :** Safia TIRAR · **Cours :** Steering Behaviors, M2 IA2 (Michel Buffa)
 
 ---
 
-## 1. Ce que j'ai fait
+## Ce que j'ai fait
 
-(Description concrète en 10 lignes : le jeu, les entités, la boucle de jeu, ce qui est jouable.)
+Un jeu complet en 5 niveaux : ramasser 4 diamants dans des vitrines, puis atteindre la sortie avant que les gardes me capturent, que la jauge d'alerte se remplisse ou que le temps soit écoulé. Je peux marcher, me faufiler (`Shift`), sprinter (clic maintenu ou `X`, avec endurance) et lancer une pièce (`Espace`) pour attirer un garde ailleurs. Les niveaux 3 à 5 ajoutent des caméras. L'habillage est dessiné (sprites, éclairage sombre) et le son est synthétisé par code.
 
-## 2. Pourquoi ces choix
+## Steering behaviors utilisés
 
-- Pourquoi un jeu d'infiltration : <raison personnelle>
-- Pourquoi ces comportements : <un paragraphe, lien avec les cours>
-- Pourquoi l'évolution par ADN et pas un réseau de neurones : <raison honnête : lisibilité, démo, temps>
-
-## 3. Steering behaviors utilisés (le tableau que le prof lira en premier)
-
-| Comportement | Où | Pourquoi ici | Réglage retenu et pourquoi |
-|---|---|---|---|
-| `arrive` | `Thief` | inertie douce du voleur | `slowingRadius = …` |
-| `follow` | `Guard` (PATROL) | ronde fidèle | |
-| `separate` | `Guard`, `Dog` | éviter le troupeau | |
-| `avoid` | tous | mobilier rond | |
-| `pursuePerfect` | `Guard` (CHASE) | interception | |
-| `wander` | `Guard` (SEARCH), `Dog` | fouille naturelle | |
-| `offsetPursue` (**nouveau**) | `Guard` (CHASE à plusieurs) | encerclement | |
-| `boundaries` | `Thief`, `Guard` | murs | |
-
-**Machine à états des gardes** : <schéma ou tableau + 3 lignes d'explication>
-
-## 4. Points remarquables
-
-- <point 1, avec capture ou GIF>
-- <point 2>
-- <point 3>
-
-## 5. Ce qui m'a demandé le plus de temps
-
-<Un vrai chiffre approximatif et une explication, ex : « 6 h sur l'équilibrage des poids avoid/follow, parce que… ».>
-
-## 6. Difficultés rencontrées et comment je les ai résolues
-
-| Difficulté | Symptôme visible | Cause réelle | Résolution |
-|---|---|---|---|
-| | | | |
-
-## 7. Ce dont je suis le plus fière
-
-<Honnête et personnel.>
-
-## 8. Traces des versions ratées et intermédiaires
-
-(Le prof a dit que ça l'intéresse. Une entrée = une image ou une vidéo + 2 lignes.)
-
-| Date | Trace | Ce qui s'est passé |
+| Comportement | Où | Rôle |
 |---|---|---|
-| <date> | `docs/traces/<fichier>.png` | <ex : les gardes se superposaient quand `separate` était à 0> |
+| `arrive` | voleur (suit la souris), pièce, gardes | rejoindre un point en freinant |
+| `follow` (path following) | gardes en patrouille | ronde sur une boucle fermée |
+| `separate` | gardes | ne pas se superposer |
+| `avoid` | tous | contourner les meubles |
+| `wander` | gardes (enquête, recherche) | fouille naturelle |
+| `pursuePerfect` | gardes en poursuite | viser la position future |
+| `boundaries` | voleur | rester dans la zone |
 
-## 9. Modes
+Machine à états des gardes : `PATROL → INVESTIGATE → CHASE → SEARCH → RETURN`, chaque état correspondant à un profil de poids dans `config.js`.
 
-- **Joueur** : menu → difficulté Facile / Normal / Cauchemar.
-- **Admin** (`A` ou `?admin=1`) : curseurs pour tous les paramètres, presets sauvegardables.
-- **Debug** (`D`) : cônes de vision, vecteurs de chaque force (code couleur : …), état des gardes, ADN.
+## Les améliorations successives
 
-## 10. Comment jouer
+1. Voleur avec inertie (`arrive` + `avoid`), mode debug, panneau admin.
+2. Gardes en patrouille, cône de vision bloqué par les meubles, jauge de détection.
+3. États des gardes, `BehaviorManager`, bruit du voleur.
+4. Boucle de jeu : butin, sortie, alerte, pièce de distraction, victoire et défaite.
+5. **5 niveaux** de difficulté croissante (vision, vitesse, alarme, nombre de gardes) avec validation automatique des niveaux (distances, atteignabilité par flood fill).
+6. Équilibrage : **sprint et endurance**, temps de réaction des gardes, limite de temps par niveau.
+7. Poursuite plus crédible : cible fantôme, vision verrouillée en poursuite.
+8. Caméras (niveaux 3 à 5) qui alertent le garde le plus proche.
+9. Finition : son synthétisé, éclairage, rendu illustré (sprites), nouvelle interface (HUD, menu, écrans de fin).
+10. Réglages avant le rendu : correction des gardes qui se coinçaient contre les décors, circuits de patrouille dégagés, vitesses et temps des niveaux ajustés, mode debug et curseurs réservés à la version admin.
 
-Contrôles : souris pour se déplacer, `Shift` marcher lentement, `Espace` lancer une pièce, `D` debug, `A` admin, `P` pause.
+## Ce qui m'a demandé le plus de temps
 
-## 11. Lancer en local
+| Phase | Pourquoi |
+|---|---|
+| Gardes : vision, états, poursuite (phases 2 et 3) | plusieurs bugs successifs (détail dans `HANDOVER.md`) ; c'est là que j'ai le plus compris les steering behaviors |
+| Direction artistique et rendu | un premier essai décevant, puis une maquette de référence, puis les sprites ; un bug d'affichage dû au cache du navigateur |
+| Équilibrage des niveaux | d'abord trop facile, puis impossible de fuir : il a fallu un sprint, un temps de réaction et une cible fantôme |
+| Son | pas de son au début (restriction des navigateurs, contexte audio) |
+| Interface | refaite d'après des maquettes ; la barre du haut a été réglée en plusieurs essais (d'abord trop petite, puis trop grande) |
 
-Extension Live Server de VS Code ou `python3 -m http.server 8000` à la racine, puis `http://localhost:8000/`.
+Mais ce qui m'a vraiment pris du temps, c'est l'**interface et la visualisation**. Au début, ni Codex ni Claude ne comprenaient quel design je voulais obtenir. Même après plusieurs améliorations, voici le meilleur résultat que Codex a généré à partir des prompts de Claude :
 
-### Publier sur GitHub Pages
+![Meilleur rendu initial généré par Codex](assets/raw/Vis_initial.png)
 
-Le jeu est un site statique autonome : `index.html`, les scripts, p5.js et tous les sprites nécessaires sont versionnés à la racine du dépôt. Aucun build ni workflow GitHub Actions n'est nécessaire.
+J'ai alors expliqué précisément ce que je voulais à ChatGPT, qui m'a fourni des maquettes :
 
-1. Ouvrir le dépôt `SafiaTirar/night-heist` sur GitHub.
-2. Aller dans **Settings → Pages**.
-3. Dans **Build and deployment**, choisir **Source: Deploy from a branch**.
-4. Choisir **Branch: `main`** et **Folder: `/(root)`**, puis cliquer **Save**.
-5. Attendre la fin du déploiement Pages, puis ouvrir `https://safiatirar.github.io/night-heist/`.
+![Maquette de référence](docs/reference/maquette.png)
+![Maquette de l'écran d'échec](docs/reference/ui_failure.png)
+![Maquette du HUD](docs/reference/ui_hud.png)
+![Maquette du menu](docs/reference/ui_menu.png)
+![Maquette de l'écran de victoire](docs/reference/ui_victory.png)
 
-Cette adresse est l'URL prévue d'après le remote Git ; elle ne doit être considérée comme publiée et vérifiée qu'après activation de Pages et réussite du déploiement. Le fichier `.nojekyll` désactive le traitement Jekyll pour servir les fichiers statiques tels quels.
+J'ai ensuite envoyé ces maquettes à Claude, qui a rédigé des prompts pour Codex. Le résultat s'est rapproché des maquettes.
 
-Pour reproduire le contrôle local de la racine et du préfixe de projet, lancer deux serveurs puis le test navigateur :
+## Travail avec les IA
 
-```bash
-# Terminal 1, à la racine de night-heist
-python3 -m http.server 8000
+J'ai utilisé plusieurs assistants, avec des rôles séparés :
 
-# Terminal 2, dans le dossier parent de night-heist
-python3 -m http.server 8001
+| Assistant | Rôle | Modèle |
+|---|---|---|
+| **Claude** (Anthropic) | architecture, plan par phases, rédaction des prompts, relecture des rapports, diagnostic des bugs | Sonnet 5.5 (Free) |
+| **ChatGPT** | maquettes artistiques et génération des images (décor, objets, personnages) | GPT-6.1 Sol Max (Plus) |
+| **Codex** | écriture du code, tests, commits | GPT-5.6 Medium (Plus) |
 
-# Terminal 3, à la racine de night-heist
-node tools/pages_smoke_test.mjs \
-  http://127.0.0.1:8000/ \
-  http://127.0.0.1:8001/night-heist/
-```
 
-## 12. Outils et IA utilisés
+Ce qui m'a permis de garder la main : des fichiers de contexte lus à chaque session (`AGENTS.md`, `GAME_SPEC.md`, `HANDOVER.md`), la règle « ne jamais réécrire un comportement de `Vehicle` », une question « Explication pour moi » après chaque tâche et un commit par tâche. Le journal complet des modifications est dans `HANDOVER.md`.
 
-- IDE : <…>
-- Modèles / agents d'IA : <Codex (modèle), Claude (modèle), …> et pour quoi chacun a servi.
-- Fichiers de contexte fournis aux assistants : `AGENTS.md`, `GAME_SPEC.md`, `HANDOVER.md`.
-- Ce que j'ai écrit moi-même / ce que l'IA a généré et que j'ai compris et corrigé : <honnête>.
+## Perspectives
 
-## 13. Structure du projet
+Pistes que je voudrais ajouter plus tard :
 
-(Arbre de fichiers commenté, 1 ligne par dossier.)
+- **Chiens de garde** : un nouveau type de poursuivant, plus rapide et attiré par le bruit.
+- **Lasers** : obstacles de sécurité fixes ou mobiles à éviter.
+- **Encerclement des gardes** (`offsetPursue`) : en poursuite, les gardes se répartiraient autour du voleur au lieu de le suivre en file.
+- **Algorithme génétique ou réseau de neurones** : faire apprendre aux gardes à patrouiller ou à intercepter le voleur.
 
-## 14. Crédits
+## Commandes
 
-Craig Reynolds (steering behaviors), Daniel Shiffman / *The Nature of Code*, le cours de Michel Buffa. Les sprites PNG préparés depuis les générations documentées dans [`docs/ai-assets/CREDITS.md`](docs/ai-assets/CREDITS.md) sont autorisés ; aucun asset n'intervient dans les collisions ou les steering behaviors.
+Souris : se déplacer · `Shift` : furtif · clic maintenu ou `X` : sprint · `Espace` : pièce · `P` : pause · `M` : muet · `R` : recommencer.
+
+Version admin (debug, curseurs de réglage) : ajouter `?admin=1` à l'URL. Raccourcis admin : `D` debug · `A` panneau admin · `L` lumière · `V` vue schématique · `+` / `-` taille de l'interface.
+
+Démarrage direct à un niveau : `?level=3` (combinable : `?admin=1&level=3`).
+
+## Lancer en local
+
+Extension *Live Server* de VS Code, ou `python3 -m http.server 8000` à la racine du projet, puis `http://localhost:8000/`.
