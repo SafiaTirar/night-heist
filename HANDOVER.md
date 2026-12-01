@@ -29,8 +29,8 @@ Source unique de vérité pour passer d'une IA à une autre (Codex, Claude, Gemi
 ## 2. État actuel
 
 - Phase en cours : **J2 — patrouille, déploiement, son et timing**
-- Dernière tâche terminée : routes de patrouille persistantes et retour après poursuite
-- Prochaine tâche suggérée : vérifier le mode joueur et le mode admin sur GitHub Pages
+- Dernière tâche terminée : mode joueur sans curseurs/debug, admin activable par `?admin=1`
+- Prochaine tâche suggérée : ambiance procédurale au menu et contrôle de volume joueur
 - Lien du jeu prévu : `https://safiatirar.github.io/night-heist/` (pas encore confirmé en production)
 - Lien de la vidéo : —
 - IDE utilisé : —
@@ -68,6 +68,20 @@ Format d'entrée :
 - **Pour le README** : <1 phrase à réutiliser : point remarquable, difficulté ou fierté>
 - **Commit** : <hash ou message>
 ```
+
+### #26 — 2026-12-01 — Copilot SDK — Déploiement
+- **Tâche** : masquer l'administration et le debug pour les joueurs et les autoriser seulement via `?admin=1`.
+- **Fichiers créés** : aucun.
+- **Fichiers modifiés** : `config.js` (unique `CONFIG.ADMIN` lu au chargement), `systems/adminPanel.js` (aucun panneau/slider côté joueur), `sketch.js` (raccourcis D/A gated), `systems/menuScreen.js` (aide conditionnelle), `entities/guard.js` (couleur du vecteur topWall en debug), `tools/pages_smoke_test.mjs`, `ROADMAP.md`, `HANDOVER.md`.
+- **Comportements touchés** : aucun steering ; `Vehicle.debug` est désactivé au démarrage côté joueur.
+- **Paramètres ajoutés dans config.js** : `CONFIG.ADMIN`, vrai uniquement si le paramètre URL `admin` vaut exactement `1`.
+- **Comment tester** : `node tools/pages_smoke_test.mjs 'http://127.0.0.1:8000/?level=1' 'http://127.0.0.1:8000/?admin=1&level=1'`.
+- **Ça marche** : mode joueur `CONFIG.ADMIN=false`, 0 curseur, D/A sans effet ; mode admin `CONFIG.ADMIN=true`, 108 curseurs, D/A actifs. Les 44 sprites chargent dans chaque mode, partie/pause/reprise et AudioContext passent sans erreurs ni requêtes échouées.
+- **Ça ne marche pas / limites** : l'administration dépend du paramètre d'URL au démarrage ; enlever `?admin=1` et recharger rétablit le mode joueur.
+- **Décisions prises et pourquoi** : un seul booléen est calculé dans `config.js`; les commandes et éléments DOM admin ne sont pas créés/activés côté joueur, plutôt que d'être seulement masqués visuellement.
+- **Temps passé (estimé)** : 20 min — **Difficulté (1-5)** : 2
+- **Pour le README** : l'URL de présentation reste propre, et le professeur retrouve les outils via `?admin=1`.
+- **Commit** : `fix: gate admin and debug behind admin query`
 
 ### #25 — 2026-12-01 — Copilot SDK — J2
 - **Tâche** : assurer le tour complet de patrouille, conserver le waypoint propre à chaque garde après une poursuite et éviter les retours bloqués.

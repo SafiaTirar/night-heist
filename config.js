@@ -1,5 +1,6 @@
 const CONFIG = {
   title: "NIGHT HEIST",
+  ADMIN: new URLSearchParams(window.location.search).get("admin") === "1",
   debug: {
     enabled: false,
     fpsLabel: "FPS",

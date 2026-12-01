@@ -478,6 +478,7 @@ class Guard extends Vehicle {
       arrive: CONFIG.debug.arriveColor,
       wander: CONFIG.debug.wanderColor,
       pursuePerfect: CONFIG.debug.pursueColor,
+      topWall: CONFIG.debug.boundariesColor,
     };
     for (const name in this.debugForces) {
       this.drawDebugForce(this.debugForces[name], colorByBehavior[name]);

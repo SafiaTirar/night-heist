@@ -97,6 +97,7 @@ await send("Network.setCacheDisabled", { cacheDisabled: true });
 
 const results = [];
 for (const url of urls) {
+  const expectedAdmin = new URL(url).searchParams.get("admin") === "1";
   errors = [];
   failedRequests = [];
   await send("Page.navigate", { url });
@@ -108,11 +109,32 @@ for (const url of urls) {
       readyState: document.readyState,
       canvas: document.querySelectorAll("canvas.p5Canvas").length,
       status: gameState.status,
+      admin: CONFIG.ADMIN,
+      adminControls: adminPanel.controls.length,
+      debugEnabled: CONFIG.debug.enabled,
       commandsOpen: menuScreen.commandsOpen,
       spritesLoaded: Object.values(spriteLibrary.images)
         .flat().filter((imageValue) => imageValue && imageValue.width > 0).length,
       spritesExpected: Object.keys(spriteLibrary.manifest.sprites).length +
         spriteLibrary.manifest.floorTiles.length + 1,
+    };
+  })()`);
+  const access = await evaluate(`(() => {
+    key = "d";
+    keyCode = 68;
+    keyPressed();
+    const debugShortcutWorks = CONFIG.debug.enabled;
+    key = "a";
+    keyPressed();
+    const adminShortcutWorks = adminPanel.visible;
+    CONFIG.debug.enabled = false;
+    Vehicle.debug = false;
+    adminPanel.visible = false;
+    adminPanel.container?.hide();
+    return {
+      debugShortcutWorks,
+      adminShortcutWorks,
+      rangeInputs: document.querySelectorAll('input[type="range"]').length,
     };
   })()`);
   const game = await evaluate(`(async () => {
@@ -132,7 +154,10 @@ for (const url of urls) {
       audioState: audioManager.context?.state ?? "unsupported",
     };
   })()`, true);
-  results.push({ url, menu, game, errors: [...errors], failedRequests: [...failedRequests] });
+  results.push({
+    url, expectedAdmin, menu, access, game,
+    errors: [...errors], failedRequests: [...failedRequests],
+  });
 }
 
 socket.close();
@@ -140,6 +165,13 @@ chrome.kill("SIGTERM");
 
 const failures = results.filter((result) =>
   result.errors.length || result.failedRequests.length ||
+  result.menu.admin !== result.expectedAdmin ||
+  result.menu.debugEnabled ||
+  (result.expectedAdmin
+    ? result.menu.adminControls === 0 || !result.access.debugShortcutWorks ||
+      !result.access.adminShortcutWorks || result.access.rangeInputs === 0
+    : result.menu.adminControls !== 0 || result.access.debugShortcutWorks ||
+      result.access.adminShortcutWorks || result.access.rangeInputs !== 0) ||
   result.menu.readyState !== "complete" || result.menu.canvas !== 1 ||
   result.menu.status !== "menu" || !result.menu.commandsOpen ||
   result.menu.spritesLoaded !== result.menu.spritesExpected ||

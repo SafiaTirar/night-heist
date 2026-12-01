@@ -34,6 +34,7 @@ function preload() {
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
+  CONFIG.debug.enabled = CONFIG.ADMIN && CONFIG.debug.enabled;
   mouseTarget = createVector(mouseX, mouseY);
   levelManager = new LevelManager();
   gameState = new GameState(GAME_EVENTS);
@@ -353,6 +354,7 @@ function configureGameEvents() {
 }
 
 function drawLevelDebug() {
+  if (!CONFIG.ADMIN) return;
   const difficulty = levelManager.level.difficulty;
   const lines = [
     `N${levelManager.currentLevel + 1} ${levelManager.level.name}`,
@@ -417,7 +419,7 @@ function mouseReleased() {
 }
 
 function mouseWheel(event) {
-  if (!CONFIG.debug.enabled) return;
+  if (!CONFIG.ADMIN || !CONFIG.debug.enabled) return;
   hud.scrollDebug(event.delta);
   return false;
 }
@@ -469,10 +471,10 @@ function keyPressed(event) {
   } else if (pressed === "m") {
     audioManager.toggleMute();
     if (adminPanel) adminPanel.refreshMuteButton();
-  } else if (pressed === "d") {
+  } else if (CONFIG.ADMIN && pressed === "d") {
     CONFIG.debug.enabled = !CONFIG.debug.enabled;
     Vehicle.debug = CONFIG.debug.enabled;
-  } else if (pressed === "a") {
+  } else if (CONFIG.ADMIN && pressed === "a") {
     adminPanel.toggleVisibility();
   } else if (pressed === "v") {
     CONFIG.art.schematic = !CONFIG.art.schematic;

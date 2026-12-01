@@ -156,6 +156,7 @@ Tu passes à la phase suivante seulement si : tous les critères de la phase son
 Minimum obligatoire :
 - [x] Son procédural Web Audio, menu de démarrage et aide des commandes
 - [x] Mode Joueur propre : panneau admin masqué par défaut
+- [x] J2 : panneau/curseurs, raccourcis admin et debug accessibles uniquement avec `?admin=1`
 - [x] Éclairage sombre, animations procédurales et particules (finition D2b)
 - [x] Interface I1 : HUD écran, menu illustré, pause et écrans de fin avec records
 - [x] Retouche I2 : HUD agrandi, échelle automatique et mises en page responsives

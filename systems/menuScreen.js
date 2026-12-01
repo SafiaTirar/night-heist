@@ -105,7 +105,18 @@ class MenuScreen {
     text("COMMANDES", width * 0.5, y + 35 * scale);
     fill(CONFIG.ui.ivory); textStyle(NORMAL); textSize(16 * scale);
     textLeading(42 * scale);
-    text("Souris — se déplacer\nShift — avancer furtivement\nX ou clic maintenu — sprinter\nEspace — distraire\nP — pause   ·   M — couper le son\nR — recommencer\nOutils : D debug · A admin · L lumière · V vue schématique",
+    const instructions = [
+      "Souris — se déplacer",
+      "Shift — avancer furtivement",
+      "X ou clic maintenu — sprinter",
+      "Espace — distraire",
+      "P — pause   ·   M — couper le son",
+      "R — recommencer",
+    ];
+    if (CONFIG.ADMIN) {
+      instructions.push("Outils : D debug · A admin · L lumière · V vue schématique");
+    }
+    text(instructions.join("\n"),
       width * 0.5, y + 105 * scale);
     fill(CONFIG.ui.muted); textSize(12 * scale);
     text("Cliquez COMMANDES ou appuyez sur Échap pour fermer",

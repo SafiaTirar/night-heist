@@ -4,6 +4,7 @@ class AdminPanel {
     this.collapsed = true;
     this.controls = [];
     this.toggleControls = [];
+    if (!CONFIG.ADMIN) return;
     this.container = createDiv();
     this.container.addClass("admin-panel");
 
@@ -598,6 +599,7 @@ class AdminPanel {
   }
 
   toggleVisibility() {
+    if (!CONFIG.ADMIN) return;
     this.visible = !this.visible;
     if (this.visible) {
       this.container.show();
